@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="José Carlos Pérez Girón">
+
+<title>Antes de la primera clase: instala R, RStudio y los paquetes – Análisis de datos con R</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-ed96de9b727972fe78a7b5d16c58bf87.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-f430fc4419d67ca9281ebca3258009e0.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+
+
+</head>
+
+<body class="floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Análisis de datos con R</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Buscar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Navegación de palanca" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Inicio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./guia_instalacion.html" aria-current="page"> 
+<span class="menu-text">Guía de instalación</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./2627_MIM_MIAD_T0.html"> 
+<span class="menu-text">Tema 0. Básicos de R</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Contenido</h2>
+   
+  <ul class="collapse">
+  <li><a href="#que-es" id="toc-que-es" class="nav-link active" data-scroll-target="#que-es">1. Qué vas a instalar</a></li>
+  <li><a href="#version" id="toc-version" class="nav-link" data-scroll-target="#version">2. Qué versión te corresponde</a></li>
+  <li><a href="#instalar" id="toc-instalar" class="nav-link" data-scroll-target="#instalar">3. Instala R y después RStudio</a></li>
+  <li><a href="#paquetes" id="toc-paquetes" class="nav-link" data-scroll-target="#paquetes">4. Instala los paquetes del curso</a></li>
+  <li><a href="#prueba" id="toc-prueba" class="nav-link" data-scroll-target="#prueba">5. Comprueba que todo funciona</a></li>
+  <li><a href="#problemas" id="toc-problemas" class="nav-link" data-scroll-target="#problemas">6. Problemas frecuentes</a></li>
+  <li><a href="#ayuda" id="toc-ayuda" class="nav-link" data-scroll-target="#ayuda">7. Si sigue sin funcionar</a></li>
+  <li><a href="#fuentes-y-enlaces-oficiales" id="toc-fuentes-y-enlaces-oficiales" class="nav-link" data-scroll-target="#fuentes-y-enlaces-oficiales">Fuentes y enlaces oficiales</a></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Antes de la primera clase: instala R, RStudio y los paquetes</h1>
+<p class="subtitle lead">Metodología de la Investigación y Análisis de los Datos · Máster en Ingeniería de Montes · Universidad de Huelva · Curso 2026/27</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Profesor</div>
+    <div class="quarto-title-meta-contents">
+             <p>José Carlos Pérez Girón </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>En clase vas a programar en tu propio portátil desde el primer minuto, y <strong>allí no se instala nada</strong>. Por eso necesitas llegar con todo instalado y funcionando.</p>
+<p>Reserva entre 45 minutos y una hora, con buena conexión a internet, y no lo dejes para la víspera. Casi todo el tiempo es esperar a que se descarguen cosas. No hace falta saber programar: solo seguir los pasos en orden. Cuando termines, te quedará el <strong>tema 0</strong>, los básicos de R: también se hace antes de la primera clase y lleva unas 2 horas.</p>
+<ol type="1">
+<li>Instalar R.</li>
+<li>Instalar RStudio.</li>
+<li>Instalar los paquetes del curso.</li>
+<li>Comprobar que todo funciona.</li>
+</ol>
+<p>Si algo falla, no te preocupes: es normal y casi siempre tiene arreglo. Al final tienes los <a href="#problemas">problemas más frecuentes</a> y qué hacer <a href="#ayuda">si sigue sin funcionar</a>.</p>
+<section id="que-es" class="level2">
+<h2 class="anchored" data-anchor-id="que-es">1. Qué vas a instalar</h2>
+<div class="callout callout-style-default callout-note callout-titled" title="Concepto: R, RStudio y paquetes">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Concepto: R, RStudio y paquetes
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>R</strong> es el lenguaje de programación y el programa que hace los cálculos. Es el motor.</li>
+<li><strong>RStudio</strong> es la aplicación en la que escribes el código y ves tablas y gráficos. Es el salpicadero.</li>
+<li>Los <strong>paquetes</strong> son ampliaciones de R que añaden funciones o datos. Se descargan gratis desde el propio R.</li>
+</ul>
+</div>
+</div>
+<p>Necesitas los dos programas: RStudio no calcula nada si no tiene R instalado debajo. Después, en el día a día, <strong>abrirás solo RStudio</strong>; él se encarga de usar R. Ambos son gratuitos.</p>
+</section>
+<section id="version" class="level2">
+<h2 class="anchored" data-anchor-id="version">2. Qué versión te corresponde</h2>
+<p>Mira primero qué sistema tienes:</p>
+<ul>
+<li><strong>Windows:</strong> pulsa la tecla Windows, escribe <code>winver</code> y pulsa Enter.</li>
+<li><strong>macOS:</strong> abre el menú Apple (arriba a la izquierda) y elige <span class="ui">Acerca de este Mac</span>. Apunta la versión y si el chip es <strong>Apple</strong> (M1, M2…) o <strong>Intel</strong>.</li>
+</ul>
+<table class="table-striped caption-top table">
+<caption>Versión de R y de RStudio según el sistema operativo</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tu sistema</th>
+<th style="text-align: left;">R</th>
+<th style="text-align: left;">RStudio</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Windows 11</strong> o <strong>macOS 15 o posterior</strong></td>
+<td style="text-align: left;">La versión actual</td>
+<td style="text-align: left;">La versión actual</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Windows 10</td>
+<td style="text-align: left;">La versión actual</td>
+<td style="text-align: left;"><a href="https://download1.rstudio.org/electron/windows/RStudio-2026.01.2-418.exe">2026.01.2</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">macOS 14</td>
+<td style="text-align: left;">La versión actual</td>
+<td style="text-align: left;"><a href="https://download1.rstudio.org/electron/macos/RStudio-2026.09.0-174.dmg">2026.09.0</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">macOS 13</td>
+<td style="text-align: left;">4.5.3 (<a href="https://cran.r-project.org/bin/macosx/big-sur-arm64/base/R-4.5.3-arm64.pkg">chip Apple</a> o <a href="https://cran.r-project.org/bin/macosx/big-sur-x86_64/base/R-4.5.3-x86_64.pkg">Intel</a>)</td>
+<td style="text-align: left;"><a href="https://download1.rstudio.org/electron/macos/RStudio-2025.09.2-418.dmg">2025.09.2</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Uno más antiguo</td>
+<td style="text-align: left;"><a href="#ayuda">Escríbeme</a> antes de instalar nada</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<p>Si te toca la versión actual, sigue los enlaces del apartado siguiente. Si la tabla te da un enlace, descarga ese archivo en su lugar; el resto de los pasos es igual. En diciembre de 2026, la versión actual de R es la 4.6.2. Si cuando lo descargues hay una más nueva, también sirve.</p>
+</section>
+<section id="instalar" class="level2">
+<h2 class="anchored" data-anchor-id="instalar">3. Instala R y después RStudio</h2>
+<p>El orden importa: <strong>primero R y después RStudio</strong>.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="sistema">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Windows</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">macOS</a></li></ul>
+<div class="tab-content" data-group="sistema">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<p><strong>R</strong></p>
+<ol type="1">
+<li>Entra en <a href="https://cran.r-project.org/bin/windows/base/" class="uri">https://cran.r-project.org/bin/windows/base/</a> y pulsa el enlace grande de arriba, <span class="ui">Download R-4.6.2 for Windows</span>.</li>
+<li>Abre el archivo descargado, <code>R-4.6.2-win.exe</code>. Si Windows pregunta si permites que haga cambios en el equipo, responde que sí.</li>
+<li>Elige el idioma y acepta todo lo que viene marcado, pulsando <span class="ui">Siguiente</span> hasta el final. No hay que cambiar ninguna opción.</li>
+</ol>
+<p>Si tu cuenta no tiene permisos de administrador, el asistente instala R en tu carpeta de usuario. Funciona igual.</p>
+<p><strong>RStudio</strong></p>
+<ol type="1">
+<li>Entra en <a href="https://docs.posit.co/ide/user/download.html" class="uri">https://docs.posit.co/ide/user/download.html</a> y, en <em>RStudio Desktop</em>, descarga el instalador de Windows (<code>.exe</code>).</li>
+<li>Ábrelo y acepta las opciones que propone hasta terminar.</li>
+<li>Abre <strong>RStudio</strong> desde el menú Inicio. Si te pregunta qué versión de R quieres usar, deja la opción que aparece marcada y pulsa <span class="ui">OK</span>.</li>
+</ol>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<p><strong>R</strong></p>
+<ol type="1">
+<li>Entra en <a href="https://cran.r-project.org/bin/macosx/" class="uri">https://cran.r-project.org/bin/macosx/</a> y descarga el archivo <code>.pkg</code> que corresponde a tu chip:
+<ul>
+<li>chip Apple (M1 o posterior): <code>R-4.6.2-arm64.pkg</code>;</li>
+<li>chip Intel: <code>R-4.6.2-x86_64.pkg</code>.</li>
+</ul></li>
+<li>Ábrelo y acepta las opciones que propone hasta terminar.</li>
+</ol>
+<p><strong>RStudio</strong></p>
+<ol type="1">
+<li>Entra en <a href="https://docs.posit.co/ide/user/download.html" class="uri">https://docs.posit.co/ide/user/download.html</a> y, en <em>RStudio Desktop</em>, descarga el archivo de macOS (<code>.dmg</code>).</li>
+<li>Ábrelo y arrastra el icono de RStudio a la carpeta <span class="ui">Applications</span> (Aplicaciones).</li>
+<li>Abre <strong>RStudio</strong> desde Aplicaciones, no desde la ventana del <code>.dmg</code>. Si el Mac te propone instalar las <em>command line developer tools</em>, puedes cancelar: en este curso no se usan.</li>
+</ol>
+</div>
+</div>
+</div>
+<section id="comprueba-que-rstudio-encuentra-r" class="level3">
+<h3 class="anchored" data-anchor-id="comprueba-que-rstudio-encuentra-r">Comprueba que RStudio encuentra R</h3>
+<p>Abre RStudio y localiza el panel <span class="ui">Console</span> (consola), que la primera vez ocupa la parte izquierda (número 1 en la <a href="#fig-primera-vez" class="quarto-xref">Figura&nbsp;1</a>). Es donde se escriben las órdenes. Al final del texto de bienvenida verás un símbolo <code>&gt;</code> (número 2), que significa «listo, te escucho».</p>
+<div id="fig-primera-vez" class="captura quarto-float quarto-figure quarto-figure-center anchored" alt="Ventana de RStudio con tres paneles. A la izquierda, la consola, marcada con un 1, con el texto de bienvenida de R y, debajo, el símbolo mayor que, marcado con un 2. A la derecha, los paneles Environment, arriba, y Files, abajo.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-primera-vez-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="img/guia_01_primera_vez.png" class="captura img-fluid figure-img" alt="Ventana de RStudio con tres paneles. A la izquierda, la consola, marcada con un 1, con el texto de bienvenida de R y, debajo, el símbolo mayor que, marcado con un 2. A la derecha, los paneles Environment, arriba, y Files, abajo.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-primera-vez-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1: RStudio al abrirlo: (1) la consola y (2) el símbolo <code>&gt;</code>, donde se escribe. El número de versión y los archivos de la derecha serán otros en tu equipo.
+</figcaption>
+</figure>
+</div>
+<p>Haz clic a la derecha del <code>&gt;</code>, escribe <code>1 + 1</code> y pulsa Enter:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">+</span> <span class="dv">1</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2</code></pre>
+</div>
+</div>
+<p>Si aparece un <code>2</code>, R y RStudio se entienden. El <code>[1]</code> que hay delante solo indica que es el primer resultado.</p>
+</section>
+</section>
+<section id="paquetes" class="level2">
+<h2 class="anchored" data-anchor-id="paquetes">4. Instala los paquetes del curso</h2>
+<ol type="1">
+<li>Copia este bloque con el botón que aparece en su esquina superior derecha.</li>
+<li>Pégalo en la consola de RStudio, a la derecha del <code>&gt;</code>, y pulsa Enter.</li>
+</ol>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"tidyverse"</span>, <span class="st">"readxl"</span>, <span class="st">"janitor"</span>, <span class="st">"easystats"</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"ggpmisc"</span>, <span class="st">"palmerpenguins"</span>, <span class="st">"lterdatasampler"</span>, <span class="st">"FAwR"</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"knitr"</span>, <span class="st">"rmarkdown"</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Son herramientas para leer y ordenar datos, hacer gráficos y análisis estadísticos, escribir informes y practicar con datos reales. Cada paquete necesita otros, así que en total se instalan unos 140 (alrededor de 150 MB). Según tu conexión, tardará entre 5 y 20 minutos.</p>
+<p><strong>Mientras trabaja:</strong></p>
+<ul>
+<li>Verás pasar mucho texto, parte de él en otro color. <strong>Que salga en rojo no significa que sea un error</strong>: R también informa así de lo que va haciendo.</li>
+<li>Al pegar varias líneas, algunas aparecen con un <code>+</code> delante. Es normal: R está juntando la orden completa.</li>
+<li>Si pregunta <em>Would you like to use a personal library instead?</em> o <em>Would you like to create a personal library…?</em>, responde <span class="ui">Yes</span>.</li>
+<li>Si pregunta <em>Do you want to install from sources the package which needs compilation?</em>, responde <span class="ui">No</span>.</li>
+</ul>
+<p><strong>Ha terminado cuando</strong> desaparece el botón rojo de <em>stop</em> de la esquina de la consola (número 1 en la <a href="#fig-trabajando" class="quarto-xref">Figura&nbsp;2</a>) y vuelve a aparecer el <code>&gt;</code> en la última línea (número 2). Hasta entonces, no cierres RStudio.</p>
+<div id="fig-trabajando" class="captura quarto-float quarto-figure quarto-figure-center anchored" alt="Dos imágenes de la consola. En la primera, R está trabajando: hay un botón rojo de stop a la derecha, marcado con un 1, y no se ve el símbolo mayor que en la última línea. En la segunda, R ha terminado: el botón ha desaparecido y el símbolo mayor que vuelve a estar en la última línea, marcado con un 2.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-trabajando-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="img/guia_02_trabajando_o_listo.png" class="captura img-fluid figure-img" alt="Dos imágenes de la consola. En la primera, R está trabajando: hay un botón rojo de stop a la derecha, marcado con un 1, y no se ve el símbolo mayor que en la última línea. En la segunda, R ha terminado: el botón ha desaparecido y el símbolo mayor que vuelve a estar en la última línea, marcado con un 2.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-trabajando-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;2: La consola con una orden que tarda unos segundos: (1) el botón rojo indica que R está ocupado; (2) el <code>&gt;</code> indica que ha terminado.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="prueba" class="level2">
+<h2 class="anchored" data-anchor-id="prueba">5. Comprueba que todo funciona</h2>
+<p>Son dos pruebas rápidas para que veas que está todo listo. Son solo para ti: no tienes que entregar nada.</p>
+<section id="prueba-1-los-paquetes-y-un-gráfico" class="level3">
+<h3 class="anchored" data-anchor-id="prueba-1-los-paquetes-y-un-gráfico">Prueba 1: los paquetes y un gráfico</h3>
+<p>Copia el bloque entero, pégalo en la consola y pulsa Enter. No intentes entender el código todavía: para eso están las clases.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>paquetes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"tidyverse"</span>, <span class="st">"readxl"</span>, <span class="st">"janitor"</span>, <span class="st">"easystats"</span>, <span class="st">"ggpmisc"</span>,</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>              <span class="st">"palmerpenguins"</span>, <span class="st">"lterdatasampler"</span>, <span class="st">"FAwR"</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>              <span class="st">"knitr"</span>, <span class="st">"rmarkdown"</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>instalados <span class="ot">&lt;-</span> <span class="fu">sapply</span>(paquetes, requireNamespace, <span class="at">quietly =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Registered S3 methods overwritten by 'ggpp':
+  method                  from   
+  heightDetails.titleGrob ggplot2
+  widthDetails.titleGrob  ggplot2</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">all</span>(instalados)) {</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">library</span>(tidyverse)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data</span>(penguins, <span class="at">package =</span> <span class="st">"palmerpenguins"</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">y =</span> body_mass_g,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>                       <span class="at">colour =</span> species)) <span class="sc">+</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">title =</span> <span class="st">"Todo listo para la primera clase"</span>,</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>      <span class="at">subtitle =</span> <span class="fu">paste0</span>(<span class="st">"R "</span>, <span class="fu">getRversion</span>(), <span class="st">" · "</span>, <span class="fu">sum</span>(instalados),</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>                        <span class="st">" de "</span>, <span class="fu">length</span>(paquetes), <span class="st">" paquetes"</span>),</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>      <span class="at">x =</span> <span class="st">"Longitud de la aleta (mm)"</span>,</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>      <span class="at">y =</span> <span class="st">"Masa corporal (g)"</span>,</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>      <span class="at">colour =</span> <span class="st">"Especie"</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">message</span>(<span class="st">"Faltan estos paquetes: "</span>,</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>          <span class="fu">paste</span>(paquetes[<span class="sc">!</span>instalados], <span class="at">collapse =</span> <span class="st">", "</span>))</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.2.1     ✔ readr     2.2.0
+✔ forcats   1.0.1     ✔ stringr   1.6.0
+✔ ggplot2   4.0.5     ✔ tibble    3.3.1
+✔ lubridate 1.9.5     ✔ tidyr     1.3.2
+✔ purrr     1.3.0     </code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
+</div>
+<div class="cell-output-display">
+<div id="fig-prueba" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Gráfico de puntos con la longitud de la aleta y la masa corporal de tres especies de pingüino. El título dice «Todo listo para la primera clase» y el subtítulo muestra la versión de R y «10 de 10 paquetes».">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-prueba-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="guia_instalacion_files/figure-html/fig-prueba-1.png" class="img-fluid figure-img" alt="Gráfico de puntos con la longitud de la aleta y la masa corporal de tres especies de pingüino. El título dice «Todo listo para la primera clase» y el subtítulo muestra la versión de R y «10 de 10 paquetes»." width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-prueba-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;3: Este es el gráfico que debes ver tú también.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>El texto que sale en la consola con <em>Attaching core tidyverse packages</em> y <em>Conflicts</em> es información normal, no un error. Tampoco te preocupes si ves avisos como <em>package … was built under R version …</em>.</p>
+<p>El gráfico aparece en la pestaña <span class="ui">Plots</span> (gráficos), abajo a la derecha (número 1 en la <a href="#fig-final" class="quarto-xref">Figura&nbsp;4</a>):</p>
+<div id="fig-final" class="captura quarto-float quarto-figure quarto-figure-center anchored" alt="Ventana de RStudio después de ejecutar la prueba. A la izquierda, la consola con el código y los mensajes de tidyverse. Abajo a la derecha, la pestaña Plots, marcada con un 1, con el gráfico de los pingüinos. Su subtítulo, marcado con un 2, dice R 4.5.0 y 9 de 9 paquetes.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-final-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="img/guia_03_prueba_final.png" class="captura img-fluid figure-img" alt="Ventana de RStudio después de ejecutar la prueba. A la izquierda, la consola con el código y los mensajes de tidyverse. Abajo a la derecha, la pestaña Plots, marcada con un 1, con el gráfico de los pingüinos. Su subtítulo, marcado con un 2, dice R 4.5.0 y 9 de 9 paquetes.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-final-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;4: La prueba 1 en RStudio: (1) la pestaña Plots con el gráfico y (2) tu versión de R y el número de paquetes.
+</figcaption>
+</figure>
+</div>
+<p>Fíjate en el subtítulo del gráfico (número 2):</p>
+<ul>
+<li><strong>Pone «10 de 10 paquetes» y tu R es 4.5 o posterior:</strong> prueba superada. La captura es de una versión anterior de la guía y por eso dice «9 de 9».</li>
+<li><strong>No hay gráfico y la consola dice «Faltan estos paquetes: …»:</strong> mira <a href="#paquete-falla">«Un paquete no se instala»</a>.</li>
+<li><strong>Tu R es anterior a 4.5:</strong> mira <a href="#r-antiguo">«Tienes una versión antigua de R»</a>.</li>
+</ul>
+</section>
+<section id="prueba-2-un-documento-de-quarto" class="level3">
+<h3 class="anchored" data-anchor-id="prueba-2-un-documento-de-quarto">Prueba 2: un documento de Quarto</h3>
+<p>Quarto es la herramienta con la que trabajarás desde la primera clase: guarda en un mismo documento el código y tus explicaciones. Ya viene dentro de RStudio, así que solo hay que comprobar que arranca.</p>
+<ol type="1">
+<li>Crea una carpeta para el curso, sin espacios ni tildes en el nombre y <strong>fuera de OneDrive o iCloud</strong>. Por ejemplo, <code>C:\curso_r</code> en Windows, o <code>curso_r</code> dentro de tu carpeta de inicio en macOS.</li>
+<li>En RStudio, abre el menú <span class="ui">File</span> &gt; <span class="ui">New File</span> &gt; <span class="ui">Quarto Document…</span>. Escribe <code>prueba</code> en <span class="ui">Title</span> (título), deja lo demás como está y pulsa <span class="ui">Create</span>.</li>
+<li>Pulsa el botón <span class="ui">Render</span>, encima del documento. Te pedirá que lo guardes: llámalo <code>prueba</code> y guárdalo en la carpeta del curso.</li>
+</ol>
+<p>En unos segundos se abrirá una página con el título «prueba», en tu navegador o en el propio RStudio. Si la ves, <strong>la instalación está lista</strong>. Ahora haz el <a href="./2627_MIM_MIAD_T0.html">tema 0</a>.</p>
+</section>
+</section>
+<section id="problemas" class="level2">
+<h2 class="anchored" data-anchor-id="problemas">6. Problemas frecuentes</h2>
+<p>Los mensajes de R salen unas veces en español y otras en inglés. Busca el que se parezca al tuyo.</p>
+<div class="callout callout-style-default callout-warning callout-titled" title="RStudio no se instala o no se abre">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Advertencia</span>RStudio no se instala o no se abre
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Qué pasa:</strong> la versión actual de RStudio no está pensada para Windows 10 ni para macOS anteriores al 15.</p>
+<p><strong>Solución:</strong> usa la versión que te corresponde según la <a href="#version">tabla del apartado 2</a>. Si RStudio dice que no encuentra R, instala R primero y vuelve a abrir RStudio.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="Permisos: «'lib = …' is not writable»">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Advertencia</span>Permisos: «‘lib = …’ is not writable»
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Qué pasa:</strong> R intenta guardar los paquetes en una carpeta protegida del sistema.</p>
+<p><strong>Solución:</strong> cuando pregunte si quieres usar o crear una <em>personal library</em>, responde <span class="ui">Yes</span>. Es una carpeta tuya, donde no hacen falta permisos. Si dijiste que no, vuelve a ejecutar el bloque del <a href="#paquetes">apartado 4</a>.</p>
+</div>
+</div>
+<div id="paquete-falla" class="callout callout-style-default callout-warning callout-titled" title="Un paquete no se instala">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Advertencia</span>Un paquete no se instala
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Mensajes típicos:</strong> <em>no hay paquete llamado…</em>, <em>installation of package … had non-zero exit status</em>, <em>cannot open URL…</em></p>
+<p><strong>Solución</strong>, en este orden:</p>
+<ol type="1">
+<li>Comprueba que tienes internet. Si estás en una red de empresa o con VPN, prueba en casa o con los datos del móvil.</li>
+<li>Cierra todas las ventanas de RStudio y vuelve a abrir solo una.</li>
+<li>Instala únicamente el que falta, con su nombre entre comillas. Por ejemplo: <code>install.packages("janitor")</code>.</li>
+<li>Repite la <a href="#prueba">prueba 1</a>.</li>
+</ol>
+</div>
+</div>
+<div id="r-antiguo" class="callout callout-style-default callout-warning callout-titled" title="Tienes una versión antigua de R">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Advertencia</span>Tienes una versión antigua de R
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Cómo saberlo:</strong> escribe <code>R.version.string</code> en la consola y pulsa Enter. Necesitas la 4.5 o una posterior.</p>
+<p><strong>Solución:</strong> instala la versión que te toca (<a href="#instalar">apartado 3</a>). Después cierra RStudio, ábrelo y comprueba de nuevo la versión. Si en Windows sigue usando la antigua, cámbiala en <span class="ui">Tools</span> &gt; <span class="ui">Global Options…</span> &gt; <span class="ui">General</span> &gt; <span class="ui">R version</span> &gt; <span class="ui">Change…</span> y reinicia RStudio. Por último, repite el <a href="#paquetes">apartado 4</a>: cada versión de R tiene sus propios paquetes.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="Tu usuario de Windows tiene tildes o espacios">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Advertencia</span>Tu usuario de Windows tiene tildes o espacios
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Qué pasa:</strong> con las versiones actuales de R no suele dar problemas. Si la instalación de paquetes falla y en el mensaje tu nombre aparece cortado o con símbolos raros, lo más probable es que la causa sea esa.</p>
+<p><strong>Solución:</strong> guarda los paquetes en una carpeta con un nombre sencillo. Ejecuta esto en la consola, cierra RStudio, ábrelo y repite el <a href="#paquetes">apartado 4</a>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="st">"C:/paquetes_r"</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">R_LIBS_USER=C:/paquetes_r</span><span class="sc">\n</span><span class="st">"</span>, <span class="at">file =</span> <span class="st">"~/.Renviron"</span>, <span class="at">append =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="Tu carpeta está en OneDrive o iCloud">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Advertencia</span>Tu carpeta está en OneDrive o iCloud
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Qué pasa:</strong> estos servicios sincronizan los archivos mientras R los usa, y pueden bloquearlos o dejarlos solo en la nube. En muchos equipos, el Escritorio y Documentos están dentro de OneDrive aunque no lo parezca.</p>
+<p><strong>Solución:</strong> trabaja en una carpeta que esté fuera, como <code>C:\curso_r</code>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="La última línea de la consola es un «+» y no pasa nada">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Advertencia</span>La última línea de la consola es un «+» y no pasa nada
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Qué pasa:</strong> R cree que la orden está a medias y espera el resto, normalmente porque falta copiar una parte o cerrar un paréntesis.</p>
+<p><strong>Solución:</strong> haz clic en la consola y pulsa la tecla Esc. Volverá el <code>&gt;</code>. Copia otra vez el bloque completo.</p>
+</div>
+</div>
+</section>
+<section id="ayuda" class="level2">
+<h2 class="anchored" data-anchor-id="ayuda">7. Si sigue sin funcionar</h2>
+<p>Escríbeme por correo <strong>antes de la primera clase</strong>, para que lo resolvamos a tiempo. Con estos tres datos podré ayudarte mucho más rápido:</p>
+<ol type="1">
+<li>El <strong>mensaje de error completo</strong>, copiado y pegado como texto. Incluye también la orden que lo produjo.</li>
+<li>Tu <strong>sistema operativo</strong> y su versión (la del <a href="#version">apartado 2</a>).</li>
+<li>El resultado de escribir esto en la consola, si RStudio se abre:</li>
+</ol>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="fuentes-y-enlaces-oficiales" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="fuentes-y-enlaces-oficiales">Fuentes y enlaces oficiales</h2>
+<ul>
+<li>R: <a href="https://cran.r-project.org/bin/windows/base/">CRAN, descarga para Windows</a>, <a href="https://cran.r-project.org/bin/macosx/">para macOS</a> y <a href="https://cran.r-project.org/bin/windows/base/rw-FAQ.html">preguntas frecuentes de R en Windows</a> (en inglés).</li>
+<li>RStudio: <a href="https://docs.posit.co/ide/user/download.html">descarga</a> y <a href="https://docs.posit.co/ide/user/">guía de usuario</a> (en inglés).</li>
+<li>Datos del gráfico: paquete <a href="https://allisonhorst.github.io/palmerpenguins/"><code>palmerpenguins</code></a>, de Horst, Hill y Gorman (2020).</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Metodología de la Investigación y Análisis de los Datos · Máster en Ingeniería de Montes · Universidad de Huelva</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Curso 2026/27</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

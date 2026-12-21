@@ -1,0 +1,56 @@
+project:
+  type: website
+  output-dir: docs        # GitHub Pages publica esta carpeta (rama main, /docs)
+  resources:
+    - .nojekyll           # GitHub Pages sirve los archivos tal cual, sin Jekyll
+
+lang: es
+author: "José Carlos Pérez Girón"
+language:
+  title-block-author-single: "Profesor"
+
+website:
+  title: "Análisis de datos con R"
+  description: "Metodología de la Investigación y Análisis de los Datos · Máster en Ingeniería de Montes · Universidad de Huelva"
+  search: true
+  # Menú superior. Para publicar un tema nuevo, añade aquí su línea
+  # y ejecuta actualizar_web.R: el script copia desde ../material
+  # los .qmd de este menú y las imágenes que usan.
+  navbar:
+    left:
+      - text: "Inicio"
+        href: index.qmd
+      - text: "Guía de instalación"
+        href: guia_instalacion.qmd
+      - text: "Tema 0. Básicos de R"
+        href: 2627_MIM_MIAD_T0.qmd
+  page-footer:
+    left: "Metodología de la Investigación y Análisis de los Datos · Máster en Ingeniería de Montes · Universidad de Huelva"
+    right: "Curso 2026/27"
+
+format:
+  html:
+    theme: [cosmo, estilos.scss]
+    toc: true
+    toc-depth: 2               # no lista cada solución
+    toc-location: left
+    toc-title: "Contenido"
+    code-copy: true            # botón de copiar siempre visible
+    code-fold: false           # el código se ve siempre
+    link-external-newwindow: true
+    fig-align: center
+    html-math-method: mathml   # fórmulas sin conexión a internet
+    grid:
+      sidebar-width: 270px
+      body-width: 900px
+      margin-width: 120px
+
+execute:
+  echo: true
+
+# Función de cada callout (la misma en todos los documentos)
+#   callout-note       concepto
+#   callout-important  ejercicio
+#   callout-tip        pista            (collapse="true")
+#   callout-warning    error frecuente
+#   callout-caution    solución         (collapse="true" icon="false")

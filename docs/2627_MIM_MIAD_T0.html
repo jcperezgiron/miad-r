@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="José Carlos Pérez Girón">
+
+<title>Tema 0. Básicos de R – Análisis de datos con R</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-ed96de9b727972fe78a7b5d16c58bf87.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-f430fc4419d67ca9281ebca3258009e0.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+
+
+</head>
+
+<body class="floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Análisis de datos con R</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Buscar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Navegación de palanca" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Inicio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./guia_instalacion.html"> 
+<span class="menu-text">Guía de instalación</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./2627_MIM_MIAD_T0.html" aria-current="page"> 
+<span class="menu-text">Tema 0. Básicos de R</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Contenido</h2>
+   
+  <ul class="collapse">
+  <li><a href="#objetivos" id="toc-objetivos" class="nav-link active" data-scroll-target="#objetivos">Objetivos y material</a></li>
+  <li><a href="#rstudio" id="toc-rstudio" class="nav-link" data-scroll-target="#rstudio">1. RStudio y la consola</a></li>
+  <li><a href="#proyecto" id="toc-proyecto" class="nav-link" data-scroll-target="#proyecto">2. Un proyecto desde cero</a></li>
+  <li><a href="#objetos" id="toc-objetos" class="nav-link" data-scroll-target="#objetos">3. Objetos, vectores y funciones</a></li>
+  <li><a href="#tipos" id="toc-tipos" class="nav-link" data-scroll-target="#tipos">4. Tipos de datos</a></li>
+  <li><a href="#condiciones" id="toc-condiciones" class="nav-link" data-scroll-target="#condiciones">5. Contar con <code>TRUE</code> y <code>FALSE</code></a></li>
+  <li><a href="#corchetes" id="toc-corchetes" class="nav-link" data-scroll-target="#corchetes">6. Elegir elementos con <code>[ ]</code></a></li>
+  <li><a href="#resumen" id="toc-resumen" class="nav-link" data-scroll-target="#resumen">Resumen del tema</a></li>
+  <li><a href="#errores" id="toc-errores" class="nav-link" data-scroll-target="#errores">Errores frecuentes</a></li>
+  <li><a href="#profundizar" id="toc-profundizar" class="nav-link" data-scroll-target="#profundizar">Para profundizar</a></li>
+  <li><a href="#soluciones" id="toc-soluciones" class="nav-link" data-scroll-target="#soluciones">Soluciones</a></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Tema 0. Básicos de R</h1>
+<p class="subtitle lead">Metodología de la Investigación y Análisis de los Datos · Máster en Ingeniería de Montes · Universidad de Huelva · Curso 2026/27</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Profesor</div>
+    <div class="quarto-title-meta-contents">
+             <p>José Carlos Pérez Girón </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="objetivos" class="level2">
+<h2 class="anchored" data-anchor-id="objetivos">Objetivos y material</h2>
+<p>Este tema se hace en casa, <strong>antes de la primera clase</strong> y después de la guía de instalación. En clase se dará por sabido.</p>
+<p>Al terminar sabrás:</p>
+<ul>
+<li>moverte por RStudio y hablar con R en la consola;</li>
+<li>crear un proyecto y guardar tu código en un script;</li>
+<li>crear objetos y vectores, usar funciones y consultar su ayuda;</li>
+<li>leer un mensaje de error sin asustarte;</li>
+<li>distinguir los tipos de datos, contar con condiciones y elegir elementos de un vector.</li>
+</ul>
+<p><strong>Necesitas</strong> R, RStudio y los paquetes de la guía de instalación. No hay que descargar nada más.</p>
+<p><strong>Tiempo estimado: 2 horas.</strong> Puedes partirlo en dos ratos: los bloques 1 a 3 y los bloques 4 a 6. Si algo no te sale, apúntalo y pregúntalo en clase.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Cómo usar este documento">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Cómo usar este documento
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Escribe el código en vez de copiarlo.</strong> Cuesta un poco más, pero así se aprende dónde va cada coma.</li>
+<li>Los bloques con borde verde son código. Debajo, con borde gris, está lo que responde R.</li>
+<li>Cada ejercicio tiene una pista plegada. Las soluciones están <a href="#soluciones">al final</a>: intenta el ejercicio antes de abrirlas.</li>
+<li><strong>Equivocarse es parte normal de programar.</strong> También les pasa, cada día, a quienes llevan años usando R.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="rstudio" class="level2">
+<h2 class="anchored" data-anchor-id="rstudio">1. RStudio y la consola</h2>
+<section id="hola-mundo" class="level3">
+<h3 class="anchored" data-anchor-id="hola-mundo">Hola mundo</h3>
+<p>La primera vez que abres RStudio ves tres paneles. El grande de la izquierda es <span class="ui">Console</span> (la consola): ahí hablas con R. Haz clic a la derecha del símbolo <code>&gt;</code>, escribe esto y pulsa Enter:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="st">"Hola mundo"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Hola mundo"</code></pre>
+</div>
+</div>
+<p>Es la frase con la que se empieza en cualquier lenguaje de programación. Fíjate en las tres piezas:</p>
+<ul>
+<li><code>print()</code> es una <strong>función</strong>, una orden con nombre. Esta muestra en pantalla lo que le pongas entre paréntesis.</li>
+<li><code>"Hola mundo"</code> es un <strong>texto</strong>. Los textos van siempre entre comillas <code>""</code>.</li>
+<li>El <code>[1]</code> de la respuesta solo indica que es el primer resultado.</li>
+</ul>
+</section>
+<section id="los-otros-paneles" class="level3">
+<h3 class="anchored" data-anchor-id="los-otros-paneles">Los otros paneles</h3>
+<ul>
+<li><span class="ui">Environment</span> (entorno), arriba a la derecha: los objetos que vayas creando. Ahora está vacío.</li>
+<li>Abajo a la derecha hay varias pestañas. Pulsa cada una:
+<ul>
+<li><span class="ui">Files</span>: los archivos de tu carpeta.</li>
+<li><span class="ui">Plots</span>: los gráficos. La usarás en el tema 2.</li>
+<li><span class="ui">Packages</span>: los paquetes instalados. Escribe <code>tidyverse</code> en su buscador y comprueba que está.</li>
+<li><span class="ui">Help</span>: la ayuda. Escribe <code>print</code> en su buscador y pulsa Enter: es la página de la función que acabas de usar.</li>
+<li><span class="ui">Viewer</span>: las páginas web que genera R.</li>
+</ul></li>
+</ul>
+<div id="fig-pestanas" class="captura quarto-float quarto-figure quarto-figure-center anchored" alt="Tres imágenes del panel inferior derecho de RStudio: la pestaña Files con los archivos del proyecto, la pestaña Packages con tidyverse escrito en el buscador y la pestaña Help con la ayuda de la función print.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pestanas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="img/T0_01_pestanas.png" class="captura img-fluid figure-img" alt="Tres imágenes del panel inferior derecho de RStudio: la pestaña Files con los archivos del proyecto, la pestaña Packages con tidyverse escrito en el buscador y la pestaña Help con la ayuda de la función print.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pestanas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1: Las pestañas del panel inferior derecho: (1) Files, (2) Packages, con su buscador, y (3) Help.
+</figcaption>
+</figure>
+</div>
+<p>El cuarto panel, <span class="ui">Source</span> (el editor), aparece al abrir un documento. Lo harás en el <a href="#proyecto">bloque 2</a>.</p>
+</section>
+<section id="r-como-calculadora" class="level3">
+<h3 class="anchored" data-anchor-id="r-como-calculadora">R como calculadora</h3>
+<div class="callout callout-style-default callout-note callout-titled" title="Concepto: leer, calcular, mostrar">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Concepto: leer, calcular, mostrar
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>La consola repite siempre lo mismo: <strong>lee</strong> lo que le envías, lo <strong>calcula</strong>, te <strong>muestra</strong> el resultado y espera la siguiente orden. El resultado se muestra y se olvida, salvo que pidas guardarlo. Lo harás en el <a href="#objetos">bloque 3</a>.</p>
+</div>
+</div>
+<p>Los números van sin comillas, y los símbolos son los de una calculadora: <code>+</code>, <code>-</code>, <code>*</code> (por), <code>/</code> (entre) y <code>^</code> (elevado a).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span> <span class="sc">+</span> <span class="dv">2</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dv">10</span> <span class="sc">/</span> <span class="dv">4</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2.5</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span><span class="sc">^</span><span class="dv">3</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 8</code></pre>
+</div>
+</div>
+<p>R respeta el orden de las matemáticas: primero potencias, después multiplicaciones y divisiones, y al final sumas y restas. Los paréntesis <code>()</code> cambian ese orden. Si dudas, ponlos.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>(<span class="dv">3</span> <span class="sc">+</span> <span class="dv">5</span>) <span class="sc">/</span> <span class="dv">2</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="Error frecuente: la coma decimal">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Advertencia</span>Error frecuente: la coma decimal
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>En R los decimales se escriben <strong>con punto</strong>: <code>3.5</code>. La coma sirve para separar cosas, así que <code>3,5</code> da error:</p>
+<pre><code>&gt; 3,5 + 1
+Error: inesperado ',' en "3,"</code></pre>
+</div>
+</div>
+</section>
+<section id="y-te-está-esperando-r" class="level3">
+<h3 class="anchored" data-anchor-id="y-te-está-esperando-r"><code>&gt;</code> y <code>+</code>: ¿te está esperando R?</h3>
+<p>Mira el principio de la última línea de la consola:</p>
+<ul>
+<li><code>&gt;</code> significa «listo, escribe».</li>
+<li><code>+</code> significa «me falta algo»: has dejado sin cerrar un paréntesis o unas comillas, o la línea termina en un símbolo que espera continuación.</li>
+</ul>
+<p>Tienes dos salidas: escribir lo que falta o pulsar la tecla <strong>Esc</strong> para cancelar y empezar de nuevo.</p>
+<div id="fig-consola" class="captura quarto-float quarto-figure quarto-figure-center anchored" alt="La consola de RStudio. Tras ejecutar print de Hola mundo aparece el símbolo mayor que, marcado con un 1. Tras escribir un paréntesis abierto, 4 más 6, aparece el símbolo más, marcado con un 2.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-consola-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="img/T0_02_consola_mas.png" class="captura img-fluid figure-img" alt="La consola de RStudio. Tras ejecutar print de Hola mundo aparece el símbolo mayor que, marcado con un 1. Tras escribir un paréntesis abierto, 4 más 6, aparece el símbolo más, marcado con un 2.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-consola-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;2: La consola: (1) con <code>&gt;</code>, lista; (2) con <code>+</code>, esperando el paréntesis que falta.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="ejercicio-del-bloque-1" class="level3">
+<h3 class="anchored" data-anchor-id="ejercicio-del-bloque-1">Ejercicio del bloque 1</h3>
+<div id="ejercicio-0-1" class="callout callout-style-default callout-important callout-titled" title="Ejercicio 0.1 · Predice y sal del atasco">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Ejercicio 0.1 · Predice y sal del atasco
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Predice.</strong> Antes de ejecutar nada, apunta qué dará cada línea. Después, compruébalo en la consola.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="dv">5</span> <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> <span class="dv">2</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>(<span class="dv">5</span> <span class="sc">+</span> <span class="dv">3</span>) <span class="sc">*</span> <span class="dv">2</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="dv">100</span> <span class="sc">/</span> <span class="dv">10</span><span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="st">"5 + 3"</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Ahora escribe <code>(4 + 6</code>, sin cerrar el paréntesis, y pulsa Enter. ¿Qué símbolo aparece? Vuelve a conseguir el <code>&gt;</code>.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Pista">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Pista
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>En la tercera línea, la potencia se calcula antes que la división. En la cuarta, fíjate en las comillas.</p>
+</div>
+</div>
+</div>
+<div class="ir">
+<p><a href="#solucion-0-1">Ir a la solución</a></p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="proyecto" class="level2">
+<h2 class="anchored" data-anchor-id="proyecto">2. Un proyecto desde cero</h2>
+<p>Lo que escribes en la consola se pierde. Para conservarlo necesitas una carpeta donde guardar tu trabajo, el proyecto, y un archivo para el código, el script. <strong>La consola queda para probar.</strong></p>
+<section id="crear-el-proyecto" class="level3">
+<h3 class="anchored" data-anchor-id="crear-el-proyecto">Crear el proyecto</h3>
+<div class="callout callout-style-default callout-note callout-titled" title="Concepto: proyecto">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Concepto: proyecto
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Un <strong>proyecto</strong> de RStudio es una carpeta con todo lo de un trabajo: datos, documentos y resultados. Al abrirlo, R ya sabe dónde buscar los archivos. Puedes mover la carpeta o enviársela a alguien y seguirá funcionando. Regla sencilla: <strong>un trabajo, un proyecto</strong>.</p>
+</div>
+</div>
+<p>Para crear la carpeta y el proyecto a la vez:</p>
+<ol type="1">
+<li><span class="ui">File</span> &gt; <span class="ui">New Project…</span> &gt; <span class="ui">New Directory</span> (carpeta nueva) &gt; <span class="ui">New Project</span>.</li>
+<li>En <span class="ui">Directory name</span> escribe el nombre, sin espacios ni tildes.</li>
+<li>En <span class="ui">Create project as subdirectory of</span>, pulsa <span class="ui">Browse…</span> y elige dónde guardarlo, fuera de OneDrive o iCloud.</li>
+<li>Pulsa <span class="ui">Create Project</span>.</li>
+</ol>
+<p>RStudio se reinicia y arriba a la derecha aparece el nombre del proyecto. Desde ahora, ábrelo siempre con doble clic en su archivo <code>.Rproj</code>.</p>
+<p>Dentro, esta organización sirve para casi todo:</p>
+<pre><code>mi_proyecto/
+├── mi_proyecto.Rproj   se abre con doble clic
+├── analisis.R          tu código
+├── data/               los datos originales, que no se tocan nunca
+└── resultados/         gráficos y tablas, que se pueden volver a generar</code></pre>
+<div class="callout callout-style-default callout-note callout-titled" title="Un ajuste recomendable">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Un ajuste recomendable
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>RStudio puede guardar todos tus objetos al cerrar y recuperarlos al abrir. Parece cómodo, pero esconde errores: tu código puede funcionar solo porque quedaba un objeto de ayer. Para desactivarlo, ve a <span class="ui">Tools</span> &gt; <span class="ui">Global Options…</span> &gt; <span class="ui">General</span>, desmarca <span class="ui">Restore .RData into workspace at startup</span> y, en <span class="ui">Save workspace to .RData on exit</span>, elige <span class="ui">Never</span>.</p>
+</div>
+</div>
+</section>
+<section id="guardar-el-código-en-un-script" class="level3">
+<h3 class="anchored" data-anchor-id="guardar-el-código-en-un-script">Guardar el código en un script</h3>
+<p>Un <strong>script</strong> es un archivo <code>.R</code> que solo contiene código.</p>
+<ol type="1">
+<li>Abre <span class="ui">File</span> &gt; <span class="ui">New File</span> &gt; <span class="ui">R Script</span>. Aparece el cuarto panel, <span class="ui">Source</span> (el editor).</li>
+<li>Escribe las órdenes ahí, una por línea.</li>
+<li>Pulsa Ctrl+Enter (Cmd+Enter en Mac) para ejecutar la línea en la que está el cursor. El resultado sale en la consola.</li>
+<li>Guarda el archivo con Ctrl+S (Cmd+S en Mac) en la carpeta del proyecto.</li>
+</ol>
+<p>El símbolo <code>#</code> inicia un <strong>comentario</strong>: R ignora lo que hay desde ahí hasta el final de la línea. Úsalo para contar <em>por qué</em> haces algo.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Paso 2.5 hectáreas a metros cuadrados</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fl">2.5</span> <span class="sc">*</span> <span class="dv">10000</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 25000</code></pre>
+</div>
+</div>
+<p>En clase pasarás de los scripts a los documentos de Quarto, que guardan también los resultados y tus explicaciones.</p>
+</section>
+<section id="ejercicio-del-bloque-2" class="level3">
+<h3 class="anchored" data-anchor-id="ejercicio-del-bloque-2">Ejercicio del bloque 2</h3>
+<div id="ejercicio-0-2" class="callout callout-style-default callout-important callout-titled" title="Ejercicio 0.2 · Tu propio proyecto">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Ejercicio 0.2 · Tu propio proyecto
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Crea.</strong> Haz un proyecto nuevo, desde cero, llamado <code>practica_r</code>, con una carpeta <code>data</code> y un script llamado <code>basicos.R</code>. Escribe en el script una línea que muestre «Hola mundo», con un comentario encima, y ejecútala.</p>
+<p>Cierra RStudio y vuelve a abrir el proyecto desde su archivo <code>.Rproj</code>. <strong>Haz en ese script el resto del tema.</strong></p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Pista">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Pista
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>La carpeta se crea en la pestaña <span class="ui">Files</span>, con el primer botón.</p>
+</div>
+</div>
+</div>
+<div class="ir">
+<p><a href="#solucion-0-2">Ir a la solución</a></p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="objetos" class="level2">
+<h2 class="anchored" data-anchor-id="objetos">3. Objetos, vectores y funciones</h2>
+<section id="guardar-un-resultado-con--" class="level3">
+<h3 class="anchored" data-anchor-id="guardar-un-resultado-con--">Guardar un resultado con <code>&lt;-</code></h3>
+<p>Para que R recuerde un resultado hay que ponerle nombre. Se hace con la flecha <code>&lt;-</code>, que guarda lo de la derecha en el nombre de la izquierda. Se escribe de golpe con <strong>Alt + -</strong> (Option + - en Mac).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>masa_kg <span class="ot">&lt;-</span> <span class="fl">3.75</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>No aparece nada, y es normal: el resultado se ha guardado en vez de mostrarse. Míralo en <span class="ui">Environment</span>. Para verlo, escribe su nombre:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>masa_kg</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3.75</code></pre>
+</div>
+</div>
+<p>La flecha también funciona del revés, <code>-&gt;</code>, y guarda lo de la izquierda en el nombre de la derecha:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fl">3.75</span> <span class="ot">-&gt;</span> masa_kg</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Las dos líneas hacen lo mismo. Usa siempre <code>&lt;-</code>: es lo habitual, y así los nombres quedan a la izquierda, donde se encuentran antes.</p>
+<p>Usar un objeto en un cálculo no lo cambia. <strong>Solo cambia cuando vuelves a usar la flecha:</strong></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>masa_kg <span class="sc">*</span> <span class="dv">1000</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3750</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>masa_kg</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3.75</code></pre>
+</div>
+</div>
+<div id="fig-environment" class="captura quarto-float quarto-figure quarto-figure-center anchored" alt="Panel Environment de RStudio con varios objetos, marcados con un 1, y el botón de la escoba, marcado con un 2.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-environment-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="img/T0_03_environment.png" class="captura img-fluid figure-img" alt="Panel Environment de RStudio con varios objetos, marcados con un 1, y el botón de la escoba, marcado con un 2.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-environment-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;3: El panel Environment: (1) los objetos creados, con su valor, y (2) la escoba, que los borra todos.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="ejecuta-siempre-en-orden" class="level3">
+<h3 class="anchored" data-anchor-id="ejecuta-siempre-en-orden">Ejecuta siempre en orden</h3>
+<div class="callout callout-style-default callout-note callout-titled" title="Concepto: un objeto no es una celda de Excel">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Concepto: un objeto no es una celda de Excel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>En Excel, si cambias una celda, se recalculan todas las que dependen de ella. <strong>En R, no.</strong> R calcula en el momento en que ejecutas la línea y guarda el resultado. Si después cambias un dato, tienes que volver a ejecutar las líneas que lo usan.</p>
+</div>
+</div>
+<p>Trabajar a trozos es cómodo, pero tiene un peligro: lo que hay en <span class="ui">Environment</span> depende de <strong>qué has ejecutado y en qué orden</strong>, no de lo que está escrito. Mira estas líneas, que pasan una masa de gramos a kilos:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>masa <span class="ot">&lt;-</span> <span class="dv">3750</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>masa <span class="ot">&lt;-</span> masa <span class="sc">/</span> <span class="dv">1000</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>masa</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3.75</code></pre>
+</div>
+</div>
+<p>Correcto. Pero si vuelves a ejecutar <strong>solo la segunda línea</strong>, R divide otra vez:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>masa <span class="ot">&lt;-</span> masa <span class="sc">/</span> <span class="dv">1000</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>masa</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.00375</code></pre>
+</div>
+</div>
+<p>El pingüino pesa ahora menos de cuatro gramos y R no ha dado ningún error. Para que no te pase:</p>
+<ol type="1">
+<li><strong>No reutilices un nombre para algo distinto.</strong> Con <code>masa_g &lt;- 3750</code> y <code>masa_kg &lt;- masa_g / 1000</code> puedes repetir las líneas cuantas veces quieras.</li>
+<li><strong>Limpia y vuelve a empezar de vez en cuando.</strong> Pulsa la escoba de <span class="ui">Environment</span>, que borra todos los objetos, y ejecuta el script entero: Ctrl+A para seleccionarlo y Ctrl+Enter (con Cmd en Mac). Si entonces sale un error, es que usas un objeto antes de crearlo o que ya no está en el código.</li>
+</ol>
+</section>
+<section id="cómo-poner-nombres" class="level3">
+<h3 class="anchored" data-anchor-id="cómo-poner-nombres">Cómo poner nombres</h3>
+<p>Un buen nombre se explica solo: <strong>tan largo como haga falta y lo más corto posible</strong>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 45%">
+<col style="width: 55%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Nombre</th>
+<th style="text-align: left;">¿Qué tal?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>d</code></td>
+<td style="text-align: left;">Demasiado corto: dentro de una semana no sabrás qué era</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>diametro_normal_de_los_arboles_en_cm</code></td>
+<td style="text-align: left;">Se entiende, pero es agotador de escribir y de leer</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>diametro_cm</code></td>
+<td style="text-align: left;">Dice qué es y en qué unidad está</td>
+</tr>
+</tbody>
+</table>
+<p>Además:</p>
+<ul>
+<li>usa letras minúsculas, números y <code>_</code> para separar palabras;</li>
+<li>no pongas espacios, tildes ni ñ, ni empieces por un número;</li>
+<li>recuerda que R distingue mayúsculas de minúsculas: <code>masa_kg</code> y <code>Masa_kg</code> son dos nombres distintos.</li>
+</ul>
+</section>
+<section id="vectores-varios-valores-en-un-solo-objeto" class="level3">
+<h3 class="anchored" data-anchor-id="vectores-varios-valores-en-un-solo-objeto">Vectores: varios valores en un solo objeto</h3>
+<p>La función <code>c()</code>, de <em>combinar</em>, junta varios valores en un <strong>vector</strong>. Se separan con comas. Estas son las masas, en gramos, de cinco pingüinos:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>masa_g <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">3750</span>, <span class="dv">3800</span>, <span class="dv">3250</span>, <span class="dv">3450</span>, <span class="dv">3650</span>)</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>masa_g</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3750 3800 3250 3450 3650</code></pre>
+</div>
+</div>
+<p>Lo mejor de los vectores es que R opera con <strong>todos los valores a la vez</strong>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>masa_g <span class="sc">/</span> <span class="dv">1000</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3.75 3.80 3.25 3.45 3.65</code></pre>
+</div>
+</div>
+<p>Con cinco valores o con cinco mil, el código es el mismo.</p>
+</section>
+<section id="funciones-y-argumentos" class="level3">
+<h3 class="anchored" data-anchor-id="funciones-y-argumentos">Funciones y argumentos</h3>
+<p>Lo que escribes entre los paréntesis de una función son sus <strong>argumentos</strong>. <code>mean()</code> calcula la media:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(masa_g)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3580</code></pre>
+</div>
+</div>
+<p>Muchas funciones aceptan más de un argumento. Se separan con comas, y conviene escribir el nombre de cada uno seguido de <code>=</code>. <code>round()</code> redondea, y <code>digits</code> indica cuántos decimales quieres:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fl">3.14159</span>, <span class="at">digits =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3.14</code></pre>
+</div>
+</div>
+<p>Puedes meter una función dentro de otra. R calcula <strong>de dentro afuera</strong>: primero la media y después el redondeo.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">mean</span>(masa_g) <span class="sc">/</span> <span class="dv">1000</span>, <span class="at">digits =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3.6</code></pre>
+</div>
+</div>
+</section>
+<section id="pedir-ayuda" class="level3">
+<h3 class="anchored" data-anchor-id="pedir-ayuda">Pedir ayuda</h3>
+<p>Nadie se sabe de memoria todos los argumentos. Escribe <code>?</code> delante del nombre de una función y se abrirá su página en la pestaña <span class="ui">Help</span>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>?round</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Las páginas de ayuda están en inglés y al principio imponen. Ve directamente a tres apartados:</p>
+<ul>
+<li><strong>Usage</strong> (uso): cómo se escribe y qué valores toma si no dices nada. En <code>round(x, digits = 0, ...)</code> ves que, por defecto, redondea sin decimales.</li>
+<li><strong>Arguments</strong> (argumentos): qué significa cada uno.</li>
+<li><strong>Examples</strong> (ejemplos), al final: código que puedes copiar y probar.</li>
+</ul>
+</section>
+<section id="paquetes-instalar-una-vez-cargar-siempre" class="level3">
+<h3 class="anchored" data-anchor-id="paquetes-instalar-una-vez-cargar-siempre">Paquetes: instalar una vez, cargar siempre</h3>
+<p><code>install.packages()</code> <strong>instala</strong> un paquete en el ordenador. Se hace una sola vez, y ya lo hiciste con la guía. <code>library()</code> lo <strong>carga</strong> para poder usarlo, y hay que hacerlo en cada sesión. Es como comprar un libro y sacarlo de la estantería.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.2.1     ✔ readr     2.2.0
+✔ forcats   1.0.1     ✔ stringr   1.6.0
+✔ ggplot2   4.0.5     ✔ tibble    3.3.1
+✔ lubridate 1.9.5     ✔ tidyr     1.3.2
+✔ purrr     1.3.0     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
+</div>
+</div>
+<p><code>tidyverse</code> carga de golpe varios paquetes para trabajar con datos, y esa es la lista que muestra. El apartado <em>Conflicts</em> avisa de que dos funciones suyas se llaman igual que otras de R. Es información, no un error.</p>
+<p>Pon los <code>library()</code> al principio del script, para que no se te olvide ninguno.</p>
+</section>
+<section id="cómo-leer-un-error" class="level3">
+<h3 class="anchored" data-anchor-id="cómo-leer-un-error">Cómo leer un error</h3>
+<p>R puede decirte tres cosas, y solo una significa que no ha hecho lo que pedías:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 75%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Lo que sale</th>
+<th style="text-align: left;">Qué significa</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Error</strong></td>
+<td style="text-align: left;">R no ha podido ejecutar la orden. Hay que corregirla</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Aviso</strong> (<em>warning</em>)</td>
+<td style="text-align: left;">La ha ejecutado, pero algo le parece raro. Léelo y decide</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Mensaje</strong></td>
+<td style="text-align: left;">Solo te informa, como al cargar <code>tidyverse</code></td>
+</tr>
+</tbody>
+</table>
+<div id="fig-error" class="captura quarto-float quarto-figure quarto-figure-center anchored" alt="La consola de RStudio con la orden maen de masa_g y el mensaje de error. Un 1 señala la orden que ha fallado y un 2, el motivo: no se pudo encontrar la función maen.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-error-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="img/T0_04_error.png" class="captura img-fluid figure-img" alt="La consola de RStudio con la orden maen de masa_g y el mensaje de error. Un 1 señala la orden que ha fallado y un 2, el motivo: no se pudo encontrar la función maen.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-error-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;4: Un error típico en la consola: (1) dónde ha fallado y (2) el motivo, que es lo que hay que leer.
+</figcaption>
+</figure>
+</div>
+<p>Este es el texto de la <a href="#fig-error" class="quarto-xref">Figura&nbsp;4</a>:</p>
+<pre><code>&gt; maen(masa_g)
+Error en maen(masa_g): no se pudo encontrar la función "maen"</code></pre>
+<p>Léelo en tres pasos:</p>
+<ol type="1">
+<li><strong>Dónde:</strong> lo que va entre <em>Error en</em> y los dos puntos es la orden que ha fallado.</li>
+<li><strong>Qué:</strong> lo que va después es el motivo. Es la parte importante. Aquí dice que no existe ninguna función llamada <code>maen</code>.</li>
+<li><strong>Por qué:</strong> casi siempre es una errata, una coma o un paréntesis que falta, o una línea anterior que no has ejecutado.</li>
+</ol>
+<p>Los mensajes salen unas veces en español y otras en inglés. Si no entiendes el motivo, cópialo y búscalo en internet: alguien ha tenido antes el mismo problema.</p>
+</section>
+<section id="ejercicios-del-bloque-3" class="level3">
+<h3 class="anchored" data-anchor-id="ejercicios-del-bloque-3">Ejercicios del bloque 3</h3>
+<div id="ejercicio-0-3" class="callout callout-style-default callout-important callout-titled" title="Ejercicio 0.3 · ¿Se actualiza solo?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Ejercicio 0.3 · ¿Se actualiza solo?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Predice.</strong> ¿Qué mostrará la última línea: 15 o 25? Decídelo antes de ejecutar el código.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>diametro <span class="ot">&lt;-</span> <span class="dv">30</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>radio <span class="ot">&lt;-</span> diametro <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>diametro <span class="ot">&lt;-</span> <span class="dv">50</span></span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>radio</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>¿Qué tendrías que hacer para que <code>radio</code> corresponda al nuevo diámetro?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Pista">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Pista
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Lee las líneas de arriba abajo, como hace R, y apunta cuánto vale cada objeto después de cada una.</p>
+</div>
+</div>
+</div>
+<div class="ir">
+<p><a href="#solucion-0-3">Ir a la solución</a></p>
+</div>
+</div>
+</div>
+<div id="ejercicio-0-4" class="callout callout-style-default callout-important callout-titled" title="Ejercicio 0.4 · Área basimétrica de cinco alcornoques">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Ejercicio 0.4 · Área basimétrica de cinco alcornoques
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Crea.</strong> Has medido el diámetro normal de cinco alcornoques (<em>Quercus suber</em>): 32.5, 41.0, 27.3, 55.8 y 38.2 cm. El área basimétrica de un árbol, en m², es</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mfrac><mi>π</mi><mn>4</mn></mfrac><mo>⋅</mo><msup><mi>d</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">g = \frac{\pi}{4} \cdot d^2</annotation></semantics></math></p>
+<p>con el diámetro <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> en metros.</p>
+<ol type="1">
+<li>Guarda los diámetros en un vector llamado <code>diametro_cm</code>.</li>
+<li>Pásalos a metros y guárdalos en <code>diametro_m</code>.</li>
+<li>Calcula el área basimétrica de los cinco árboles y guárdala en <code>g_m2</code>.</li>
+<li>Muestra <code>g_m2</code> redondeada a tres decimales.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled" title="Pista">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Pista
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>R ya conoce el número π: se llama <code>pi</code>. Escribe la fórmula una sola vez, con <code>diametro_m</code> en el lugar de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>, y R la aplicará a los cinco árboles.</p>
+</div>
+</div>
+</div>
+<div class="ir">
+<p><a href="#solucion-0-4">Ir a la solución</a></p>
+</div>
+</div>
+</div>
+<div id="ejercicio-0-5" class="callout callout-style-default callout-important callout-titled" title="Ejercicio 0.5 · Tres líneas rotas">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Ejercicio 0.5 · Tres líneas rotas
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Arregla.</strong> Cada línea tiene un error. Ejecútalas de una en una, lee el mensaje y corrígelas.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>diametro_medio <span class="ot">&lt;-</span> <span class="fu">maen</span>(diametro_cm)</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>altura_m <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">8.5</span> <span class="fl">10.2</span>, <span class="fl">7.1</span>, <span class="fl">11.4</span>, <span class="fl">9.0</span>)</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>especie <span class="ot">&lt;-</span> alcornoque</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled" title="Pista">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Pista
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Una función mal escrita, un separador que falta y un texto sin vestir.</p>
+</div>
+</div>
+</div>
+<div class="ir">
+<p><a href="#solucion-0-5">Ir a la solución</a></p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="tipos" class="level2">
+<h2 class="anchored" data-anchor-id="tipos">4. Tipos de datos</h2>
+<p>Cada vector, y cada columna de una tabla, guarda valores de <strong>un solo tipo</strong>. <code>class()</code> te dice cuál:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(masa_g)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "numeric"</code></pre>
+</div>
+</div>
+<p><code>numeric</code> son números. El texto es <code>character</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>isla <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Torgersen"</span>, <span class="st">"Biscoe"</span>, <span class="st">"Dream"</span>)</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(isla)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "character"</code></pre>
+</div>
+</div>
+<p>Los valores lógicos, <code>logical</code>, solo pueden ser <code>TRUE</code> (verdadero) o <code>FALSE</code> (falso), en mayúsculas y sin comillas:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>medido <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="cn">TRUE</span>, <span class="cn">TRUE</span>, <span class="cn">FALSE</span>)</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(medido)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "logical"</code></pre>
+</div>
+</div>
+<p>¿Y si mezclas tipos en un mismo vector? R no da error: los convierte todos al tipo que puede representarlos a todos, que suele ser el texto.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>mezcla <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">3750</span>, <span class="st">"sin dato"</span>, <span class="dv">3250</span>)</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>mezcla</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "3750"     "sin dato" "3250"    </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(mezcla)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "character"</code></pre>
+</div>
+</div>
+<p>Fíjate en las comillas: 3750 ya no es un número, y no puedes calcular con él. Pasa a menudo al importar: <strong>una sola celda con una palabra convierte en texto toda la columna</strong>.</p>
+<p>El cuarto tipo es el <strong>factor</strong>, para categorías con un conjunto cerrado de valores posibles, los <em>niveles</em>. <code>factor()</code> lo crea y <code>levels()</code> los enumera:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>sexo <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">"hembra"</span>, <span class="st">"macho"</span>, <span class="st">"hembra"</span>))</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(sexo)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "factor"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">levels</span>(sexo)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "hembra" "macho" </code></pre>
+</div>
+</div>
+<p>En los gráficos, cada nivel tendrá su color. En las pruebas estadísticas, cada nivel será un grupo.</p>
+</section>
+<section id="condiciones" class="level2">
+<h2 class="anchored" data-anchor-id="condiciones">5. Contar con <code>TRUE</code> y <code>FALSE</code></h2>
+<p>Una <strong>condición</strong> es una pregunta de sí o no. R responde con un <code>TRUE</code> o un <code>FALSE</code> por cada valor:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>masa_g <span class="sc">&gt;</span> <span class="dv">3500</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1]  TRUE  TRUE FALSE FALSE  TRUE</code></pre>
+</div>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 70%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Símbolo</th>
+<th style="text-align: left;">Pregunta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>&gt;</code> <code>&lt;</code></td>
+<td style="text-align: left;">¿Es mayor? ¿Es menor?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>&gt;=</code> <code>&lt;=</code></td>
+<td style="text-align: left;">¿Es mayor o igual? ¿Es menor o igual?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>==</code></td>
+<td style="text-align: left;">¿Es igual? (con <strong>dos</strong> signos)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>!=</code></td>
+<td style="text-align: left;">¿Es distinto?</td>
+</tr>
+</tbody>
+</table>
+<p>Para preguntar si algo es igual se usan dos signos, <code>==</code>, porque uno solo, <code>=</code>, ya sirve para los argumentos. Si lo que buscas es un texto, va entre comillas:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>isla <span class="sc">==</span> <span class="st">"Dream"</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] FALSE FALSE  TRUE</code></pre>
+</div>
+</div>
+<p>Al calcular, R trata cada <code>TRUE</code> como un 1 y cada <code>FALSE</code> como un 0. Por eso <code>sum()</code>, que suma, sirve para <strong>contar</strong> cuántos cumplen una condición, y <code>mean()</code> da la <strong>proporción</strong>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(masa_g <span class="sc">&gt;</span> <span class="dv">3500</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(masa_g <span class="sc">&gt;</span> <span class="dv">3500</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.6</code></pre>
+</div>
+</div>
+<p>Tres de los cinco pingüinos, el 60 %, pesan más de 3500 g.</p>
+</section>
+<section id="corchetes" class="level2">
+<h2 class="anchored" data-anchor-id="corchetes">6. Elegir elementos con <code>[ ]</code></h2>
+<p>Los corchetes sacan valores de un vector según su posición. La primera es la 1:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>masa_g[<span class="dv">2</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3800</code></pre>
+</div>
+</div>
+<p>Con un vector de posiciones sacas varios. <code>1:3</code> es una forma corta de escribir <code>c(1, 2, 3)</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>masa_g[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">5</span>)]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3750 3650</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a>masa_g[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3750 3800 3250</code></pre>
+</div>
+</div>
+<p>Y con una condición te quedas solo con los que la cumplen:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a>masa_g[masa_g <span class="sc">&gt;</span> <span class="dv">3500</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3750 3800 3650</code></pre>
+</div>
+</div>
+<section id="ejercicios-de-los-bloques-4-5-y-6" class="level3">
+<h3 class="anchored" data-anchor-id="ejercicios-de-los-bloques-4-5-y-6">Ejercicios de los bloques 4, 5 y 6</h3>
+<div id="ejercicio-0-6" class="callout callout-style-default callout-important callout-titled" title="Ejercicio 0.6 · ¿Qué devolverá?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Ejercicio 0.6 · ¿Qué devolverá?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Predice.</strong> Apunta el resultado de las cuatro últimas líneas antes de ejecutarlas. Las dos primeras crean los datos: el diámetro y la altura de cinco alcornoques.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a>diametro_cm <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">32.5</span>, <span class="fl">41.0</span>, <span class="fl">27.3</span>, <span class="fl">55.8</span>, <span class="fl">38.2</span>)</span>
+<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a>altura_m <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">8.5</span>, <span class="fl">10.2</span>, <span class="fl">7.1</span>, <span class="fl">11.4</span>, <span class="fl">9.0</span>)</span>
+<span id="cb74-3"><a href="#cb74-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb74-4"><a href="#cb74-4" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(<span class="st">"12.5"</span>)</span>
+<span id="cb74-5"><a href="#cb74-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="dv">1</span>, <span class="st">"a"</span>, <span class="cn">TRUE</span>)</span>
+<span id="cb74-6"><a href="#cb74-6" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(diametro_cm <span class="sc">&gt;</span> <span class="dv">41</span>)</span>
+<span id="cb74-7"><a href="#cb74-7" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(altura_m <span class="sc">&gt;=</span> <span class="dv">9</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled" title="Pista">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Pista
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>En la primera, fíjate en las comillas. En la tercera, ojo con el árbol que mide exactamente 41.</p>
+</div>
+</div>
+</div>
+<div class="ir">
+<p><a href="#solucion-0-6">Ir a la solución</a></p>
+</div>
+</div>
+</div>
+<div id="ejercicio-0-7" class="callout callout-style-default callout-important callout-titled" title="Ejercicio 0.7 · Elige los árboles">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Ejercicio 0.7 · Elige los árboles
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Completa</strong> los huecos. Usa los vectores del ejercicio anterior.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a><span class="co"># El diámetro del cuarto árbol</span></span>
+<span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a>diametro_cm[____]</span>
+<span id="cb75-3"><a href="#cb75-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb75-4"><a href="#cb75-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Los diámetros de los tres primeros</span></span>
+<span id="cb75-5"><a href="#cb75-5" aria-hidden="true" tabindex="-1"></a>diametro_cm[____]</span>
+<span id="cb75-6"><a href="#cb75-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb75-7"><a href="#cb75-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Los diámetros de 40 cm o más</span></span>
+<span id="cb75-8"><a href="#cb75-8" aria-hidden="true" tabindex="-1"></a>diametro_cm[diametro_cm ____ <span class="dv">40</span>]</span>
+<span id="cb75-9"><a href="#cb75-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb75-10"><a href="#cb75-10" aria-hidden="true" tabindex="-1"></a><span class="co"># La altura media de los árboles con más de 35 cm de diámetro</span></span>
+<span id="cb75-11"><a href="#cb75-11" aria-hidden="true" tabindex="-1"></a><span class="fu">____</span>(altura_m[diametro_cm <span class="sc">&gt;</span> <span class="dv">35</span>])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled" title="Pista">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Pista
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-19" class="callout-19-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>En la última, la condición mira los diámetros, pero los valores salen de las alturas. Funciona porque los dos vectores tienen los árboles en el mismo orden.</p>
+</div>
+</div>
+</div>
+<div class="ir">
+<p><a href="#solucion-0-7">Ir a la solución</a></p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="resumen" class="level2">
+<h2 class="anchored" data-anchor-id="resumen">Resumen del tema</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 44%">
+<col style="width: 56%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Código</th>
+<th style="text-align: left;">Para qué sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>print()</code></td>
+<td style="text-align: left;">Mostrar algo en pantalla</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>&lt;-</code></td>
+<td style="text-align: left;">Guardar un resultado con un nombre</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>#</code></td>
+<td style="text-align: left;">Escribir un comentario que R ignora</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>c()</code></td>
+<td style="text-align: left;">Juntar varios valores en un vector</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>mean()</code>, <code>sum()</code></td>
+<td style="text-align: left;">Media y suma</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>round()</code></td>
+<td style="text-align: left;">Redondear, con <code>digits</code> decimales</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>?funcion</code></td>
+<td style="text-align: left;">Abrir la ayuda de una función</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>library()</code></td>
+<td style="text-align: left;">Cargar un paquete, en cada sesión</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>class()</code></td>
+<td style="text-align: left;">Ver el tipo de un objeto</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>factor()</code>, <code>levels()</code></td>
+<td style="text-align: left;">Crear un factor y ver sus niveles</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>==</code>, <code>!=</code></td>
+<td style="text-align: left;">Hacer una pregunta de sí o no</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>vector[ ]</code></td>
+<td style="text-align: left;">Elegir elementos, por posición o con una condición</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="errores" class="level2">
+<h2 class="anchored" data-anchor-id="errores">Errores frecuentes</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 36%">
+<col style="width: 30%">
+<col style="width: 34%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Mensaje</th>
+<th style="text-align: left;">Qué significa</th>
+<th style="text-align: left;">Cómo se arregla</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>objeto 'Masa_g' no encontrado</code></td>
+<td style="text-align: left;">No hay ningún objeto con ese nombre</td>
+<td style="text-align: left;">Revisa mayúsculas y erratas. Si está bien, ejecuta la línea que lo crea. Si era un texto, ponle comillas</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>no se pudo encontrar la función "maen"</code></td>
+<td style="text-align: left;">La función no existe o su paquete no está cargado</td>
+<td style="text-align: left;">Revisa el nombre y ejecuta el <code>library()</code> que falta</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>no hay paquete llamado ‘tidyvers’</code></td>
+<td style="text-align: left;">El paquete no está instalado o está mal escrito</td>
+<td style="text-align: left;">Revisa el nombre. Si está bien, instálalo</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>inesperado ','</code></td>
+<td style="text-align: left;">Hay una coma donde no debe</td>
+<td style="text-align: left;">Casi siempre es un decimal con coma: escribe <code>3.5</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>unexpected symbol</code> o <code>unexpected numeric constant</code></td>
+<td style="text-align: left;">Falta algo entre dos elementos</td>
+<td style="text-align: left;">Busca las comillas o la coma que falta, justo antes del punto que señala</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">La consola muestra <code>+</code> y no responde</td>
+<td style="text-align: left;">La orden está a medias</td>
+<td style="text-align: left;">Escribe lo que falta o pulsa Esc</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Un resultado raro, sin ningún error</td>
+<td style="text-align: left;">Has ejecutado las líneas en otro orden o queda un objeto de antes</td>
+<td style="text-align: left;">Vacía <span class="ui">Environment</span> con la escoba y ejecuta todo desde el principio</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="profundizar" class="level2">
+<h2 class="anchored" data-anchor-id="profundizar">Para profundizar</h2>
+<ul>
+<li><em>R para la Ciencia de Datos</em>, 2.ª ed.: <a href="https://davidrsch.github.io/r4ds-es/workflow-basics.html">Conceptos básicos</a> y <a href="https://davidrsch.github.io/r4ds-es/workflow-scripts.html">Scripts y proyectos</a>.</li>
+<li><em>Fundamentos de ciencia de datos con R</em>: <a href="https://cdr-book.github.io/ch-110003.html">capítulo 3, R para ciencia de datos</a>.</li>
+<li>Guía de usuario de RStudio (en inglés): <a href="https://docs.posit.co/ide/user/ide/guide/ui/ui-panes.html">paneles</a> y <a href="https://docs.posit.co/ide/user/ide/guide/code/projects.html">proyectos</a>.</li>
+</ul>
+<p><strong>Datos:</strong> las masas de los pingüinos son de <a href="https://allisonhorst.github.io/palmerpenguins/"><code>palmerpenguins</code></a> (Horst, Hill y Gorman, 2020). Las medidas de los alcornoques son inventadas, solo para practicar.</p>
+<p><strong>Otras fuentes:</strong> algunas explicaciones y ejercicios están adaptados del <em>Curso de R para Ciencia de Datos</em>, de Odín M. Morón García (2024), y del curso <a href="https://rstats-courses.github.io/CursoR-AEET-2025/materiales.html"><em>Optimizando el uso de R para el análisis de datos en ecología</em></a>, de la Asociación Española de Ecología Terrestre (Bartomeus, Quintero y Rodríguez-Sánchez, 2025).</p>
+</section>
+<section id="soluciones" class="level2">
+<h2 class="anchored" data-anchor-id="soluciones">Soluciones</h2>
+<p>Ábrelas después de intentarlo. Si tu código es distinto y llega al mismo resultado, también está bien.</p>
+<div id="solucion-0-1" class="callout callout-style-default callout-caution no-icon callout-titled" title="Solución 0.1">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Precaución</span>Solución 0.1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a><span class="dv">5</span> <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> <span class="dv">2</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 11</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a>(<span class="dv">5</span> <span class="sc">+</span> <span class="dv">3</span>) <span class="sc">*</span> <span class="dv">2</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 16</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb80"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a><span class="dv">100</span> <span class="sc">/</span> <span class="dv">10</span><span class="sc">^</span><span class="dv">2</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb82"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb82-1"><a href="#cb82-1" aria-hidden="true" tabindex="-1"></a><span class="st">"5 + 3"</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "5 + 3"</code></pre>
+</div>
+</div>
+<p>En la primera se multiplica antes de sumar; en la segunda mandan los paréntesis; en la tercera se calcula antes la potencia: 100 entre 100. En la cuarta no hay cuenta que hacer: lo que va entre comillas es texto.</p>
+<p>Con <code>(4 + 6</code> aparece un <code>+</code>. Se sale escribiendo <code>)</code> y pulsando Enter, y entonces da 10, o cancelando con la tecla Esc.</p>
+<p><a href="#ejercicio-0-1">Volver al ejercicio 0.1</a></p>
+</div>
+</div>
+</div>
+<div id="solucion-0-2" class="callout callout-style-default callout-caution no-icon callout-titled" title="Solución 0.2">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Precaución</span>Solución 0.2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-22" class="callout-22-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>La carpeta debe quedar así:</p>
+<pre><code>practica_r/
+├── practica_r.Rproj
+├── basicos.R
+└── data/</code></pre>
+<p>Y el script, parecido a este:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb85"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb85-1"><a href="#cb85-1" aria-hidden="true" tabindex="-1"></a><span class="co"># La frase con la que se empieza en cualquier lenguaje</span></span>
+<span id="cb85-2"><a href="#cb85-2" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="st">"Hola mundo"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Hola mundo"</code></pre>
+</div>
+</div>
+<p>Si al abrir el proyecto ves <code>practica_r</code> arriba a la derecha, está bien hecho.</p>
+<p><a href="#ejercicio-0-2">Volver al ejercicio 0.2</a></p>
+</div>
+</div>
+</div>
+<div id="solucion-0-3" class="callout callout-style-default callout-caution no-icon callout-titled" title="Solución 0.3">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-23-contents" aria-controls="callout-23" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Precaución</span>Solución 0.3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-23" class="callout-23-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb87"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb87-1"><a href="#cb87-1" aria-hidden="true" tabindex="-1"></a>diametro <span class="ot">&lt;-</span> <span class="dv">30</span></span>
+<span id="cb87-2"><a href="#cb87-2" aria-hidden="true" tabindex="-1"></a>radio <span class="ot">&lt;-</span> diametro <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb87-3"><a href="#cb87-3" aria-hidden="true" tabindex="-1"></a>diametro <span class="ot">&lt;-</span> <span class="dv">50</span></span>
+<span id="cb87-4"><a href="#cb87-4" aria-hidden="true" tabindex="-1"></a>radio</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 15</code></pre>
+</div>
+</div>
+<p>Da 15. <code>radio</code> se calculó cuando <code>diametro</code> valía 30 y nadie lo ha vuelto a calcular. Para actualizarlo hay que ejecutar otra vez su línea:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb89"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb89-1"><a href="#cb89-1" aria-hidden="true" tabindex="-1"></a>radio <span class="ot">&lt;-</span> diametro <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb89-2"><a href="#cb89-2" aria-hidden="true" tabindex="-1"></a>radio</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 25</code></pre>
+</div>
+</div>
+<p><a href="#ejercicio-0-3">Volver al ejercicio 0.3</a></p>
+</div>
+</div>
+</div>
+<div id="solucion-0-4" class="callout callout-style-default callout-caution no-icon callout-titled" title="Solución 0.4">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Precaución</span>Solución 0.4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-24" class="callout-24-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb91"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb91-1"><a href="#cb91-1" aria-hidden="true" tabindex="-1"></a>diametro_cm <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">32.5</span>, <span class="fl">41.0</span>, <span class="fl">27.3</span>, <span class="fl">55.8</span>, <span class="fl">38.2</span>)</span>
+<span id="cb91-2"><a href="#cb91-2" aria-hidden="true" tabindex="-1"></a>diametro_m <span class="ot">&lt;-</span> diametro_cm <span class="sc">/</span> <span class="dv">100</span></span>
+<span id="cb91-3"><a href="#cb91-3" aria-hidden="true" tabindex="-1"></a>g_m2 <span class="ot">&lt;-</span> pi <span class="sc">/</span> <span class="dv">4</span> <span class="sc">*</span> diametro_m<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb91-4"><a href="#cb91-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(g_m2, <span class="at">digits =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.083 0.132 0.059 0.245 0.115</code></pre>
+</div>
+</div>
+<p>Una sola línea calcula las cinco áreas basimétricas. Guardar los diámetros en metros con otro nombre evita el problema de convertir dos veces la misma variable. También vale hacerlo en un solo paso: <code>pi / 4 * (diametro_cm / 100)^2</code>.</p>
+<p><a href="#ejercicio-0-4">Volver al ejercicio 0.4</a></p>
+</div>
+</div>
+</div>
+<div id="solucion-0-5" class="callout callout-style-default callout-caution no-icon callout-titled" title="Solución 0.5">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Precaución</span>Solución 0.5
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-25" class="callout-25-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb93"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb93-1"><a href="#cb93-1" aria-hidden="true" tabindex="-1"></a>diametro_medio <span class="ot">&lt;-</span> <span class="fu">mean</span>(diametro_cm)</span>
+<span id="cb93-2"><a href="#cb93-2" aria-hidden="true" tabindex="-1"></a>altura_m <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">8.5</span>, <span class="fl">10.2</span>, <span class="fl">7.1</span>, <span class="fl">11.4</span>, <span class="fl">9.0</span>)</span>
+<span id="cb93-3"><a href="#cb93-3" aria-hidden="true" tabindex="-1"></a>especie <span class="ot">&lt;-</span> <span class="st">"alcornoque"</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li><code>no se pudo encontrar la función "maen"</code>: la función es <code>mean()</code>.</li>
+<li><code>unexpected numeric constant en "altura_m &lt;- c(8.5 10.2"</code>: falta la coma justo antes de donde se corta el mensaje.</li>
+<li><code>objeto 'alcornoque' no encontrado</code>: sin comillas, R busca un objeto con ese nombre.</li>
+</ul>
+<p><a href="#ejercicio-0-5">Volver al ejercicio 0.5</a></p>
+</div>
+</div>
+</div>
+<div id="solucion-0-6" class="callout callout-style-default callout-caution no-icon callout-titled" title="Solución 0.6">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-26-contents" aria-controls="callout-26" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Precaución</span>Solución 0.6
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-26" class="callout-26-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb94"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb94-1"><a href="#cb94-1" aria-hidden="true" tabindex="-1"></a>diametro_cm <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">32.5</span>, <span class="fl">41.0</span>, <span class="fl">27.3</span>, <span class="fl">55.8</span>, <span class="fl">38.2</span>)</span>
+<span id="cb94-2"><a href="#cb94-2" aria-hidden="true" tabindex="-1"></a>altura_m <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">8.5</span>, <span class="fl">10.2</span>, <span class="fl">7.1</span>, <span class="fl">11.4</span>, <span class="fl">9.0</span>)</span>
+<span id="cb94-3"><a href="#cb94-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb94-4"><a href="#cb94-4" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(<span class="st">"12.5"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "character"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb96"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb96-1"><a href="#cb96-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="dv">1</span>, <span class="st">"a"</span>, <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "1"    "a"    "TRUE"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb98"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb98-1"><a href="#cb98-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(diametro_cm <span class="sc">&gt;</span> <span class="dv">41</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb100"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb100-1"><a href="#cb100-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(altura_m <span class="sc">&gt;=</span> <span class="dv">9</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.6</code></pre>
+</div>
+</div>
+<ul>
+<li><code>"12.5"</code> está entre comillas: es texto, aunque parezca un número.</li>
+<li>Al mezclar tipos, todo pasa a texto, incluido <code>TRUE</code>.</li>
+<li>Solo un diámetro supera 41. El que mide exactamente 41 no cuenta, porque <code>&gt;</code> no incluye el igual.</li>
+<li>Tres de las cinco alturas llegan a 9 m: una proporción de 0.6, el 60 %.</li>
+</ul>
+<p><a href="#ejercicio-0-6">Volver al ejercicio 0.6</a></p>
+</div>
+</div>
+</div>
+<div id="solucion-0-7" class="callout callout-style-default callout-caution no-icon callout-titled" title="Solución 0.7">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-27-contents" aria-controls="callout-27" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Precaución</span>Solución 0.7
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-27" class="callout-27-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb102"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb102-1"><a href="#cb102-1" aria-hidden="true" tabindex="-1"></a><span class="co"># El diámetro del cuarto árbol</span></span>
+<span id="cb102-2"><a href="#cb102-2" aria-hidden="true" tabindex="-1"></a>diametro_cm[<span class="dv">4</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 55.8</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb104"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb104-1"><a href="#cb104-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Los diámetros de los tres primeros</span></span>
+<span id="cb104-2"><a href="#cb104-2" aria-hidden="true" tabindex="-1"></a>diametro_cm[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 32.5 41.0 27.3</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb106"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb106-1"><a href="#cb106-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Los diámetros de 40 cm o más</span></span>
+<span id="cb106-2"><a href="#cb106-2" aria-hidden="true" tabindex="-1"></a>diametro_cm[diametro_cm <span class="sc">&gt;=</span> <span class="dv">40</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 41.0 55.8</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb108"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb108-1"><a href="#cb108-1" aria-hidden="true" tabindex="-1"></a><span class="co"># La altura media de los árboles con más de 35 cm de diámetro</span></span>
+<span id="cb108-2"><a href="#cb108-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(altura_m[diametro_cm <span class="sc">&gt;</span> <span class="dv">35</span>])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 10.2</code></pre>
+</div>
+</div>
+<p>En la segunda también vale <code>diametro_cm[c(1, 2, 3)]</code>. En la última, R elige primero las alturas de los árboles 2, 4 y 5 y después calcula su media.</p>
+<p><a href="#ejercicio-0-7">Volver al ejercicio 0.7</a></p>
+</div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Metodología de la Investigación y Análisis de los Datos · Máster en Ingeniería de Montes · Universidad de Huelva</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Curso 2026/27</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

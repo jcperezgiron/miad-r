@@ -1,0 +1,16 @@
+---
+title: "Análisis de datos con R"
+subtitle: "Metodología de la Investigación y Análisis de los Datos · Máster en Ingeniería de Montes · Universidad de Huelva · Curso 2026/27"
+toc: false
+---
+
+Aquí está el material de la parte de R y RStudio de la asignatura. Los temas de cada clase se irán publicando en esta misma web.
+
+## Antes de la primera clase
+
+En clase vas a programar en tu propio portátil desde el primer minuto, así que hay dos cosas que hacer en casa, en este orden:
+
+1. **[Guía de instalación](guia_instalacion.qmd)**: instala R, RStudio y los paquetes del curso, y comprueba que todo funciona. Entre 45 minutos y una hora.
+2. **[Tema 0. Básicos de R](2627_MIM_MIAD_T0.qmd)**: lo mínimo para moverte por RStudio y hablar con R. Unas 2 horas.
+
+En clase se dará por sabido el tema 0. Si algo no te sale, apúntalo y pregúntalo en clase.

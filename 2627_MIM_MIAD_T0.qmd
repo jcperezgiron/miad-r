@@ -1,0 +1,743 @@
+---
+title: "Tema 0. Básicos de R"
+subtitle: "Metodología de la Investigación y Análisis de los Datos · Máster en Ingeniería de Montes · Universidad de Huelva · Curso 2026/27"
+---
+
+## Objetivos y material {#objetivos}
+
+Este tema se hace en casa, **antes de la primera clase** y después de la guía de instalación. En clase se dará por sabido.
+
+Al terminar sabrás:
+
+- moverte por RStudio y hablar con R en la consola;
+- crear un proyecto y guardar tu código en un script;
+- crear objetos y vectores, usar funciones y consultar su ayuda;
+- leer un mensaje de error sin asustarte;
+- distinguir los tipos de datos, contar con condiciones y elegir elementos de un vector.
+
+**Necesitas** R, RStudio y los paquetes de la guía de instalación. No hay que descargar nada más.
+
+**Tiempo estimado: 2 horas.** Puedes partirlo en dos ratos: los bloques 1 a 3 y los bloques 4 a 6. Si algo no te sale, apúntalo y pregúntalo en clase.
+
+::: {.callout-note title="Cómo usar este documento"}
+- **Escribe el código en vez de copiarlo.** Cuesta un poco más, pero así se aprende dónde va cada coma.
+- Los bloques con borde verde son código. Debajo, con borde gris, está lo que responde R.
+- Cada ejercicio tiene una pista plegada. Las soluciones están [al final](#soluciones): intenta el ejercicio antes de abrirlas.
+- **Equivocarse es parte normal de programar.** También les pasa, cada día, a quienes llevan años usando R.
+:::
+
+## 1. RStudio y la consola {#rstudio}
+
+### Hola mundo
+
+La primera vez que abres RStudio ves tres paneles. El grande de la izquierda es [Console]{.ui} (la consola): ahí hablas con R. Haz clic a la derecha del símbolo `>`, escribe esto y pulsa Enter:
+
+```{r}
+print("Hola mundo")
+```
+
+Es la frase con la que se empieza en cualquier lenguaje de programación. Fíjate en las tres piezas:
+
+- `print()` es una **función**, una orden con nombre. Esta muestra en pantalla lo que le pongas entre paréntesis.
+- `"Hola mundo"` es un **texto**. Los textos van siempre entre comillas `""`.
+- El `[1]` de la respuesta solo indica que es el primer resultado.
+
+### Los otros paneles
+
+- [Environment]{.ui} (entorno), arriba a la derecha: los objetos que vayas creando. Ahora está vacío.
+- Abajo a la derecha hay varias pestañas. Pulsa cada una:
+    - [Files]{.ui}: los archivos de tu carpeta.
+    - [Plots]{.ui}: los gráficos. La usarás en el tema 2.
+    - [Packages]{.ui}: los paquetes instalados. Escribe `tidyverse` en su buscador y comprueba que está.
+    - [Help]{.ui}: la ayuda. Escribe `print` en su buscador y pulsa Enter: es la página de la función que acabas de usar.
+    - [Viewer]{.ui}: las páginas web que genera R.
+
+![Las pestañas del panel inferior derecho: (1) Files, (2) Packages, con su buscador, y (3) Help.](img/T0_01_pestanas.png){#fig-pestanas .captura fig-alt="Tres imágenes del panel inferior derecho de RStudio: la pestaña Files con los archivos del proyecto, la pestaña Packages con tidyverse escrito en el buscador y la pestaña Help con la ayuda de la función print."}
+
+El cuarto panel, [Source]{.ui} (el editor), aparece al abrir un documento. Lo harás en el [bloque 2](#proyecto).
+
+### R como calculadora
+
+::: {.callout-note title="Concepto: leer, calcular, mostrar"}
+La consola repite siempre lo mismo: **lee** lo que le envías, lo **calcula**, te **muestra** el resultado y espera la siguiente orden. El resultado se muestra y se olvida, salvo que pidas guardarlo. Lo harás en el [bloque 3](#objetos).
+:::
+
+Los números van sin comillas, y los símbolos son los de una calculadora: `+`, `-`, `*` (por), `/` (entre) y `^` (elevado a).
+
+```{r}
+2 + 2
+```
+
+```{r}
+10 / 4
+```
+
+```{r}
+2^3
+```
+
+R respeta el orden de las matemáticas: primero potencias, después multiplicaciones y divisiones, y al final sumas y restas. Los paréntesis `()` cambian ese orden. Si dudas, ponlos.
+
+```{r}
+(3 + 5) / 2
+```
+
+::: {.callout-warning title="Error frecuente: la coma decimal"}
+En R los decimales se escriben **con punto**: `3.5`. La coma sirve para separar cosas, así que `3,5` da error:
+
+```
+> 3,5 + 1
+Error: inesperado ',' en "3,"
+```
+:::
+
+### `>` y `+`: ¿te está esperando R?
+
+Mira el principio de la última línea de la consola:
+
+- `>` significa «listo, escribe».
+- `+` significa «me falta algo»: has dejado sin cerrar un paréntesis o unas comillas, o la línea termina en un símbolo que espera continuación.
+
+Tienes dos salidas: escribir lo que falta o pulsar la tecla **Esc** para cancelar y empezar de nuevo.
+
+![La consola: (1) con `>`, lista; (2) con `+`, esperando el paréntesis que falta.](img/T0_02_consola_mas.png){#fig-consola .captura fig-alt="La consola de RStudio. Tras ejecutar print de Hola mundo aparece el símbolo mayor que, marcado con un 1. Tras escribir un paréntesis abierto, 4 más 6, aparece el símbolo más, marcado con un 2."}
+
+### Ejercicio del bloque 1
+
+::: {#ejercicio-0-1 .callout-important title="Ejercicio 0.1 · Predice y sal del atasco"}
+**Predice.** Antes de ejecutar nada, apunta qué dará cada línea. Después, compruébalo en la consola.
+
+```{r}
+#| eval: false
+5 + 3 * 2
+(5 + 3) * 2
+100 / 10^2
+"5 + 3"
+```
+
+Ahora escribe `(4 + 6`, sin cerrar el paréntesis, y pulsa Enter. ¿Qué símbolo aparece? Vuelve a conseguir el `>`.
+
+::: {.callout-tip collapse="true" title="Pista"}
+En la tercera línea, la potencia se calcula antes que la división. En la cuarta, fíjate en las comillas.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-0-1)
+:::
+:::
+
+## 2. Un proyecto desde cero {#proyecto}
+
+Lo que escribes en la consola se pierde. Para conservarlo necesitas una carpeta donde guardar tu trabajo, el proyecto, y un archivo para el código, el script. **La consola queda para probar.**
+
+### Crear el proyecto
+
+::: {.callout-note title="Concepto: proyecto"}
+Un **proyecto** de RStudio es una carpeta con todo lo de un trabajo: datos, documentos y resultados. Al abrirlo, R ya sabe dónde buscar los archivos. Puedes mover la carpeta o enviársela a alguien y seguirá funcionando. Regla sencilla: **un trabajo, un proyecto**.
+:::
+
+Para crear la carpeta y el proyecto a la vez:
+
+1. [File]{.ui} > [New Project…]{.ui} > [New Directory]{.ui} (carpeta nueva) > [New Project]{.ui}.
+2. En [Directory name]{.ui} escribe el nombre, sin espacios ni tildes.
+3. En [Create project as subdirectory of]{.ui}, pulsa [Browse…]{.ui} y elige dónde guardarlo, fuera de OneDrive o iCloud.
+4. Pulsa [Create Project]{.ui}.
+
+RStudio se reinicia y arriba a la derecha aparece el nombre del proyecto. Desde ahora, ábrelo siempre con doble clic en su archivo `.Rproj`.
+
+Dentro, esta organización sirve para casi todo:
+
+```
+mi_proyecto/
+├── mi_proyecto.Rproj   se abre con doble clic
+├── analisis.R          tu código
+├── data/               los datos originales, que no se tocan nunca
+└── resultados/         gráficos y tablas, que se pueden volver a generar
+```
+
+::: {.callout-note title="Un ajuste recomendable"}
+RStudio puede guardar todos tus objetos al cerrar y recuperarlos al abrir. Parece cómodo, pero esconde errores: tu código puede funcionar solo porque quedaba un objeto de ayer. Para desactivarlo, ve a [Tools]{.ui} > [Global Options…]{.ui} > [General]{.ui}, desmarca [Restore .RData into workspace at startup]{.ui} y, en [Save workspace to .RData on exit]{.ui}, elige [Never]{.ui}.
+:::
+
+### Guardar el código en un script
+
+Un **script** es un archivo `.R` que solo contiene código.
+
+1. Abre [File]{.ui} > [New File]{.ui} > [R Script]{.ui}. Aparece el cuarto panel, [Source]{.ui} (el editor).
+2. Escribe las órdenes ahí, una por línea.
+3. Pulsa Ctrl+Enter (Cmd+Enter en Mac) para ejecutar la línea en la que está el cursor. El resultado sale en la consola.
+4. Guarda el archivo con Ctrl+S (Cmd+S en Mac) en la carpeta del proyecto.
+
+El símbolo `#` inicia un **comentario**: R ignora lo que hay desde ahí hasta el final de la línea. Úsalo para contar *por qué* haces algo.
+
+```{r}
+# Paso 2.5 hectáreas a metros cuadrados
+2.5 * 10000
+```
+
+En clase pasarás de los scripts a los documentos de Quarto, que guardan también los resultados y tus explicaciones.
+
+### Ejercicio del bloque 2
+
+::: {#ejercicio-0-2 .callout-important title="Ejercicio 0.2 · Tu propio proyecto"}
+**Crea.** Haz un proyecto nuevo, desde cero, llamado `practica_r`, con una carpeta `data` y un script llamado `basicos.R`. Escribe en el script una línea que muestre «Hola mundo», con un comentario encima, y ejecútala.
+
+Cierra RStudio y vuelve a abrir el proyecto desde su archivo `.Rproj`. **Haz en ese script el resto del tema.**
+
+::: {.callout-tip collapse="true" title="Pista"}
+La carpeta se crea en la pestaña [Files]{.ui}, con el primer botón.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-0-2)
+:::
+:::
+
+## 3. Objetos, vectores y funciones {#objetos}
+
+### Guardar un resultado con `<-`
+
+Para que R recuerde un resultado hay que ponerle nombre. Se hace con la flecha `<-`, que guarda lo de la derecha en el nombre de la izquierda. Se escribe de golpe con **Alt + -** (Option + - en Mac).
+
+```{r}
+masa_kg <- 3.75
+```
+
+No aparece nada, y es normal: el resultado se ha guardado en vez de mostrarse. Míralo en [Environment]{.ui}. Para verlo, escribe su nombre:
+
+```{r}
+masa_kg
+```
+
+La flecha también funciona del revés, `->`, y guarda lo de la izquierda en el nombre de la derecha:
+
+```{r}
+3.75 -> masa_kg
+```
+
+Las dos líneas hacen lo mismo. Usa siempre `<-`: es lo habitual, y así los nombres quedan a la izquierda, donde se encuentran antes.
+
+Usar un objeto en un cálculo no lo cambia. **Solo cambia cuando vuelves a usar la flecha:**
+
+```{r}
+masa_kg * 1000
+masa_kg
+```
+
+![El panel Environment: (1) los objetos creados, con su valor, y (2) la escoba, que los borra todos.](img/T0_03_environment.png){#fig-environment .captura fig-alt="Panel Environment de RStudio con varios objetos, marcados con un 1, y el botón de la escoba, marcado con un 2."}
+
+### Ejecuta siempre en orden
+
+::: {.callout-note title="Concepto: un objeto no es una celda de Excel"}
+En Excel, si cambias una celda, se recalculan todas las que dependen de ella. **En R, no.** R calcula en el momento en que ejecutas la línea y guarda el resultado. Si después cambias un dato, tienes que volver a ejecutar las líneas que lo usan.
+:::
+
+Trabajar a trozos es cómodo, pero tiene un peligro: lo que hay en [Environment]{.ui} depende de **qué has ejecutado y en qué orden**, no de lo que está escrito. Mira estas líneas, que pasan una masa de gramos a kilos:
+
+```{r}
+masa <- 3750
+masa <- masa / 1000
+masa
+```
+
+Correcto. Pero si vuelves a ejecutar **solo la segunda línea**, R divide otra vez:
+
+```{r}
+masa <- masa / 1000
+masa
+```
+
+El pingüino pesa ahora menos de cuatro gramos y R no ha dado ningún error. Para que no te pase:
+
+1. **No reutilices un nombre para algo distinto.** Con `masa_g <- 3750` y `masa_kg <- masa_g / 1000` puedes repetir las líneas cuantas veces quieras.
+2. **Limpia y vuelve a empezar de vez en cuando.** Pulsa la escoba de [Environment]{.ui}, que borra todos los objetos, y ejecuta el script entero: Ctrl+A para seleccionarlo y Ctrl+Enter (con Cmd en Mac). Si entonces sale un error, es que usas un objeto antes de crearlo o que ya no está en el código.
+
+### Cómo poner nombres
+
+Un buen nombre se explica solo: **tan largo como haga falta y lo más corto posible**.
+
+| Nombre | ¿Qué tal? |
+|:-------|:----------|
+| `d` | Demasiado corto: dentro de una semana no sabrás qué era |
+| `diametro_normal_de_los_arboles_en_cm` | Se entiende, pero es agotador de escribir y de leer |
+| `diametro_cm` | Dice qué es y en qué unidad está |
+
+: {tbl-colwidths="[45,55]"}
+
+Además:
+
+- usa letras minúsculas, números y `_` para separar palabras;
+- no pongas espacios, tildes ni ñ, ni empieces por un número;
+- recuerda que R distingue mayúsculas de minúsculas: `masa_kg` y `Masa_kg` son dos nombres distintos.
+
+### Vectores: varios valores en un solo objeto
+
+La función `c()`, de *combinar*, junta varios valores en un **vector**. Se separan con comas. Estas son las masas, en gramos, de cinco pingüinos:
+
+```{r}
+masa_g <- c(3750, 3800, 3250, 3450, 3650)
+masa_g
+```
+
+Lo mejor de los vectores es que R opera con **todos los valores a la vez**:
+
+```{r}
+masa_g / 1000
+```
+
+Con cinco valores o con cinco mil, el código es el mismo.
+
+### Funciones y argumentos
+
+Lo que escribes entre los paréntesis de una función son sus **argumentos**. `mean()` calcula la media:
+
+```{r}
+mean(masa_g)
+```
+
+Muchas funciones aceptan más de un argumento. Se separan con comas, y conviene escribir el nombre de cada uno seguido de `=`. `round()` redondea, y `digits` indica cuántos decimales quieres:
+
+```{r}
+round(3.14159, digits = 2)
+```
+
+Puedes meter una función dentro de otra. R calcula **de dentro afuera**: primero la media y después el redondeo.
+
+```{r}
+round(mean(masa_g) / 1000, digits = 1)
+```
+
+### Pedir ayuda
+
+Nadie se sabe de memoria todos los argumentos. Escribe `?` delante del nombre de una función y se abrirá su página en la pestaña [Help]{.ui}:
+
+```{r}
+#| eval: false
+?round
+```
+
+Las páginas de ayuda están en inglés y al principio imponen. Ve directamente a tres apartados:
+
+- **Usage** (uso): cómo se escribe y qué valores toma si no dices nada. En `round(x, digits = 0, ...)` ves que, por defecto, redondea sin decimales.
+- **Arguments** (argumentos): qué significa cada uno.
+- **Examples** (ejemplos), al final: código que puedes copiar y probar.
+
+### Paquetes: instalar una vez, cargar siempre
+
+`install.packages()` **instala** un paquete en el ordenador. Se hace una sola vez, y ya lo hiciste con la guía. `library()` lo **carga** para poder usarlo, y hay que hacerlo en cada sesión. Es como comprar un libro y sacarlo de la estantería.
+
+```{r}
+library(tidyverse)
+```
+
+`tidyverse` carga de golpe varios paquetes para trabajar con datos, y esa es la lista que muestra. El apartado *Conflicts* avisa de que dos funciones suyas se llaman igual que otras de R. Es información, no un error.
+
+Pon los `library()` al principio del script, para que no se te olvide ninguno.
+
+### Cómo leer un error
+
+R puede decirte tres cosas, y solo una significa que no ha hecho lo que pedías:
+
+| Lo que sale | Qué significa |
+|:------------|:--------------|
+| **Error** | R no ha podido ejecutar la orden. Hay que corregirla |
+| **Aviso** (*warning*) | La ha ejecutado, pero algo le parece raro. Léelo y decide |
+| **Mensaje** | Solo te informa, como al cargar `tidyverse` |
+
+: {tbl-colwidths="[25,75]"}
+
+![Un error típico en la consola: (1) dónde ha fallado y (2) el motivo, que es lo que hay que leer.](img/T0_04_error.png){#fig-error .captura fig-alt="La consola de RStudio con la orden maen de masa_g y el mensaje de error. Un 1 señala la orden que ha fallado y un 2, el motivo: no se pudo encontrar la función maen."}
+
+Este es el texto de la @fig-error:
+
+```
+> maen(masa_g)
+Error en maen(masa_g): no se pudo encontrar la función "maen"
+```
+
+Léelo en tres pasos:
+
+1. **Dónde:** lo que va entre *Error en* y los dos puntos es la orden que ha fallado.
+2. **Qué:** lo que va después es el motivo. Es la parte importante. Aquí dice que no existe ninguna función llamada `maen`.
+3. **Por qué:** casi siempre es una errata, una coma o un paréntesis que falta, o una línea anterior que no has ejecutado.
+
+Los mensajes salen unas veces en español y otras en inglés. Si no entiendes el motivo, cópialo y búscalo en internet: alguien ha tenido antes el mismo problema.
+
+### Ejercicios del bloque 3
+
+::: {#ejercicio-0-3 .callout-important title="Ejercicio 0.3 · ¿Se actualiza solo?"}
+**Predice.** ¿Qué mostrará la última línea: 15 o 25? Decídelo antes de ejecutar el código.
+
+```{r}
+#| eval: false
+diametro <- 30
+radio <- diametro / 2
+diametro <- 50
+radio
+```
+
+¿Qué tendrías que hacer para que `radio` corresponda al nuevo diámetro?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Lee las líneas de arriba abajo, como hace R, y apunta cuánto vale cada objeto después de cada una.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-0-3)
+:::
+:::
+
+::: {#ejercicio-0-4 .callout-important title="Ejercicio 0.4 · Área basimétrica de cinco alcornoques"}
+**Crea.** Has medido el diámetro normal de cinco alcornoques (*Quercus suber*): 32.5, 41.0, 27.3, 55.8 y 38.2 cm. El área basimétrica de un árbol, en m², es
+
+$$g = \frac{\pi}{4} \cdot d^2$$
+
+con el diámetro $d$ en metros.
+
+1. Guarda los diámetros en un vector llamado `diametro_cm`.
+2. Pásalos a metros y guárdalos en `diametro_m`.
+3. Calcula el área basimétrica de los cinco árboles y guárdala en `g_m2`.
+4. Muestra `g_m2` redondeada a tres decimales.
+
+::: {.callout-tip collapse="true" title="Pista"}
+R ya conoce el número π: se llama `pi`. Escribe la fórmula una sola vez, con `diametro_m` en el lugar de $d$, y R la aplicará a los cinco árboles.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-0-4)
+:::
+:::
+
+::: {#ejercicio-0-5 .callout-important title="Ejercicio 0.5 · Tres líneas rotas"}
+**Arregla.** Cada línea tiene un error. Ejecútalas de una en una, lee el mensaje y corrígelas.
+
+```{r}
+#| eval: false
+diametro_medio <- maen(diametro_cm)
+altura_m <- c(8.5 10.2, 7.1, 11.4, 9.0)
+especie <- alcornoque
+```
+
+::: {.callout-tip collapse="true" title="Pista"}
+Una función mal escrita, un separador que falta y un texto sin vestir.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-0-5)
+:::
+:::
+
+## 4. Tipos de datos {#tipos}
+
+Cada vector, y cada columna de una tabla, guarda valores de **un solo tipo**. `class()` te dice cuál:
+
+```{r}
+class(masa_g)
+```
+
+`numeric` son números. El texto es `character`:
+
+```{r}
+isla <- c("Torgersen", "Biscoe", "Dream")
+class(isla)
+```
+
+Los valores lógicos, `logical`, solo pueden ser `TRUE` (verdadero) o `FALSE` (falso), en mayúsculas y sin comillas:
+
+```{r}
+medido <- c(TRUE, TRUE, FALSE)
+class(medido)
+```
+
+¿Y si mezclas tipos en un mismo vector? R no da error: los convierte todos al tipo que puede representarlos a todos, que suele ser el texto.
+
+```{r}
+mezcla <- c(3750, "sin dato", 3250)
+mezcla
+class(mezcla)
+```
+
+Fíjate en las comillas: 3750 ya no es un número, y no puedes calcular con él. Pasa a menudo al importar: **una sola celda con una palabra convierte en texto toda la columna**.
+
+El cuarto tipo es el **factor**, para categorías con un conjunto cerrado de valores posibles, los *niveles*. `factor()` lo crea y `levels()` los enumera:
+
+```{r}
+sexo <- factor(c("hembra", "macho", "hembra"))
+class(sexo)
+levels(sexo)
+```
+
+En los gráficos, cada nivel tendrá su color. En las pruebas estadísticas, cada nivel será un grupo.
+
+## 5. Contar con `TRUE` y `FALSE` {#condiciones}
+
+Una **condición** es una pregunta de sí o no. R responde con un `TRUE` o un `FALSE` por cada valor:
+
+```{r}
+masa_g > 3500
+```
+
+| Símbolo | Pregunta |
+|:--------|:---------|
+| `>` `<` | ¿Es mayor? ¿Es menor? |
+| `>=` `<=` | ¿Es mayor o igual? ¿Es menor o igual? |
+| `==` | ¿Es igual? (con **dos** signos) |
+| `!=` | ¿Es distinto? |
+
+: {tbl-colwidths="[30,70]"}
+
+Para preguntar si algo es igual se usan dos signos, `==`, porque uno solo, `=`, ya sirve para los argumentos. Si lo que buscas es un texto, va entre comillas:
+
+```{r}
+isla == "Dream"
+```
+
+Al calcular, R trata cada `TRUE` como un 1 y cada `FALSE` como un 0. Por eso `sum()`, que suma, sirve para **contar** cuántos cumplen una condición, y `mean()` da la **proporción**:
+
+```{r}
+sum(masa_g > 3500)
+mean(masa_g > 3500)
+```
+
+Tres de los cinco pingüinos, el 60 %, pesan más de 3500 g.
+
+## 6. Elegir elementos con `[ ]` {#corchetes}
+
+Los corchetes sacan valores de un vector según su posición. La primera es la 1:
+
+```{r}
+masa_g[2]
+```
+
+Con un vector de posiciones sacas varios. `1:3` es una forma corta de escribir `c(1, 2, 3)`:
+
+```{r}
+masa_g[c(1, 5)]
+masa_g[1:3]
+```
+
+Y con una condición te quedas solo con los que la cumplen:
+
+```{r}
+masa_g[masa_g > 3500]
+```
+
+### Ejercicios de los bloques 4, 5 y 6
+
+::: {#ejercicio-0-6 .callout-important title="Ejercicio 0.6 · ¿Qué devolverá?"}
+**Predice.** Apunta el resultado de las cuatro últimas líneas antes de ejecutarlas. Las dos primeras crean los datos: el diámetro y la altura de cinco alcornoques.
+
+```{r}
+#| eval: false
+diametro_cm <- c(32.5, 41.0, 27.3, 55.8, 38.2)
+altura_m <- c(8.5, 10.2, 7.1, 11.4, 9.0)
+
+class("12.5")
+c(1, "a", TRUE)
+sum(diametro_cm > 41)
+mean(altura_m >= 9)
+```
+
+::: {.callout-tip collapse="true" title="Pista"}
+En la primera, fíjate en las comillas. En la tercera, ojo con el árbol que mide exactamente 41.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-0-6)
+:::
+:::
+
+::: {#ejercicio-0-7 .callout-important title="Ejercicio 0.7 · Elige los árboles"}
+**Completa** los huecos. Usa los vectores del ejercicio anterior.
+
+```{r}
+#| eval: false
+# El diámetro del cuarto árbol
+diametro_cm[____]
+
+# Los diámetros de los tres primeros
+diametro_cm[____]
+
+# Los diámetros de 40 cm o más
+diametro_cm[diametro_cm ____ 40]
+
+# La altura media de los árboles con más de 35 cm de diámetro
+____(altura_m[diametro_cm > 35])
+```
+
+::: {.callout-tip collapse="true" title="Pista"}
+En la última, la condición mira los diámetros, pero los valores salen de las alturas. Funciona porque los dos vectores tienen los árboles en el mismo orden.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-0-7)
+:::
+:::
+
+## Resumen del tema {#resumen}
+
+| Código | Para qué sirve |
+|:-------|:---------------|
+| `print()` | Mostrar algo en pantalla |
+| `<-` | Guardar un resultado con un nombre |
+| `#` | Escribir un comentario que R ignora |
+| `c()` | Juntar varios valores en un vector |
+| `mean()`, `sum()` | Media y suma |
+| `round()` | Redondear, con `digits` decimales |
+| `?funcion` | Abrir la ayuda de una función |
+| `library()` | Cargar un paquete, en cada sesión |
+| `class()` | Ver el tipo de un objeto |
+| `factor()`, `levels()` | Crear un factor y ver sus niveles |
+| `>`, `<`, `>=`, `<=`, `==`, `!=` | Hacer una pregunta de sí o no |
+| `vector[ ]` | Elegir elementos, por posición o con una condición |
+
+: {tbl-colwidths="[44,56]"}
+
+## Errores frecuentes {#errores}
+
+| Mensaje | Qué significa | Cómo se arregla |
+|:--------|:--------------|:----------------|
+| `objeto 'Masa_g' no encontrado` | No hay ningún objeto con ese nombre | Revisa mayúsculas y erratas. Si está bien, ejecuta la línea que lo crea. Si era un texto, ponle comillas |
+| `no se pudo encontrar la función "maen"` | La función no existe o su paquete no está cargado | Revisa el nombre y ejecuta el `library()` que falta |
+| `no hay paquete llamado ‘tidyvers’` | El paquete no está instalado o está mal escrito | Revisa el nombre. Si está bien, instálalo |
+| `inesperado ','` | Hay una coma donde no debe | Casi siempre es un decimal con coma: escribe `3.5` |
+| `unexpected symbol` o `unexpected numeric constant` | Falta algo entre dos elementos | Busca las comillas o la coma que falta, justo antes del punto que señala |
+| La consola muestra `+` y no responde | La orden está a medias | Escribe lo que falta o pulsa Esc |
+| Un resultado raro, sin ningún error | Has ejecutado las líneas en otro orden o queda un objeto de antes | Vacía [Environment]{.ui} con la escoba y ejecuta todo desde el principio |
+
+: {tbl-colwidths="[36,30,34]"}
+
+## Para profundizar {#profundizar}
+
+- *R para la Ciencia de Datos*, 2.ª ed.: [Conceptos básicos](https://davidrsch.github.io/r4ds-es/workflow-basics.html) y [Scripts y proyectos](https://davidrsch.github.io/r4ds-es/workflow-scripts.html).
+- *Fundamentos de ciencia de datos con R*: [capítulo 3, R para ciencia de datos](https://cdr-book.github.io/ch-110003.html).
+- Guía de usuario de RStudio (en inglés): [paneles](https://docs.posit.co/ide/user/ide/guide/ui/ui-panes.html) y [proyectos](https://docs.posit.co/ide/user/ide/guide/code/projects.html).
+
+**Datos:** las masas de los pingüinos son de [`palmerpenguins`](https://allisonhorst.github.io/palmerpenguins/) (Horst, Hill y Gorman, 2020). Las medidas de los alcornoques son inventadas, solo para practicar.
+
+**Otras fuentes:** algunas explicaciones y ejercicios están adaptados del *Curso de R para Ciencia de Datos*, de Odín M. Morón García (2024), y del curso [*Optimizando el uso de R para el análisis de datos en ecología*](https://rstats-courses.github.io/CursoR-AEET-2025/materiales.html), de la Asociación Española de Ecología Terrestre (Bartomeus, Quintero y Rodríguez-Sánchez, 2025).
+
+## Soluciones {#soluciones}
+
+Ábrelas después de intentarlo. Si tu código es distinto y llega al mismo resultado, también está bien.
+
+::: {#solucion-0-1 .callout-caution collapse="true" icon="false" title="Solución 0.1"}
+```{r}
+5 + 3 * 2
+(5 + 3) * 2
+100 / 10^2
+"5 + 3"
+```
+
+En la primera se multiplica antes de sumar; en la segunda mandan los paréntesis; en la tercera se calcula antes la potencia: 100 entre 100. En la cuarta no hay cuenta que hacer: lo que va entre comillas es texto.
+
+Con `(4 + 6` aparece un `+`. Se sale escribiendo `)` y pulsando Enter, y entonces da 10, o cancelando con la tecla Esc.
+
+[Volver al ejercicio 0.1](#ejercicio-0-1)
+:::
+
+::: {#solucion-0-2 .callout-caution collapse="true" icon="false" title="Solución 0.2"}
+La carpeta debe quedar así:
+
+```
+practica_r/
+├── practica_r.Rproj
+├── basicos.R
+└── data/
+```
+
+Y el script, parecido a este:
+
+```{r}
+# La frase con la que se empieza en cualquier lenguaje
+print("Hola mundo")
+```
+
+Si al abrir el proyecto ves `practica_r` arriba a la derecha, está bien hecho.
+
+[Volver al ejercicio 0.2](#ejercicio-0-2)
+:::
+
+::: {#solucion-0-3 .callout-caution collapse="true" icon="false" title="Solución 0.3"}
+```{r}
+diametro <- 30
+radio <- diametro / 2
+diametro <- 50
+radio
+```
+
+Da 15. `radio` se calculó cuando `diametro` valía 30 y nadie lo ha vuelto a calcular. Para actualizarlo hay que ejecutar otra vez su línea:
+
+```{r}
+radio <- diametro / 2
+radio
+```
+
+[Volver al ejercicio 0.3](#ejercicio-0-3)
+:::
+
+::: {#solucion-0-4 .callout-caution collapse="true" icon="false" title="Solución 0.4"}
+```{r}
+diametro_cm <- c(32.5, 41.0, 27.3, 55.8, 38.2)
+diametro_m <- diametro_cm / 100
+g_m2 <- pi / 4 * diametro_m^2
+round(g_m2, digits = 3)
+```
+
+Una sola línea calcula las cinco áreas basimétricas. Guardar los diámetros en metros con otro nombre evita el problema de convertir dos veces la misma variable. También vale hacerlo en un solo paso: `pi / 4 * (diametro_cm / 100)^2`.
+
+[Volver al ejercicio 0.4](#ejercicio-0-4)
+:::
+
+::: {#solucion-0-5 .callout-caution collapse="true" icon="false" title="Solución 0.5"}
+```{r}
+diametro_medio <- mean(diametro_cm)
+altura_m <- c(8.5, 10.2, 7.1, 11.4, 9.0)
+especie <- "alcornoque"
+```
+
+- `no se pudo encontrar la función "maen"`: la función es `mean()`.
+- `unexpected numeric constant en "altura_m <- c(8.5 10.2"`: falta la coma justo antes de donde se corta el mensaje.
+- `objeto 'alcornoque' no encontrado`: sin comillas, R busca un objeto con ese nombre.
+
+[Volver al ejercicio 0.5](#ejercicio-0-5)
+:::
+
+::: {#solucion-0-6 .callout-caution collapse="true" icon="false" title="Solución 0.6"}
+```{r}
+diametro_cm <- c(32.5, 41.0, 27.3, 55.8, 38.2)
+altura_m <- c(8.5, 10.2, 7.1, 11.4, 9.0)
+
+class("12.5")
+c(1, "a", TRUE)
+sum(diametro_cm > 41)
+mean(altura_m >= 9)
+```
+
+- `"12.5"` está entre comillas: es texto, aunque parezca un número.
+- Al mezclar tipos, todo pasa a texto, incluido `TRUE`.
+- Solo un diámetro supera 41. El que mide exactamente 41 no cuenta, porque `>` no incluye el igual.
+- Tres de las cinco alturas llegan a 9 m: una proporción de 0.6, el 60 %.
+
+[Volver al ejercicio 0.6](#ejercicio-0-6)
+:::
+
+::: {#solucion-0-7 .callout-caution collapse="true" icon="false" title="Solución 0.7"}
+```{r}
+# El diámetro del cuarto árbol
+diametro_cm[4]
+
+# Los diámetros de los tres primeros
+diametro_cm[1:3]
+
+# Los diámetros de 40 cm o más
+diametro_cm[diametro_cm >= 40]
+
+# La altura media de los árboles con más de 35 cm de diámetro
+mean(altura_m[diametro_cm > 35])
+```
+
+En la segunda también vale `diametro_cm[c(1, 2, 3)]`. En la última, R elige primero las alturas de los árboles 2, 4 y 5 y después calcula su media.
+
+[Volver al ejercicio 0.7](#ejercicio-0-7)
+:::

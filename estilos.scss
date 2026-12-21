@@ -1,0 +1,154 @@
+/*-- scss:defaults --*/
+$primary: #2f6b4f;
+$link-color: #1f6a8c;
+$body-color: #23302a;
+$headings-color: #1f3d30;
+$font-size-root: 17px;
+$code-bg: #f3f6f4;
+$code-color: #1d4f3a;
+$toc-active-border: #2f6b4f;
+
+// Colores de los callouts según su función
+$callout-color-note: #1f6a8c;       // concepto
+$callout-color-important: #2f6b4f;  // ejercicio
+$callout-color-tip: #8a6d1a;        // pista
+$callout-color-warning: #c2571a;    // error frecuente
+$callout-color-caution: #6b4f8a;    // solución
+
+/*-- scss:rules --*/
+main h2 {
+  margin-top: 2.6rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid #d5e2da;
+}
+
+main h3 {
+  margin-top: 1.8rem;
+}
+
+main p,
+main li {
+  line-height: 1.6;
+}
+
+div.sourceCode {
+  border: 1px solid #d5e2da;
+  border-left: 4px solid #2f6b4f;
+  border-radius: 4px;
+  background-color: #f3f6f4;
+}
+
+// Salida del código: se distingue del código que la produce
+.cell-output pre {
+  padding: 0.6rem 0.9rem;
+  border-left: 4px solid #c9d3cd;
+  background-color: #fbfcfb;
+  font-size: 0.85em;
+}
+
+// Nombres de menús y botones tal y como aparecen en pantalla
+.ui {
+  padding: 0.05em 0.4em;
+  border: 1px solid #c5cfc9;
+  border-radius: 4px;
+  background-color: #ffffff;
+  font-size: 0.92em;
+  white-space: nowrap;
+}
+
+figure img {
+  max-width: 100%;
+}
+
+// Solo las capturas llevan marco
+img.captura {
+  border: 1px solid #c5cfc9;
+  border-radius: 4px;
+}
+
+// Texto copiado de la consola de RStudio (no se ejecuta en el documento)
+pre:not(.sourceCode) {
+  padding: 0.6rem 0.9rem;
+  border-left: 4px solid #c9d3cd;
+  background-color: #fbfcfb;
+  font-size: 0.85em;
+}
+
+// Enlaces entre ejercicio y solución
+.ir {
+  margin-top: 0.6rem;
+  font-size: 0.95em;
+}
+
+// Chuleta: miniatura enlazada al PDF, con el texto al lado
+.chuleta {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin: 1.4rem 0;
+  padding: 0.8rem;
+  border: 1px solid #d5e2da;
+  border-radius: 6px;
+  background-color: #f8fbf9;
+}
+
+.chuleta p {
+  margin: 0;
+}
+
+.chuleta p:first-child {
+  flex: 0 0 230px;
+}
+
+.chuleta img {
+  width: 230px;
+  max-width: 100%;
+  border: 1px solid #c5cfc9;
+}
+
+// Aviso visible de captura que falta
+.pendiente p:last-child {
+  margin-bottom: 0;
+  font-weight: 400;
+}
+
+.pendiente {
+  margin: 1rem 0 1.2rem;
+  padding: 0.8rem 1rem;
+  border: 2px dashed #c2571a;
+  background-color: #fff6ef;
+  color: #7a3610;
+  font-weight: 600;
+}
+
+table {
+  font-size: 0.95em;
+}
+
+// En el móvil, los nombres largos de menús pueden partirse
+@media (max-width: 600px) {
+  .ui {
+    white-space: normal;
+  }
+
+  table code,
+  a.uri {
+    overflow-wrap: anywhere;
+  }
+
+  // El código dentro del texto también puede partirse
+  p code,
+  li code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .chuleta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .chuleta p:first-child {
+    flex: none;
+  }
+}

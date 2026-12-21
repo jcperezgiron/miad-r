@@ -1,0 +1,262 @@
+---
+title: "Antes de la primera clase: instala R, RStudio y los paquetes"
+subtitle: "Metodología de la Investigación y Análisis de los Datos · Máster en Ingeniería de Montes · Universidad de Huelva · Curso 2026/27"
+---
+
+En clase vas a programar en tu propio portátil desde el primer minuto, y **allí no se instala nada**. Por eso necesitas llegar con todo instalado y funcionando.
+
+Reserva entre 45 minutos y una hora, con buena conexión a internet, y no lo dejes para la víspera. Casi todo el tiempo es esperar a que se descarguen cosas. No hace falta saber programar: solo seguir los pasos en orden. Cuando termines, te quedará el **tema 0**, los básicos de R: también se hace antes de la primera clase y lleva unas 2 horas.
+
+1. Instalar R.
+2. Instalar RStudio.
+3. Instalar los paquetes del curso.
+4. Comprobar que todo funciona.
+
+Si algo falla, no te preocupes: es normal y casi siempre tiene arreglo. Al final tienes los [problemas más frecuentes](#problemas) y qué hacer [si sigue sin funcionar](#ayuda).
+
+## 1. Qué vas a instalar {#que-es}
+
+::: {.callout-note title="Concepto: R, RStudio y paquetes"}
+- **R** es el lenguaje de programación y el programa que hace los cálculos. Es el motor.
+- **RStudio** es la aplicación en la que escribes el código y ves tablas y gráficos. Es el salpicadero.
+- Los **paquetes** son ampliaciones de R que añaden funciones o datos. Se descargan gratis desde el propio R.
+:::
+
+Necesitas los dos programas: RStudio no calcula nada si no tiene R instalado debajo. Después, en el día a día, **abrirás solo RStudio**; él se encarga de usar R. Ambos son gratuitos.
+
+## 2. Qué versión te corresponde {#version}
+
+Mira primero qué sistema tienes:
+
+- **Windows:** pulsa la tecla Windows, escribe `winver` y pulsa Enter.
+- **macOS:** abre el menú Apple (arriba a la izquierda) y elige [Acerca de este Mac]{.ui}. Apunta la versión y si el chip es **Apple** (M1, M2…) o **Intel**.
+
+| Tu sistema | R | RStudio |
+|:-----------|:--|:--------|
+| **Windows 11** o **macOS 15 o posterior** | La versión actual | La versión actual |
+| Windows 10 | La versión actual | [2026.01.2](https://download1.rstudio.org/electron/windows/RStudio-2026.01.2-418.exe) |
+| macOS 14 | La versión actual | [2026.09.0](https://download1.rstudio.org/electron/macos/RStudio-2026.09.0-174.dmg) |
+| macOS 13 | 4.5.3 ([chip Apple](https://cran.r-project.org/bin/macosx/big-sur-arm64/base/R-4.5.3-arm64.pkg) o [Intel](https://cran.r-project.org/bin/macosx/big-sur-x86_64/base/R-4.5.3-x86_64.pkg)) | [2025.09.2](https://download1.rstudio.org/electron/macos/RStudio-2025.09.2-418.dmg) |
+| Uno más antiguo | [Escríbeme](#ayuda) antes de instalar nada | |
+
+: Versión de R y de RStudio según el sistema operativo {.striped}
+
+Si te toca la versión actual, sigue los enlaces del apartado siguiente. Si la tabla te da un enlace, descarga ese archivo en su lugar; el resto de los pasos es igual. En diciembre de 2026, la versión actual de R es la 4.6.2. Si cuando lo descargues hay una más nueva, también sirve.
+
+## 3. Instala R y después RStudio {#instalar}
+
+El orden importa: **primero R y después RStudio**.
+
+::: {.panel-tabset group="sistema"}
+
+### Windows
+
+**R**
+
+1. Entra en <https://cran.r-project.org/bin/windows/base/> y pulsa el enlace grande de arriba, [Download R-4.6.2 for Windows]{.ui}.
+2. Abre el archivo descargado, `R-4.6.2-win.exe`. Si Windows pregunta si permites que haga cambios en el equipo, responde que sí.
+3. Elige el idioma y acepta todo lo que viene marcado, pulsando [Siguiente]{.ui} hasta el final. No hay que cambiar ninguna opción.
+
+Si tu cuenta no tiene permisos de administrador, el asistente instala R en tu carpeta de usuario. Funciona igual.
+
+**RStudio**
+
+1. Entra en <https://docs.posit.co/ide/user/download.html> y, en *RStudio Desktop*, descarga el instalador de Windows (`.exe`).
+2. Ábrelo y acepta las opciones que propone hasta terminar.
+3. Abre **RStudio** desde el menú Inicio. Si te pregunta qué versión de R quieres usar, deja la opción que aparece marcada y pulsa [OK]{.ui}.
+
+### macOS
+
+**R**
+
+1. Entra en <https://cran.r-project.org/bin/macosx/> y descarga el archivo `.pkg` que corresponde a tu chip:
+    - chip Apple (M1 o posterior): `R-4.6.2-arm64.pkg`;
+    - chip Intel: `R-4.6.2-x86_64.pkg`.
+2. Ábrelo y acepta las opciones que propone hasta terminar.
+
+**RStudio**
+
+1. Entra en <https://docs.posit.co/ide/user/download.html> y, en *RStudio Desktop*, descarga el archivo de macOS (`.dmg`).
+2. Ábrelo y arrastra el icono de RStudio a la carpeta [Applications]{.ui} (Aplicaciones).
+3. Abre **RStudio** desde Aplicaciones, no desde la ventana del `.dmg`. Si el Mac te propone instalar las *command line developer tools*, puedes cancelar: en este curso no se usan.
+
+:::
+
+### Comprueba que RStudio encuentra R
+
+Abre RStudio y localiza el panel [Console]{.ui} (consola), que la primera vez ocupa la parte izquierda (número 1 en la @fig-primera-vez). Es donde se escriben las órdenes. Al final del texto de bienvenida verás un símbolo `>` (número 2), que significa «listo, te escucho».
+
+![RStudio al abrirlo: (1) la consola y (2) el símbolo `>`, donde se escribe. El número de versión y los archivos de la derecha serán otros en tu equipo.](img/guia_01_primera_vez.png){#fig-primera-vez .captura fig-alt="Ventana de RStudio con tres paneles. A la izquierda, la consola, marcada con un 1, con el texto de bienvenida de R y, debajo, el símbolo mayor que, marcado con un 2. A la derecha, los paneles Environment, arriba, y Files, abajo."}
+
+Haz clic a la derecha del `>`, escribe `1 + 1` y pulsa Enter:
+
+```{r}
+1 + 1
+```
+
+Si aparece un `2`, R y RStudio se entienden. El `[1]` que hay delante solo indica que es el primer resultado.
+
+## 4. Instala los paquetes del curso {#paquetes}
+
+1. Copia este bloque con el botón que aparece en su esquina superior derecha.
+2. Pégalo en la consola de RStudio, a la derecha del `>`, y pulsa Enter.
+
+```{r}
+#| eval: false
+install.packages(c(
+  "tidyverse", "readxl", "janitor", "easystats",
+  "ggpmisc", "palmerpenguins", "lterdatasampler", "FAwR",
+  "knitr", "rmarkdown"
+))
+```
+
+Son herramientas para leer y ordenar datos, hacer gráficos y análisis estadísticos, escribir informes y practicar con datos reales. Cada paquete necesita otros, así que en total se instalan unos 140 (alrededor de 150 MB). Según tu conexión, tardará entre 5 y 20 minutos.
+
+**Mientras trabaja:**
+
+- Verás pasar mucho texto, parte de él en otro color. **Que salga en rojo no significa que sea un error**: R también informa así de lo que va haciendo.
+- Al pegar varias líneas, algunas aparecen con un `+` delante. Es normal: R está juntando la orden completa.
+- Si pregunta *Would you like to use a personal library instead?* o *Would you like to create a personal library…?*, responde [Yes]{.ui}.
+- Si pregunta *Do you want to install from sources the package which needs compilation?*, responde [No]{.ui}.
+
+**Ha terminado cuando** desaparece el botón rojo de *stop* de la esquina de la consola (número 1 en la @fig-trabajando) y vuelve a aparecer el `>` en la última línea (número 2). Hasta entonces, no cierres RStudio.
+
+![La consola con una orden que tarda unos segundos: (1) el botón rojo indica que R está ocupado; (2) el `>` indica que ha terminado.](img/guia_02_trabajando_o_listo.png){#fig-trabajando .captura fig-alt="Dos imágenes de la consola. En la primera, R está trabajando: hay un botón rojo de stop a la derecha, marcado con un 1, y no se ve el símbolo mayor que en la última línea. En la segunda, R ha terminado: el botón ha desaparecido y el símbolo mayor que vuelve a estar en la última línea, marcado con un 2."}
+
+## 5. Comprueba que todo funciona {#prueba}
+
+Son dos pruebas rápidas para que veas que está todo listo. Son solo para ti: no tienes que entregar nada.
+
+### Prueba 1: los paquetes y un gráfico
+
+Copia el bloque entero, pégalo en la consola y pulsa Enter. No intentes entender el código todavía: para eso están las clases.
+
+```{r}
+#| label: fig-prueba
+#| fig-cap: "Este es el gráfico que debes ver tú también."
+#| fig-alt: "Gráfico de puntos con la longitud de la aleta y la masa corporal de tres especies de pingüino. El título dice «Todo listo para la primera clase» y el subtítulo muestra la versión de R y «10 de 10 paquetes»."
+#| fig-width: 7
+#| fig-height: 4.3
+paquetes <- c("tidyverse", "readxl", "janitor", "easystats", "ggpmisc",
+              "palmerpenguins", "lterdatasampler", "FAwR",
+              "knitr", "rmarkdown")
+instalados <- sapply(paquetes, requireNamespace, quietly = TRUE)
+
+if (all(instalados)) {
+  library(tidyverse)
+  data(penguins, package = "palmerpenguins")
+
+  ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g,
+                       colour = species)) +
+    geom_point(na.rm = TRUE) +
+    labs(
+      title = "Todo listo para la primera clase",
+      subtitle = paste0("R ", getRversion(), " · ", sum(instalados),
+                        " de ", length(paquetes), " paquetes"),
+      x = "Longitud de la aleta (mm)",
+      y = "Masa corporal (g)",
+      colour = "Especie"
+    )
+} else {
+  message("Faltan estos paquetes: ",
+          paste(paquetes[!instalados], collapse = ", "))
+}
+```
+
+El texto que sale en la consola con *Attaching core tidyverse packages* y *Conflicts* es información normal, no un error. Tampoco te preocupes si ves avisos como *package … was built under R version …*.
+
+El gráfico aparece en la pestaña [Plots]{.ui} (gráficos), abajo a la derecha (número 1 en la @fig-final):
+
+![La prueba 1 en RStudio: (1) la pestaña Plots con el gráfico y (2) tu versión de R y el número de paquetes.](img/guia_03_prueba_final.png){#fig-final .captura fig-alt="Ventana de RStudio después de ejecutar la prueba. A la izquierda, la consola con el código y los mensajes de tidyverse. Abajo a la derecha, la pestaña Plots, marcada con un 1, con el gráfico de los pingüinos. Su subtítulo, marcado con un 2, dice R 4.5.0 y 9 de 9 paquetes."}
+
+Fíjate en el subtítulo del gráfico (número 2):
+
+- **Pone «10 de 10 paquetes» y tu R es 4.5 o posterior:** prueba superada. La captura es de una versión anterior de la guía y por eso dice «9 de 9».
+- **No hay gráfico y la consola dice «Faltan estos paquetes: …»:** mira [«Un paquete no se instala»](#paquete-falla).
+- **Tu R es anterior a 4.5:** mira [«Tienes una versión antigua de R»](#r-antiguo).
+
+### Prueba 2: un documento de Quarto
+
+Quarto es la herramienta con la que trabajarás desde la primera clase: guarda en un mismo documento el código y tus explicaciones. Ya viene dentro de RStudio, así que solo hay que comprobar que arranca.
+
+1. Crea una carpeta para el curso, sin espacios ni tildes en el nombre y **fuera de OneDrive o iCloud**. Por ejemplo, `C:\curso_r` en Windows, o `curso_r` dentro de tu carpeta de inicio en macOS.
+2. En RStudio, abre el menú [File]{.ui} > [New File]{.ui} > [Quarto Document…]{.ui}. Escribe `prueba` en [Title]{.ui} (título), deja lo demás como está y pulsa [Create]{.ui}.
+3. Pulsa el botón [Render]{.ui}, encima del documento. Te pedirá que lo guardes: llámalo `prueba` y guárdalo en la carpeta del curso.
+
+En unos segundos se abrirá una página con el título «prueba», en tu navegador o en el propio RStudio. Si la ves, **la instalación está lista**. Ahora haz el [tema 0](2627_MIM_MIAD_T0.qmd).
+
+## 6. Problemas frecuentes {#problemas}
+
+Los mensajes de R salen unas veces en español y otras en inglés. Busca el que se parezca al tuyo.
+
+::: {.callout-warning title="RStudio no se instala o no se abre"}
+**Qué pasa:** la versión actual de RStudio no está pensada para Windows 10 ni para macOS anteriores al 15.
+
+**Solución:** usa la versión que te corresponde según la [tabla del apartado 2](#version). Si RStudio dice que no encuentra R, instala R primero y vuelve a abrir RStudio.
+:::
+
+::: {.callout-warning title="Permisos: «'lib = …' is not writable»"}
+**Qué pasa:** R intenta guardar los paquetes en una carpeta protegida del sistema.
+
+**Solución:** cuando pregunte si quieres usar o crear una *personal library*, responde [Yes]{.ui}. Es una carpeta tuya, donde no hacen falta permisos. Si dijiste que no, vuelve a ejecutar el bloque del [apartado 4](#paquetes).
+:::
+
+::: {#paquete-falla .callout-warning title="Un paquete no se instala"}
+**Mensajes típicos:** *no hay paquete llamado…*, *installation of package … had non-zero exit status*, *cannot open URL…*
+
+**Solución**, en este orden:
+
+1. Comprueba que tienes internet. Si estás en una red de empresa o con VPN, prueba en casa o con los datos del móvil.
+2. Cierra todas las ventanas de RStudio y vuelve a abrir solo una.
+3. Instala únicamente el que falta, con su nombre entre comillas. Por ejemplo: `install.packages("janitor")`.
+4. Repite la [prueba 1](#prueba).
+:::
+
+::: {#r-antiguo .callout-warning title="Tienes una versión antigua de R"}
+**Cómo saberlo:** escribe `R.version.string` en la consola y pulsa Enter. Necesitas la 4.5 o una posterior.
+
+**Solución:** instala la versión que te toca ([apartado 3](#instalar)). Después cierra RStudio, ábrelo y comprueba de nuevo la versión. Si en Windows sigue usando la antigua, cámbiala en [Tools]{.ui} > [Global Options…]{.ui} > [General]{.ui} > [R version]{.ui} > [Change…]{.ui} y reinicia RStudio. Por último, repite el [apartado 4](#paquetes): cada versión de R tiene sus propios paquetes.
+:::
+
+::: {.callout-warning title="Tu usuario de Windows tiene tildes o espacios"}
+**Qué pasa:** con las versiones actuales de R no suele dar problemas. Si la instalación de paquetes falla y en el mensaje tu nombre aparece cortado o con símbolos raros, lo más probable es que la causa sea esa.
+
+**Solución:** guarda los paquetes en una carpeta con un nombre sencillo. Ejecuta esto en la consola, cierra RStudio, ábrelo y repite el [apartado 4](#paquetes).
+
+```{r}
+#| eval: false
+dir.create("C:/paquetes_r")
+cat("\nR_LIBS_USER=C:/paquetes_r\n", file = "~/.Renviron", append = TRUE)
+```
+:::
+
+::: {.callout-warning title="Tu carpeta está en OneDrive o iCloud"}
+**Qué pasa:** estos servicios sincronizan los archivos mientras R los usa, y pueden bloquearlos o dejarlos solo en la nube. En muchos equipos, el Escritorio y Documentos están dentro de OneDrive aunque no lo parezca.
+
+**Solución:** trabaja en una carpeta que esté fuera, como `C:\curso_r`.
+:::
+
+::: {.callout-warning title="La última línea de la consola es un «+» y no pasa nada"}
+**Qué pasa:** R cree que la orden está a medias y espera el resto, normalmente porque falta copiar una parte o cerrar un paréntesis.
+
+**Solución:** haz clic en la consola y pulsa la tecla Esc. Volverá el `>`. Copia otra vez el bloque completo.
+:::
+
+## 7. Si sigue sin funcionar {#ayuda}
+
+Escríbeme por correo **antes de la primera clase**, para que lo resolvamos a tiempo. Con estos tres datos podré ayudarte mucho más rápido:
+
+1. El **mensaje de error completo**, copiado y pegado como texto. Incluye también la orden que lo produjo.
+2. Tu **sistema operativo** y su versión (la del [apartado 2](#version)).
+3. El resultado de escribir esto en la consola, si RStudio se abre:
+
+```{r}
+#| eval: false
+sessionInfo()
+```
+
+## Fuentes y enlaces oficiales {.unnumbered}
+
+- R: [CRAN, descarga para Windows](https://cran.r-project.org/bin/windows/base/), [para macOS](https://cran.r-project.org/bin/macosx/) y [preguntas frecuentes de R en Windows](https://cran.r-project.org/bin/windows/base/rw-FAQ.html) (en inglés).
+- RStudio: [descarga](https://docs.posit.co/ide/user/download.html) y [guía de usuario](https://docs.posit.co/ide/user/) (en inglés).
+- Datos del gráfico: paquete [`palmerpenguins`](https://allisonhorst.github.io/palmerpenguins/), de Horst, Hill y Gorman (2020).
