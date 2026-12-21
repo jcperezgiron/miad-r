@@ -136,6 +136,12 @@ table {
     overflow-wrap: anywhere;
   }
 
+  // Las tablas anchas se desplazan en horizontal
+  main table {
+    display: block;
+    overflow-x: auto;
+  }
+
   // El código dentro del texto también puede partirse
   p code,
   li code {

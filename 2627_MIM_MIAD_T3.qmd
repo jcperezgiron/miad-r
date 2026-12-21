@@ -1,0 +1,1047 @@
+---
+title: "Tema 3. Inferencia: de la muestra a la población"
+subtitle: "Metodología de la Investigación y Análisis de los Datos · Máster en Ingeniería de Montes · Universidad de Huelva · Curso 2026/27"
+format:
+  html:
+    fig-width: 6.5
+    fig-height: 4
+execute:
+  warning: false
+  message: false
+---
+
+## Objetivos y material {#objetivos}
+
+Al terminar esta clase sabrás:
+
+- plantear una hipótesis nula y leer un p-valor, un intervalo de confianza y un tamaño del efecto;
+- comprobar los supuestos de una prueba en los residuos;
+- comparar dos grupos (t de Welch, Wilcoxon) y más de dos (ANOVA, Kruskal-Wallis);
+- pasar una tabla a formato largo y calcular proporciones con su intervalo y curvas acumuladas;
+- medir si dos variables van juntas (Pearson, Spearman);
+- elegir la prueba que corresponde a cada pregunta.
+
+**Antes de empezar** tienes que haber hecho el tema 2 y su trabajo para casa.
+
+**Necesitas** este archivo. Descárgalo ahora y guárdalo en la carpeta `data` de tu proyecto; lo usarás en el [bloque 3](#germinacion):
+
+```{r}
+#| echo: false
+#| results: asis
+cat("- ", as.character(xfun::embed_file(file.path("data", "prosopis.xlsx"), text = "prosopis.xlsx")), "\n", sep = "")
+```
+
+Abre tu proyecto `curso_r`, crea un documento de Quarto llamado `clase_3` y empieza con este bloque:
+
+```{r}
+library(tidyverse)
+library(readxl)
+library(easystats)
+data(penguins, package = "palmerpenguins")
+```
+
+Al cargar `easystats` verás una lista de paquetes con marcas: es normal. `easystats` reúne varios paquetes para comprobar supuestos (`performance`), calcular tamaños del efecto (`effectsize`) y correlaciones (`correlation`), entre otras cosas. Si alguno sale en rojo, solo te avisa de que hay una versión más nueva.
+
+::: {.callout-note title="Cómo usar este documento"}
+- **Escribe el código en vez de copiarlo.** Cuesta un poco más, pero así se aprende dónde va cada coma.
+- Los bloques con borde verde son código. Debajo, con borde gris, está lo que responde R.
+- Cada ejercicio tiene una pista plegada. Las soluciones están [al final](#soluciones): intenta el ejercicio antes de abrirlas.
+- **Equivocarse es parte normal de programar.** También les pasa, cada día, a quienes llevan años usando R.
+:::
+
+## 1. La lógica de una prueba {#logica}
+
+Hasta ahora has descrito tus datos con medias y gráficos. La **inferencia** da un paso más: a partir de una muestra, dice algo sobre la población de la que procede, junto con una medida de la incertidumbre.
+
+### Una pregunta y una muestra
+
+¿Pesan lo mismo los machos y las hembras de pingüino Adelie? Los 146 Adelie con el sexo anotado son una **muestra**; la pregunta es sobre todos los Adelie de esas islas, la **población**.
+
+```{r}
+adelie <- penguins |>
+  filter(species == "Adelie") |>
+  drop_na(sex)
+
+adelie |>
+  group_by(sex) |>
+  summarise(n = n(), media = mean(body_mass_g), sd = sd(body_mass_g))
+```
+
+Antes de cualquier prueba, mira los datos:
+
+```{r}
+#| fig-height: 3.5
+#| fig-alt: "Cajas con puntos de la masa de hembras y machos de Adelie. Los machos están claramente más arriba."
+ggplot(adelie, aes(x = sex, y = body_mass_g)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.2, alpha = 0.4)
+```
+
+En la muestra, los machos pesan de media unos 675 g más. Pero con otros 146 pingüinos la diferencia saldría algo distinta. ¿Es lo bastante grande para no deberse al azar del muestreo?
+
+::: {.callout-note title="Concepto: hipótesis nula y alternativa"}
+- La **hipótesis nula** (H~0~) dice que no hay diferencia: en la población, la masa media de machos y hembras es la misma.
+- La **hipótesis alternativa** (H~1~) dice que sí la hay.
+
+Una prueba mide si los datos son compatibles con H~0~. Las dos hipótesis se plantean **antes** de mirar los resultados.
+:::
+
+### La prueba t: `t.test()`
+
+`t.test()` compara las medias de dos grupos. Se escribe como una **fórmula**: a la izquierda del `~` va la variable numérica, y a la derecha, la que forma los grupos. Se lee «la masa según el sexo». `data` dice en qué tabla están:
+
+```{r}
+t.test(body_mass_g ~ sex, data = adelie)
+```
+
+**Cómo se lee la salida**, de arriba abajo:
+
+- *Welch Two Sample t-test*: es la versión de Welch, que no necesita que los dos grupos tengan la misma varianza. Es la que usa R por defecto, y la más segura.
+- `t` y `df`: el estadístico de la prueba y sus grados de libertad. Se citan junto al p-valor.
+- `p-value < 2.2e-16`: el p-valor. `2.2e-16` es 2.2 × 10^−16^, el número más pequeño que R muestra en este resultado; el p-valor es aún menor. En un informe, escribe *p* < 0.001.
+- *95 percent confidence interval*: el intervalo de confianza de la diferencia entre medias, hembras menos machos: de −776 a −573 g.
+- *sample estimates*: las dos medias de la muestra.
+
+::: {.callout-note title="Concepto: qué es un p-valor"}
+El p-valor responde a esta pregunta: **si H~0~ fuera cierta**, ¿qué probabilidad habría de obtener una diferencia como la observada, o mayor? Si es muy pequeña, los datos son difíciles de explicar con H~0~, y la rechazamos. El umbral habitual es 0.05: por debajo, se dice que la diferencia es **estadísticamente significativa**.
+:::
+
+::: {.callout-warning title="Error frecuente: pedirle al p-valor lo que no dice"}
+- No es la probabilidad de que H~0~ sea cierta.
+- No mide lo grande ni lo importante que es una diferencia. Con muchos datos, diferencias minúsculas dan p-valores pequeños.
+- Un p-valor mayor que 0.05 no demuestra que no haya diferencia. **«No significativo» no significa «sin efecto»:** puede que la muestra sea demasiado pequeña para detectarla.
+:::
+
+### El intervalo de confianza
+
+El intervalo de confianza (IC) del 95 % da el rango de valores de la diferencia que son compatibles con los datos. Aquí, las hembras pesarían en la población entre 573 y 776 g menos que los machos. Si el intervalo no incluye el 0, la diferencia es significativa al 5 %. Pero además dice **cuánto**, y por eso informa más que el p-valor solo. Un intervalo muy ancho avisa de que sabes poco.
+
+En sentido estricto, el 95 % se refiere al método: si repitieras el muestreo muchas veces, el 95 % de los intervalos calculados así contendrían la diferencia real.
+
+### El tamaño del efecto: `cohens_d()`
+
+Acompaña siempre el p-valor de un **tamaño del efecto**. El más claro es la propia diferencia, en gramos. Para comparar entre variables o estudios, la *d* de Cohen expresa la diferencia en desviaciones típicas. `cohens_d()` es de `easystats` y se escribe con la misma fórmula:
+
+```{r}
+cohens_d(body_mass_g ~ sex, data = adelie)
+```
+
+*d* = −2.17: las medias están separadas más de dos desviaciones típicas. El signo solo indica el orden de la resta, hembras menos machos. Por convenio (Cohen, 1988), a partir de 0.8 se considera un efecto grande. Son umbrales orientativos: lo que importa es si la diferencia es relevante en tu sistema.
+
+### Los supuestos: `check_normality()` y `check_homogeneity()`
+
+Toda prueba se apoya en supuestos. Si no se cumplen, el p-valor y el IC pueden engañar.
+
+1. **Independencia:** cada dato no depende de los demás. No se comprueba con R: depende de cómo se tomaron los datos. Medir dos veces el mismo pingüino, o contar varias semillas de la misma placa, rompe la independencia.
+2. **Normalidad de los residuos.** Los residuos son lo que se aleja cada dato de la media de su grupo. La normalidad se comprueba en ellos, no en la variable.
+3. **Varianzas parecidas** entre grupos. La t de Welch no lo necesita; el ANOVA del bloque 2, sí.
+
+Para obtener los residuos hace falta un modelo. `lm()` ajusta la misma comparación; lo verás a fondo en el tema 4:
+
+```{r}
+modelo_sexo <- lm(body_mass_g ~ sex, data = adelie)
+
+check_normality(modelo_sexo)
+check_homogeneity(modelo_sexo)
+```
+
+Los residuos son compatibles con una distribución normal. Las varianzas difieren algo, y por eso conviene la t de Welch, que no las necesita iguales.
+
+Estas comprobaciones son, a su vez, pruebas: con muchos datos señalan desviaciones sin importancia, y con pocos se les escapan las grandes. Mira también el gráfico, que `plot()` dibuja a partir del resultado. Si los residuos son normales, los puntos siguen la línea:
+
+```{r}
+#| fig-height: 3.5
+#| fig-alt: "Gráfico de cuantiles de los residuos: los puntos siguen la línea diagonal dentro de la banda gris."
+plot(check_normality(modelo_sexo))
+```
+
+### Ejercicios del bloque 1
+
+::: {#ejercicio-3-1 .callout-important title="Ejercicio 3.1 · Machos y hembras de Chinstrap"}
+**Interpreta.** Ejecuta este código y responde con palabras en tu documento:
+
+```{r}
+#| eval: false
+chinstrap <- penguins |>
+  filter(species == "Chinstrap")
+
+t.test(body_mass_g ~ sex, data = chinstrap)
+cohens_d(body_mass_g ~ sex, data = chinstrap)
+
+modelo_chinstrap <- lm(body_mass_g ~ sex, data = chinstrap)
+check_normality(modelo_chinstrap)
+check_homogeneity(modelo_chinstrap)
+```
+
+1. ¿Cuáles son H~0~ y H~1~?
+2. ¿Es significativa la diferencia?
+3. ¿Entre qué valores estaría la diferencia en la población? ¿Es grande?
+4. ¿Se cumplen los supuestos?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Busca en la salida el p-valor, el *95 percent confidence interval* y la *d* de Cohen. En los Chinstrap no falta el sexo de ningún pingüino, así que no hace falta `drop_na()`.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-3-1)
+:::
+:::
+
+::: {#ejercicio-3-2 .callout-important title="Ejercicio 3.2 · Dos cuencas, con números"}
+**Crea.** En el tema 2 viste que las plántulas de arce de la cuenca W1 eran más altas. Compruébalo con las de 2003:
+
+```{r}
+#| eval: false
+data(hbr_maples, package = "lterdatasampler")
+
+arces_2003 <- hbr_maples |>
+  filter(year == 2003)
+```
+
+Compara la altura (`stem_length`) entre las dos cuencas (`watershed`) con una prueba t, su *d* de Cohen y los dos supuestos.
+
+1. ¿Difieren? ¿Cuánto, en milímetros?
+2. ¿Se cumplen los supuestos?
+3. Las 240 plántulas se tomaron en 6 transectos por cuenca, 20 en cada uno. ¿Son independientes?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Sigue los pasos del ejemplo de los Adelie, cambiando la tabla y las variables. Para la pregunta 3, piensa si dos plántulas del mismo transecto se parecen más entre sí que dos de transectos distintos.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-3-2)
+:::
+:::
+
+## 2. Comparar grupos {#grupos}
+
+### Dos grupos sin suponer normalidad: `wilcox.test()`
+
+La prueba de Wilcoxon, también llamada de Mann-Whitney, no usa los valores, sino su orden: los **rangos**. No necesita residuos normales y la afectan poco los atípicos. A cambio, si los datos sí son normales, detecta las diferencias algo peor que la t. Su hipótesis nula es que los valores de un grupo no tienden a ser mayores que los del otro.
+
+```{r}
+wilcox.test(body_mass_g ~ sex, data = adelie)
+```
+
+*with continuity correction* indica que, con tantos datos, R calcula el p-valor con una aproximación. Es lo normal.
+
+Su tamaño del efecto es la correlación biserial de rangos. Va de −1 a 1; cerca de ±1, casi todos los valores de un grupo superan a los del otro:
+
+```{r}
+rank_biserial(body_mass_g ~ sex, data = adelie)
+```
+
+### Más de dos grupos: ANOVA con `aov()`
+
+Para comparar tres o más medias no se hacen varias pruebas t: cuantas más pruebas haces, más probable es encontrar una diferencia por azar. El **análisis de la varianza** (ANOVA) las compara todas a la vez. H~0~: todas las medias son iguales. H~1~: al menos una es distinta.
+
+¿Tienen la misma longitud de aleta las tres especies?
+
+```{r}
+modelo_aleta <- aov(flipper_length_mm ~ species, data = penguins)
+summary(modelo_aleta)
+```
+
+**Cómo se lee:**
+
+- La fila `species` compara las especies entre sí. `Df` = 2: tres grupos menos uno.
+- `F value` dice cuánto mayor es la variación entre especies que la variación dentro de cada una. Aquí, casi 600 veces.
+- `Pr(>F)` es el p-valor. Los asteriscos lo resumen: `***` significa que es menor que 0.001.
+- La fila `Residuals` es la variación dentro de los grupos. La última línea avisa de que se han quitado los dos pingüinos sin medir.
+
+Un ANOVA significativo dice que al menos una especie es distinta, pero no cuál. Eso lo dicen las comparaciones múltiples del [trabajo para casa](#casa).
+
+Su tamaño del efecto es la eta cuadrado (η²): la parte de la variación total que corresponde a diferencias entre grupos.
+
+```{r}
+eta_squared(modelo_aleta)
+```
+
+El 78 % de la variación de la aleta corresponde a diferencias entre especies. El intervalo solo tiene un lado: por eso su límite superior es 1.
+
+Los supuestos se comprueban igual que antes. Aquí se cumplen los dos:
+
+```{r}
+check_normality(modelo_aleta)
+check_homogeneity(modelo_aleta)
+```
+
+::: {.callout-warning title="Error frecuente: grupos que son números"}
+Si la variable que forma los grupos es un número, como el año, `aov()` no la trata como grupos, sino como una recta. Se nota en que `Df` vale 1, aunque haya tres años:
+
+```{r}
+summary(aov(flipper_length_mm ~ year, data = penguins))
+```
+
+Conviértela en categoría con `factor(year)`, como en el tema 2.
+:::
+
+### Más de dos grupos sin suponer normalidad: `kruskal.test()`
+
+La prueba de Kruskal-Wallis es el equivalente de Wilcoxon para tres o más grupos, también con rangos:
+
+```{r}
+kruskal.test(flipper_length_mm ~ species, data = penguins)
+rank_epsilon_squared(flipper_length_mm ~ species, data = penguins)
+```
+
+Su tamaño del efecto, la épsilon cuadrado de rangos, se lee como la η²: 0.72 es un efecto muy grande. Las dos pruebas coinciden.
+
+### Ejercicios del bloque 2
+
+::: {#ejercicio-3-3 .callout-important title="Ejercicio 3.3 · La misma pregunta, con rangos"}
+**Modifica** tu solución del ejercicio 3.2 para comparar la altura de las plántulas de las dos cuencas con `wilcox.test()` y `rank_biserial()`.
+
+¿Llegas a la misma conclusión que con la t? Con estos residuos, ¿cuál de las dos pruebas te da más confianza?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Solo cambian los nombres de las funciones: la fórmula y `data` son los mismos. Recuerda qué decía `check_normality()` en el ejercicio 3.2.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-3-3)
+:::
+:::
+
+::: {#ejercicio-3-4 .callout-important title="Ejercicio 3.4 · El alto del pico en tres especies"}
+**Crea.** ¿Tienen el pico igual de alto (`bill_depth_mm`) las tres especies?
+
+1. Haz un ANOVA con su η² y comprueba los supuestos.
+2. Haz también un Kruskal-Wallis con su tamaño del efecto.
+3. ¿Coinciden? ¿Puedes decir ya qué especies son distintas?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Copia el ejemplo de la aleta y cambia la variable. Para la pregunta 3, piensa en qué dice exactamente la H~1~ del ANOVA.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-3-4)
+:::
+:::
+
+## 3. Proporciones y curvas de germinación {#germinacion}
+
+*Prosopis juliflora* es un árbol de zonas áridas. En un experimento se sembraron placas de 50 semillas con cinco niveles de sal (NaCl) y a cuatro temperaturas, con cuatro placas por combinación, y cada día se contaron las semillas que germinaban (Miranda et al., 2014). Los datos están en el paquete `GerminaR`; aquí los tienes en el Excel que has descargado:
+
+```{r}
+prosopis <- read_excel("data/prosopis.xlsx")
+prosopis
+```
+
+Cada fila es una placa:
+
+- `rep`: número de placa dentro de cada combinación, de 1 a 4.
+- `nacl`: nivel de sal, como potencial osmótico en MPa: 0 es agua sin sal y 2, la más salina.
+- `temp`: temperatura, en grados.
+- `seeds`: semillas sembradas en la placa.
+- De `D0` a `D10`: semillas que germinaron **ese día**, del 0 al 10. No están acumuladas.
+
+### Del formato ancho al largo: `pivot_longer()`
+
+Cada día ocupa una columna: la tabla está en **formato ancho**. Para dibujar o resumir por día, el día debe ser una variable, y las germinadas, otra. Es el formato *tidy* del tema 1, que aquí se llama **formato largo**:
+
+```{r}
+largo <- prosopis |>
+  pivot_longer(
+    cols = D0:D10,
+    names_to = "dia",
+    names_prefix = "D",
+    values_to = "germinadas"
+  ) |>
+  mutate(dia = as.numeric(dia))
+
+largo
+```
+
+- `cols`: las columnas que se apilan. `D0:D10` es «de `D0` a `D10`».
+- `names_to`: el nombre de la nueva columna que recibe los nombres de esas columnas.
+- `names_prefix`: lo que se quita al principio de cada nombre. Así queda `"3"` en vez de `"D3"`.
+- `values_to`: el nombre de la columna que recibe los valores.
+
+El día llega como texto, `"3"`; `as.numeric()` lo convierte en número. Ahora hay una fila por placa y día: 80 placas × 11 días = 880 filas. La operación contraria, de largo a ancho, la hace `pivot_wider()`. Las dos están en la [chuleta de `tidyr`](https://rstudio.github.io/cheatsheets/tidyr.pdf), en el apartado *Reshape Data*.
+
+### Curvas de germinación acumulada: `cumsum()`
+
+`cumsum()` suma acumulando: cada valor es la suma de todos los anteriores y él mismo.
+
+```{r}
+cumsum(c(0, 39, 8, 3))
+```
+
+Con `group_by()` y `mutate()`, la suma se hace dentro de cada placa, es decir, para cada combinación de sal, temperatura y repetición. `ungroup()` quita los grupos al terminar, para que no afecten a lo que hagas después:
+
+```{r}
+acumulada <- largo |>
+  group_by(nacl, temp, rep) |>
+  mutate(
+    acumuladas = cumsum(germinadas),
+    porcentaje = 100 * acumuladas / seeds
+  ) |>
+  ungroup()
+```
+
+Para la curva, se promedian las cuatro placas de cada tratamiento. A 30 °C, según la sal:
+
+```{r}
+#| fig-alt: "Curvas de germinación acumulada a 30 grados, una por nivel de sal. Sin sal y con 0.5 MPa llegan casi al 100 por cien el primer día; con más sal las curvas suben más tarde, y con 2 MPa se quedan en el 94 por ciento."
+acumulada |>
+  filter(temp == 30) |>
+  group_by(nacl, dia) |>
+  summarise(porcentaje = mean(porcentaje)) |>
+  ggplot(aes(x = dia, y = porcentaje, colour = factor(nacl))) +
+  geom_line() +
+  geom_point() +
+  labs(x = "Días desde la siembra", y = "Germinación acumulada (%)", colour = "NaCl (MPa)")
+```
+
+`geom_line()` une los puntos con líneas. **Cómo se lee:** sin sal y con 0.5 MPa, casi todas las semillas germinan el primer día. Con 1 MPa, el segundo; con 1.5 MPa, entre el segundo y el tercero; y con 2 MPa, entre el tercero y el quinto, y se quedan en el 94 %. A 30 °C, la sal retrasa la germinación, pero apenas cambia el porcentaje final. Aquí sí puede hablarse de efecto: es un experimento, y la sal se asignó a cada placa.
+
+### Una proporción con su intervalo: `binom.test()`
+
+El porcentaje final de germinación es una **proporción**: semillas germinadas entre semillas sembradas. Su IC se calcula con `binom.test()`, que necesita el número de éxitos (`x`) y el de intentos (`n`). Por ejemplo, a 35 °C y 2 MPa germinaron 40 de las 200 semillas de las cuatro placas:
+
+```{r}
+binom.test(x = 40, n = 200)
+```
+
+La proporción estimada es 0.2, el 20 %, con un IC del 95 % que va del 14.7 % al 26.2 %. El p-valor contrasta si la proporción es 0.5, que no suele interesar. Con el argumento `p` se compara con otro valor de referencia.
+
+Para todos los tratamientos a la vez, primero se suma lo que germinó en cada placa. `first()` toma el primer valor del grupo: las semillas sembradas son las mismas en todas las filas de una placa. `.groups = "drop"` quita los grupos al terminar, como `ungroup()`:
+
+```{r}
+final <- largo |>
+  group_by(nacl, temp, rep) |>
+  summarise(germinadas = sum(germinadas), semillas = first(seeds), .groups = "drop")
+```
+
+Y después, dentro de `summarise()`, se usa `binom.test()` en cada grupo. Lo que devuelve es una lista: `$conf.int` es su intervalo, y `[1]` y `[2]`, sus dos extremos:
+
+```{r}
+germinacion_35 <- final |>
+  filter(temp == 35) |>
+  group_by(nacl) |>
+  summarise(
+    germinadas = sum(germinadas),
+    semillas = sum(semillas),
+    proporcion = germinadas / semillas,
+    ic_inf = binom.test(germinadas, semillas)$conf.int[1],
+    ic_sup = binom.test(germinadas, semillas)$conf.int[2]
+  )
+
+germinacion_35
+```
+
+`geom_pointrange()` dibuja cada proporción con su intervalo:
+
+```{r}
+#| fig-height: 3.5
+#| fig-alt: "Proporción de germinación a 35 grados para cada nivel de sal, con su intervalo: cerca de 1 hasta 1.5 MPa y de 0.2 con 2 MPa."
+ggplot(germinacion_35, aes(x = factor(nacl), y = proporcion, ymin = ic_inf, ymax = ic_sup)) +
+  geom_pointrange() +
+  labs(x = "NaCl (MPa)", y = "Proporción germinada")
+```
+
+::: {.callout-note title="Concepto: la unidad experimental"}
+`binom.test()` trata cada semilla como independiente. Pero las 50 semillas de una placa comparten placa, cámara y riego. Si las placas de un mismo tratamiento difieren entre sí más de lo que cabría por azar, el intervalo real es más ancho que el que da `binom.test()`. Mira siempre cuánto varían las placas: aquí, a 35 °C y 2 MPa, germinaron entre 9 y 11 semillas por placa, una variación pequeña.
+:::
+
+### Ejercicios del bloque 3
+
+::: {#ejercicio-3-5 .callout-important title="Ejercicio 3.5 · Del ancho al largo"}
+**Completa** los huecos para pasar `prosopis` a formato largo y calcular las germinadas acumuladas de cada placa:
+
+```{r}
+#| eval: false
+prosopis |>
+  pivot_longer(
+    cols = ____,
+    names_to = "dia",
+    names_prefix = ____,
+    values_to = "germinadas"
+  ) |>
+  mutate(dia = as.numeric(dia)) |>
+  group_by(nacl, temp, rep) |>
+  mutate(acumuladas = ____(germinadas)) |>
+  ungroup()
+```
+
+¿Cuántas filas tiene el resultado? ¿Cuánto vale `acumuladas` el día 10 en cada placa?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Las columnas van de `D0` a `D10`, y lo que sobra de su nombre es la letra D, entre comillas. El último día, la suma acumulada es el total de germinadas de la placa.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-3-5)
+:::
+:::
+
+::: {#ejercicio-3-6 .callout-important title="Ejercicio 3.6 · Germinar a 40 °C"}
+**Crea**, a 40 °C:
+
+1. las curvas de germinación acumulada para cada nivel de sal;
+2. la tabla de la proporción final germinada en cada nivel de sal, con su IC.
+
+¿Qué pasa con 1.5 y con 2 MPa? ¿Cómo es el intervalo cuando no germina ninguna semilla?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Parte de las tablas `acumulada` y `final` y cambia el filtro de la temperatura.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-3-6)
+:::
+:::
+
+## 4. Correlación {#correlacion}
+
+### Pearson: `cor.test()`
+
+La **correlación** mide si dos variables numéricas van juntas, sin que ninguna se considere respuesta de la otra. El coeficiente de Pearson, *r*, va de −1 a 1: cerca de 1, cuando una sube la otra también; cerca de −1, cuando una sube la otra baja; cerca de 0, no hay relación **lineal**. Dibuja siempre los datos antes:
+
+```{r}
+#| fig-height: 3.5
+#| fig-alt: "Dispersión del alto frente al largo del pico en los pingüinos Gentoo: la nube sube hacia la derecha."
+gentoo <- penguins |>
+  filter(species == "Gentoo")
+
+ggplot(gentoo, aes(x = bill_length_mm, y = bill_depth_mm)) +
+  geom_point()
+```
+
+`cor.test()` recibe las dos variables. Con `$` se elige una columna de la tabla, como en el tema 1:
+
+```{r}
+cor.test(gentoo$bill_length_mm, gentoo$bill_depth_mm)
+```
+
+*r* = 0.64, con un IC de 0.53 a 0.74 y *p* < 0.001: en los Gentoo, los picos más largos tienden a ser también más altos. *r*² = 0.41 es el R² de la recta que dibujaste en el tema 2. Una correlación no dice que una variable cause la otra.
+
+Pearson supone una relación lineal, sin atípicos que la dominen. Por eso hay que mirar antes el gráfico.
+
+### Spearman: `method = "spearman"`
+
+La correlación de Spearman usa rangos. Mide si la relación es **monótona** (siempre sube, o siempre baja), aunque no sea una recta, y le afectan menos los atípicos. Su coeficiente se llama *rho*, ρ:
+
+```{r}
+#| warning: true
+cor.test(gentoo$bill_length_mm, gentoo$bill_depth_mm, method = "spearman")
+```
+
+El aviso dice que hay valores repetidos (empates) y que, por eso, el p-valor es aproximado. Es normal y no hay que hacer nada. Lo verás también con `wilcox.test()`.
+
+Aquí coinciden: ρ = 0.64. Si Pearson y Spearman difieren mucho, mira el gráfico: suele haber una curva o un atípico.
+
+### Varias variables a la vez: `correlation()`
+
+`correlation()`, de `easystats`, calcula todas las parejas de las columnas que le pases, con su IC:
+
+```{r}
+gentoo |>
+  select(bill_length_mm, bill_depth_mm, flipper_length_mm, body_mass_g) |>
+  correlation()
+```
+
+Como hace seis pruebas a la vez, ajusta los p-valores con el método de Holm. Entenderás por qué en el [trabajo para casa](#casa).
+
+### Ejercicios del bloque 4
+
+::: {#ejercicio-3-7 .callout-important title="Ejercicio 3.7 · Hoja y altura"}
+**Crea.** Con las plántulas de arce de 2003 (`arces_2003`, del ejercicio 3.2):
+
+1. Dibuja el área de la primera hoja (`leaf1area`) frente a la altura (`stem_length`).
+2. Calcula las correlaciones de Pearson y de Spearman entre las dos.
+
+¿Es fuerte la relación? ¿Por qué el p-valor es tan pequeño? ¿Qué te dice lo que viste en el ejercicio 3.2 sobre los transectos?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Con `$` eliges cada columna: `arces_2003$stem_length`. Compara *r*² con el R² del ejercicio 2.8.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-3-7)
+:::
+:::
+
+::: {#ejercicio-3-8 .callout-important title="Ejercicio 3.8 · Todas las especies juntas"}
+**Interpreta.** Calcula la correlación de Pearson entre el largo y el alto del pico con **todos** los pingüinos, sin separar especies. Compárala con la de los Gentoo.
+
+¿Qué número darías en un informe? ¿Qué gráfico la acompañaría?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Recuerda la paradoja de Simpson de los ejercicios 2.1 y 2.7.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-3-8)
+:::
+:::
+
+## Cómo elegir la prueba {#elegir}
+
+Antes de elegir, responde por orden:
+
+1. **¿Cuál es la pregunta?** ¿Comparar grupos, estimar una proporción o ver si dos variables van juntas?
+2. **¿Cuál es la unidad experimental, y son independientes los datos?** Ninguna prueba de este tema arregla la falta de independencia.
+3. **Mira el gráfico.**
+4. **Comprueba los supuestos** en los residuos y decide.
+5. **Da el tamaño del efecto y su IC**, no solo el p-valor.
+
+| Pregunta | Datos | Si se cumplen los supuestos | Si no se cumplen | Tamaño del efecto |
+|:---------|:------|:----------------------------|:-----------------|:------------------|
+| ¿Difieren dos grupos? | Una numérica y un factor de dos niveles | t de Welch: `t.test()` | Wilcoxon: `wilcox.test()` | `cohens_d()`, `rank_biserial()` |
+| ¿Difieren tres o más grupos? | Una numérica y un factor de tres niveles o más | ANOVA: `aov()`, y después Tukey | Kruskal-Wallis: `kruskal.test()`, y después Wilcoxon por parejas | `eta_squared()`, `rank_epsilon_squared()` |
+| ¿Qué proporción…? | Éxitos sobre un total | IC binomial: `binom.test()` | | La proporción y su IC |
+| ¿Van juntas dos variables? | Dos numéricas | Pearson: `cor.test()` | Spearman: `cor.test(…, method = "spearman")` | *r*, ρ |
+
+: {tbl-colwidths="[17,20,22,22,19]"}
+
+Si las medidas van por pares, como el mismo árbol medido en dos fechas, estas pruebas no sirven tal cual: existen versiones para datos emparejados.
+
+## Resumen de la clase {#resumen}
+
+| Código | Para qué sirve |
+|:-------|:---------------|
+| `variable ~ grupo` | Fórmula: la variable numérica según los grupos |
+| `t.test()` | Comparar las medias de dos grupos (t de Welch) |
+| `wilcox.test()` | Comparar dos grupos con rangos |
+| `aov()` y `summary()` | ANOVA: comparar tres o más medias |
+| `kruskal.test()` | Comparar tres o más grupos con rangos |
+| `cohens_d()`, `rank_biserial()`, `eta_squared()`, `rank_epsilon_squared()` | Tamaños del efecto |
+| `lm()` | Modelo del que salen los residuos |
+| `check_normality()`, `check_homogeneity()` | Comprobar la normalidad de los residuos y la igualdad de varianzas |
+| `pivot_longer()` | Pasar de formato ancho a largo |
+| `cumsum()` | Suma acumulada |
+| `ungroup()`, `.groups = "drop"` | Quitar los grupos |
+| `binom.test()` | Una proporción con su IC |
+| `geom_line()`, `geom_pointrange()` | Líneas; puntos con su intervalo |
+| `cor.test()` | Correlación de Pearson o, con `method = "spearman"`, de Spearman |
+| `correlation()` | Correlaciones de varias variables a la vez |
+
+: {tbl-colwidths="[45,55]"}
+
+## Errores frecuentes {#errores}
+
+| Mensaje | Qué significa | Cómo se arregla |
+|:--------|:--------------|:----------------|
+| `grouping factor must have exactly 2 levels` | Has usado `t.test()` o `wilcox.test()` con tres grupos o más | Filtra dos grupos, o usa un ANOVA o un Kruskal-Wallis |
+| `p-value < 2.2e-16` | No es un error: el p-valor es menor que ese número | Escribe *p* < 0.001 |
+| `cannot compute exact p-value with ties` | Es un aviso: hay valores repetidos | Nada: el p-valor es aproximado |
+| `Df` = 1 en un ANOVA con más de dos grupos | Los grupos son un número, como el año | Usa `factor()` |
+| `Variances differ between groups` | Las varianzas no son parecidas | Usa la t de Welch, que es la de `t.test()`, o el ANOVA de Welch del trabajo para casa |
+| `Non-normality of residuals detected` | Los residuos no parecen normales | Mira el gráfico; si la desviación es clara, usa Wilcoxon o Kruskal-Wallis |
+| `Can't select columns that don't exist` | Una columna de `pivot_longer()` está mal escrita | Copia los nombres tal y como salen: `D0`, no `d0` |
+| Un p-valor significativo con un efecto minúsculo | Con muchos datos, casi todo es significativo | Fíjate en el tamaño del efecto y su IC |
+
+: {tbl-colwidths="[34,32,34]"}
+
+## Trabajo para casa {#casa}
+
+**Tiempo estimado: 75 min.** Aquí se explica, con el mismo detalle que en clase, lo que no ha dado tiempo a desarrollar. Sigue en tu proyecto `curso_r`, en un documento nuevo, y ejecuta los ejemplos bloque a bloque. Empieza cargando `tidyverse`, `easystats`, `penguins` y `hbr_maples`, y vuelve a crear la tabla `adelie` del bloque 1.
+
+### A. ¿Qué grupos difieren? Las comparaciones múltiples
+
+Cada prueba tiene un 5 % de probabilidad de dar un falso positivo. Si comparas tres especies por parejas, haces tres pruebas, y la probabilidad de que al menos una salga significativa por puro azar sube a 1 − 0.95³ ≈ 14 %. Con diez grupos serían 45 parejas, y casi seguro aparecería alguna. Las **comparaciones múltiples** corrigen los p-valores para mantener ese riesgo en el 5 %.
+
+Tras un ANOVA significativo, la prueba de Tukey compara todas las parejas. `TukeyHSD()` recibe el modelo de `aov()`:
+
+```{r}
+modelo_masa <- aov(body_mass_g ~ species, data = penguins)
+TukeyHSD(modelo_masa)
+```
+
+Cada fila es una pareja: `diff` es la diferencia de medias; `lwr` y `upr`, su IC del 95 % ya corregido; y `p adj`, el p-valor corregido. Los Gentoo pesan unos 1350 g más que las otras dos especies. Entre Chinstrap y Adelie, la diferencia es de 32 g, y no es significativa (*p* = 0.88). Eso no demuestra que pesen igual: el intervalo admite desde unos 130 g más para los Adelie hasta unos 190 g más para los Chinstrap.
+
+Tras un Kruskal-Wallis, se compara cada pareja con Wilcoxon. `pairwise.wilcox.test()` recibe la variable, los grupos y el método de corrección:
+
+```{r}
+pairwise.wilcox.test(penguins$body_mass_g, penguins$species, p.adjust.method = "holm")
+```
+
+La tabla da el p-valor corregido de cada pareja. El método de Holm es menos conservador que el de Bonferroni, que multiplica cada p-valor por el número de pruebas, y es el que usa `correlation()`.
+
+### B. Cuando las varianzas no son iguales
+
+El ANOVA de `aov()` supone varianzas parecidas. Si `check_homogeneity()` dice que no lo son, `oneway.test()` hace un **ANOVA de Welch**, que no lo necesita, igual que la t de Welch:
+
+```{r}
+oneway.test(body_mass_g ~ species, data = penguins)
+```
+
+Y para las parejas, `pairwise.t.test()` con `pool.sd = FALSE` compara cada pareja con una t de Welch:
+
+```{r}
+pairwise.t.test(penguins$body_mass_g, penguins$species, pool.sd = FALSE, p.adjust.method = "holm")
+```
+
+Las conclusiones coinciden con las del apartado A.
+
+### C. Leer los tamaños del efecto
+
+| Prueba | Tamaño del efecto | Función | Pequeño | Mediano | Grande |
+|:-------|:------------------|:--------|:-------:|:-------:|:------:|
+| t | *d* de Cohen | `cohens_d()` | 0.2 | 0.5 | 0.8 |
+| Wilcoxon, Pearson, Spearman | *r*, *r* biserial de rangos, ρ | `rank_biserial()`, `cor.test()` | 0.1 | 0.3 | 0.5 |
+| ANOVA | η² | `eta_squared()` | 0.01 | 0.06 | 0.14 |
+
+: {tbl-colwidths="[22,24,22,10,11,11]"}
+
+Los umbrales son los de Cohen (1988), y son orientativos. Las funciones `interpret_…()` ponen la etiqueta por ti, pero cada una usa por defecto las reglas de un autor distinto. Lo dice debajo del resultado:
+
+```{r}
+interpret_cohens_d(-2.17)
+interpret_eta_squared(0.78)
+```
+
+Lo que de verdad importa es si el efecto es relevante para tu pregunta. Da siempre también la diferencia en sus unidades: «los machos pesan unos 675 g más» se entiende mejor que «*d* = 2.17».
+
+### D. Primero tu interpretación, después `report()`
+
+`report()`, de `easystats`, escribe en inglés un párrafo con el resultado de una prueba. **Escribe antes tu propia interpretación**, y úsalo solo para comprobar que no se te ha escapado nada:
+
+```{r}
+report(t.test(body_mass_g ~ sex, data = adelie))
+```
+
+`report()` no sabe nada de tu diseño ni de tus datos: no te dirá si las observaciones son independientes ni si la diferencia importa en tu sistema.
+
+### Ejercicios para casa
+
+::: {#ejercicio-3-9 .callout-important title="Ejercicio 3.9 · ¿Qué especies difieren en el pico?"}
+**Crea.** Parte del ANOVA del alto del pico del ejercicio 3.4 y haz la prueba de Tukey. Haz también las comparaciones por parejas de Wilcoxon, con la corrección de Holm.
+
+¿Qué especies difieren? ¿Cuánto, en milímetros? ¿Coinciden los dos métodos?
+
+::: {.callout-tip collapse="true" title="Pista"}
+`TukeyHSD()` necesita el objeto que devuelve `aov()`. `pairwise.wilcox.test()` recibe las columnas con `$`.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-3-9)
+:::
+:::
+
+::: {#ejercicio-3-10 .callout-important title="Ejercicio 3.10 · ¿Son iguales los transectos?"}
+**Interpreta.** Compara la altura de las plántulas de los seis transectos de la cuenca de referencia en 2003:
+
+```{r}
+#| eval: false
+data(hbr_maples, package = "lterdatasampler")
+
+referencia_2003 <- hbr_maples |>
+  filter(year == 2003, watershed == "Reference")
+
+kruskal.test(stem_length ~ transect, data = referencia_2003)
+rank_epsilon_squared(stem_length ~ transect, data = referencia_2003)
+```
+
+¿Es significativa la diferencia? ¿Significa eso que los seis transectos son iguales? Calcula la altura media de cada transecto para responder.
+
+::: {.callout-tip collapse="true" title="Pista"}
+Usa `group_by()` y `summarise()`. Recuerda qué no significa «no significativo».
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-3-10)
+:::
+:::
+
+::: {#ejercicio-3-11 .callout-important title="Ejercicio 3.11 · La unidad experimental"}
+**Crea.** En el ejercicio 3.2, cada plántula contaba como un dato. Pero las plántulas de un transecto pueden parecerse entre sí.
+
+1. Parte de la tabla `arces_2003` del ejercicio 3.2 y calcula la altura media de cada transecto. Te quedará una tabla de 12 filas.
+2. Compara esas medias entre las dos cuencas con `t.test()`.
+
+¿Cambia la conclusión? ¿Qué pasa con el intervalo y con los grados de libertad? ¿Puedes atribuir la diferencia al calcio que se añadió a la cuenca W1?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Agrupa por `watershed` y `transect`. La fórmula de `t.test()` es la misma, pero con la nueva tabla.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-3-11)
+:::
+:::
+
+::: {#ejercicio-3-12 .callout-important title="Ejercicio 3.12 · Tu interpretación y la de report()"}
+**Crea.**
+
+1. Calcula la *d* de Cohen de la diferencia de masa entre sexos en cada una de las tres especies, e interprétala con `interpret_cohens_d()`. ¿En qué especie es mayor la diferencia?
+2. Haz la prueba t de los Gentoo y escribe en tu documento un párrafo que la interprete, con la diferencia en gramos, su IC, el p-valor y la *d*.
+3. Solo después, ejecuta `report()` con esa prueba y compara su texto con el tuyo.
+
+::: {.callout-tip collapse="true" title="Pista"}
+Filtra cada especie y quita los pingüinos sin sexo con `drop_na(sex)`.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-3-12)
+:::
+:::
+
+## Antes de analizar tus datos {#tus-datos}
+
+Piensa en la base de datos de tu trabajo y responde por escrito.
+
+1. ¿Cuál es tu unidad experimental: el individuo, la placa, la parcela…? ¿Cuántas tienes en cada grupo?
+2. ¿Son independientes tus observaciones, o algunas comparten árbol, placa, parcela o fecha?
+3. ¿De qué tipo es tu variable respuesta: una medida, un conteo, una proporción? ¿Cuántos grupos comparas?
+4. ¿Qué diferencia o qué relación sería relevante en tu sistema, independientemente del p-valor?
+5. ¿Escribiste tus hipótesis antes de mirar los resultados?
+
+## Para profundizar {#profundizar}
+
+- *Fundamentos de ciencia de datos con R*: [Inferencia estadística](https://cdr-book.github.io/Fundainfer.html), capítulo 13.
+- Documentación de `easystats` (en inglés): [interpretar tamaños del efecto](https://easystats.github.io/effectsize/articles/interpret.html) y [comprobar los supuestos de un modelo](https://easystats.github.io/performance/).
+- Wasserstein y Lazar (2016). [The ASA statement on p-values: context, process, and purpose](https://doi.org/10.1080/00031305.2016.1154108). *The American Statistician*, 70(2), 129-133. Qué es y qué no es un p-valor (en inglés).
+- Chuleta de Posit (en inglés): [`tidyr`](https://rstudio.github.io/cheatsheets/tidyr.pdf), para pasar de un formato a otro.
+
+**Datos:** [`palmerpenguins`](https://allisonhorst.github.io/palmerpenguins/) (Horst, Hill y Gorman, 2020); `hbr_maples`, del paquete [`lterdatasampler`](https://lter.github.io/lterdatasampler/) (Hubbard Brook LTER); y `prosopis`, del paquete [`GerminaR`](https://germinar.inkaverse.com/) (Lozano-Isla, Benites-Alfaro y Pompelli, 2019), con datos de Miranda et al. (2014), *Plant Species Biology*, 29(3), E9-E20.
+
+## Soluciones {#soluciones}
+
+Ábrelas después de intentarlo. Si tu código es distinto y llega al mismo resultado, también está bien.
+
+### Ejercicios de clase
+
+::: {#solucion-3-1 .callout-caution collapse="true" icon="false" title="Solución 3.1"}
+```{r}
+chinstrap <- penguins |>
+  filter(species == "Chinstrap")
+
+t.test(body_mass_g ~ sex, data = chinstrap)
+cohens_d(body_mass_g ~ sex, data = chinstrap)
+
+modelo_chinstrap <- lm(body_mass_g ~ sex, data = chinstrap)
+check_normality(modelo_chinstrap)
+check_homogeneity(modelo_chinstrap)
+```
+
+1. H~0~: en la población, machos y hembras de Chinstrap tienen la misma masa media. H~1~: no la tienen.
+2. Sí: *p* < 0.001, así que rechazamos H~0~.
+3. Las hembras pesarían entre 254 y 570 g menos que los machos; en la muestra, 412 g menos. *d* = −1.26: un efecto grande, aunque menor que en los Adelie (−2.17).
+4. Sí: los residuos son compatibles con una distribución normal y las varianzas son parecidas. Con 34 pingüinos de cada sexo, mira también el gráfico de `plot(check_normality(modelo_chinstrap))`.
+
+[Volver al ejercicio 3.1](#ejercicio-3-1)
+:::
+
+::: {#solucion-3-2 .callout-caution collapse="true" icon="false" title="Solución 3.2"}
+```{r}
+data(hbr_maples, package = "lterdatasampler")
+
+arces_2003 <- hbr_maples |>
+  filter(year == 2003)
+
+t.test(stem_length ~ watershed, data = arces_2003)
+cohens_d(stem_length ~ watershed, data = arces_2003)
+
+modelo_arces <- lm(stem_length ~ watershed, data = arces_2003)
+check_normality(modelo_arces)
+check_homogeneity(modelo_arces)
+```
+
+1. Sí: las plántulas de W1 miden de media 6.9 mm más (88 frente a 81 mm), con un IC de 3.3 a 10.5 mm y *p* < 0.001. *d* = −0.49: un efecto de pequeño a mediano.
+2. Las varianzas son parecidas, pero los residuos no parecen normales. Con 120 plántulas por grupo, la t aguanta bastante bien esa desviación; aun así, conviene confirmarlo con Wilcoxon (ejercicio 3.3).
+3. Probablemente no. Las plántulas de un mismo transecto comparten suelo, luz y pendiente, y pueden parecerse más entre sí que a las de otros transectos. Entonces, las 240 plántulas valen menos que 240 datos independientes, y el p-valor sale demasiado pequeño. Lo verás en el ejercicio 3.11.
+
+[Volver al ejercicio 3.2](#ejercicio-3-2)
+:::
+
+::: {#solucion-3-3 .callout-caution collapse="true" icon="false" title="Solución 3.3"}
+```{r}
+wilcox.test(stem_length ~ watershed, data = arces_2003)
+rank_biserial(stem_length ~ watershed, data = arces_2003)
+```
+
+Sí: la diferencia es significativa (*p* < 0.001), con un efecto pequeño (*r* = −0.27): las plántulas de W1 tienden a ser más altas. Como los residuos no eran normales, Wilcoxon da más confianza. Que las dos pruebas coincidan refuerza la conclusión, aunque ninguna resuelve el problema de la independencia.
+
+[Volver al ejercicio 3.3](#ejercicio-3-3)
+:::
+
+::: {#solucion-3-4 .callout-caution collapse="true" icon="false" title="Solución 3.4"}
+```{r}
+modelo_pico <- aov(bill_depth_mm ~ species, data = penguins)
+summary(modelo_pico)
+eta_squared(modelo_pico)
+check_normality(modelo_pico)
+check_homogeneity(modelo_pico)
+
+kruskal.test(bill_depth_mm ~ species, data = penguins)
+rank_epsilon_squared(bill_depth_mm ~ species, data = penguins)
+```
+
+1. El ANOVA es significativo (*p* < 0.001), con un efecto muy grande: η² = 0.68. Los dos supuestos están justo en el límite (*p* = 0.047 y 0.048).
+2. El Kruskal-Wallis también es significativo, con un efecto similar (ε² = 0.66).
+3. Coinciden, lo que da confianza aunque los supuestos estén al límite. Pero ninguna de las dos dice qué especies difieren: solo que al menos una es distinta. Lo verás con la prueba de Tukey en el ejercicio 3.9.
+
+[Volver al ejercicio 3.4](#ejercicio-3-4)
+:::
+
+::: {#solucion-3-5 .callout-caution collapse="true" icon="false" title="Solución 3.5"}
+```{r}
+acumulada_35 <- prosopis |>
+  pivot_longer(
+    cols = D0:D10,
+    names_to = "dia",
+    names_prefix = "D",
+    values_to = "germinadas"
+  ) |>
+  mutate(dia = as.numeric(dia)) |>
+  group_by(nacl, temp, rep) |>
+  mutate(acumuladas = cumsum(germinadas)) |>
+  ungroup()
+
+nrow(acumulada_35)
+
+acumulada_35 |>
+  filter(dia == 10)
+```
+
+Tiene 880 filas: 80 placas por 11 días. El día 10, `acumuladas` es el total de semillas germinadas en cada placa, de 0 a 50.
+
+[Volver al ejercicio 3.5](#ejercicio-3-5)
+:::
+
+::: {#solucion-3-6 .callout-caution collapse="true" icon="false" title="Solución 3.6"}
+```{r}
+#| fig-alt: "Curvas de germinación acumulada a 40 grados por nivel de sal. Sin sal, casi todo el primer día; con 0.5 y 1 MPa, hacia el tercer día; con 1.5 MPa se queda en el 10 por ciento y con 2 MPa no germina ninguna."
+acumulada |>
+  filter(temp == 40) |>
+  group_by(nacl, dia) |>
+  summarise(porcentaje = mean(porcentaje)) |>
+  ggplot(aes(x = dia, y = porcentaje, colour = factor(nacl))) +
+  geom_line() +
+  geom_point() +
+  labs(x = "Días desde la siembra", y = "Germinación acumulada (%)", colour = "NaCl (MPa)")
+
+final |>
+  filter(temp == 40) |>
+  group_by(nacl) |>
+  summarise(
+    germinadas = sum(germinadas),
+    semillas = sum(semillas),
+    proporcion = germinadas / semillas,
+    ic_inf = binom.test(germinadas, semillas)$conf.int[1],
+    ic_sup = binom.test(germinadas, semillas)$conf.int[2]
+  )
+```
+
+A 40 °C, la sal no solo retrasa la germinación, sino que también la reduce: con 1.5 MPa germina solo el 10.5 % (IC del 6.6 % al 15.6 %), y con 2 MPa, ninguna semilla. Cuando no germina ninguna, el intervalo sigue existiendo: va de 0 a 1.8 %. Que no germine ninguna de 200 semillas no demuestra que la proporción real sea 0, pero sí que es muy baja.
+
+[Volver al ejercicio 3.6](#ejercicio-3-6)
+:::
+
+::: {#solucion-3-7 .callout-caution collapse="true" icon="false" title="Solución 3.7"}
+```{r}
+#| fig-height: 3.5
+#| fig-alt: "Dispersión del área de la primera hoja frente a la altura de las plántulas de 2003: una nube ancha que sube ligeramente."
+ggplot(arces_2003, aes(x = stem_length, y = leaf1area)) +
+  geom_point(alpha = 0.6)
+
+cor.test(arces_2003$stem_length, arces_2003$leaf1area)
+cor.test(arces_2003$stem_length, arces_2003$leaf1area, method = "spearman")
+```
+
+La relación es positiva pero débil: *r* = 0.30, con un IC de 0.18 a 0.41, y ρ = 0.31. *r*² = 0.09: la altura va con menos de una décima parte de la variación del área de la hoja. El p-valor es muy pequeño porque hay 240 plántulas: con muchos datos, hasta una relación débil es significativa. Además, las plántulas no son independientes (transectos) y se mezclan dos cuencas: dentro de cada una, *r* es aún menor (0.23 y 0.18), como el R² del ejercicio 2.8.
+
+[Volver al ejercicio 3.7](#ejercicio-3-7)
+:::
+
+::: {#solucion-3-8 .callout-caution collapse="true" icon="false" title="Solución 3.8"}
+```{r}
+cor.test(penguins$bill_length_mm, penguins$bill_depth_mm)
+```
+
+Con todas las especies juntas, *r* = −0.24: parece que los picos largos son menos altos. Pero dentro de los Gentoo, *r* = +0.64. Es la paradoja de Simpson: la correlación conjunta mezcla especies con picos muy distintos. En un informe darías la correlación de cada especie, acompañada del gráfico con un color por especie del ejercicio 2.7.
+
+[Volver al ejercicio 3.8](#ejercicio-3-8)
+:::
+
+### Trabajo para casa
+
+::: {#solucion-3-9 .callout-caution collapse="true" icon="false" title="Solución 3.9"}
+```{r}
+modelo_pico <- aov(bill_depth_mm ~ species, data = penguins)
+
+TukeyHSD(modelo_pico)
+pairwise.wilcox.test(penguins$bill_depth_mm, penguins$species, p.adjust.method = "holm")
+```
+
+Los Gentoo tienen el pico unos 3.4 mm menos alto que las otras dos especies (IC de unos 3.0 a 3.8 mm, *p* < 0.001). Entre Adelie y Chinstrap la diferencia es de 0.07 mm y no es significativa. Los dos métodos coinciden.
+
+[Volver al ejercicio 3.9](#ejercicio-3-9)
+:::
+
+::: {#solucion-3-10 .callout-caution collapse="true" icon="false" title="Solución 3.10"}
+```{r}
+referencia_2003 <- hbr_maples |>
+  filter(year == 2003, watershed == "Reference")
+
+kruskal.test(stem_length ~ transect, data = referencia_2003)
+rank_epsilon_squared(stem_length ~ transect, data = referencia_2003)
+
+referencia_2003 |>
+  group_by(transect) |>
+  summarise(altura_media = mean(stem_length))
+```
+
+La diferencia no es significativa (*p* = 0.09), pero eso no demuestra que los transectos sean iguales: las medias van de 77 a 86 mm, y con 20 plántulas por transecto la prueba tiene poca capacidad para detectar diferencias así. «No significativo» no significa «sin efecto». Por eso no conviene tratar las plántulas como independientes solo porque esta prueba no salga significativa.
+
+[Volver al ejercicio 3.10](#ejercicio-3-10)
+:::
+
+::: {#solucion-3-11 .callout-caution collapse="true" icon="false" title="Solución 3.11"}
+```{r}
+arces_2003 <- hbr_maples |>
+  filter(year == 2003)
+
+transectos_2003 <- arces_2003 |>
+  group_by(watershed, transect) |>
+  summarise(altura_media = mean(stem_length), .groups = "drop")
+
+transectos_2003
+
+t.test(altura_media ~ watershed, data = transectos_2003)
+```
+
+La conclusión se mantiene: la cuenca W1 tiene plántulas más altas (*p* = 0.005). Pero ahora hay solo 6 datos por grupo, los grados de libertad bajan de 238 a 8 y el IC se ensancha: de 2.8 a 11.0 mm, frente a los 3.3 a 10.5 mm del ejercicio 3.2. Es una estimación más honesta de la incertidumbre.
+
+Aun así, no puedes atribuir la diferencia al calcio: solo hay una cuenca de cada tipo, y las dos pueden diferir en muchas otras cosas. Para eso harían falta varias cuencas tratadas y varias de referencia.
+
+[Volver al ejercicio 3.11](#ejercicio-3-11)
+:::
+
+::: {#solucion-3-12 .callout-caution collapse="true" icon="false" title="Solución 3.12"}
+```{r}
+adelie <- penguins |>
+  filter(species == "Adelie") |>
+  drop_na(sex)
+
+chinstrap <- penguins |>
+  filter(species == "Chinstrap")
+
+gentoo_sexo <- penguins |>
+  filter(species == "Gentoo") |>
+  drop_na(sex)
+
+cohens_d(body_mass_g ~ sex, data = adelie) |> interpret_cohens_d()
+cohens_d(body_mass_g ~ sex, data = chinstrap) |> interpret_cohens_d()
+cohens_d(body_mass_g ~ sex, data = gentoo_sexo) |> interpret_cohens_d()
+
+t.test(body_mass_g ~ sex, data = gentoo_sexo)
+```
+
+Las tres diferencias son grandes. La mayor, en desviaciones típicas, es la de los Gentoo (*d* = −2.70); la menor, la de los Chinstrap (−1.26).
+
+Un ejemplo de párrafo: «En los pingüinos Gentoo, los machos pesaron de media 805 g más que las hembras (5485 frente a 4680 g; IC del 95 % de la diferencia: 697 a 913 g; t de Welch, *t* = 14.8, *gl* = 116.6, *p* < 0.001). La diferencia es grande (*d* de Cohen = 2.70).»
+
+Y el de `report()`:
+
+```{r}
+report(t.test(body_mass_g ~ sex, data = gentoo_sexo))
+```
+
+Dice lo mismo, en inglés. Su *d* es algo distinta (−2.73) porque la aproxima a partir del estadístico *t*.
+
+[Volver al ejercicio 3.12](#ejercicio-3-12)
+:::

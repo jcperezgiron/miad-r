@@ -1,0 +1,1087 @@
+---
+title: "Tema 1. Tu primera tabla: importar, limpiar y resumir"
+subtitle: "Metodología de la Investigación y Análisis de los Datos · Máster en Ingeniería de Montes · Universidad de Huelva · Curso 2026/27"
+---
+
+## Objetivos y material {#objetivos}
+
+Al terminar esta clase sabrás:
+
+- escribir en un documento de Quarto, dentro de un proyecto;
+- importar una tabla de Excel o CSV, limpiarla y explorarla;
+- filtrar filas, elegir y renombrar columnas y crear variables nuevas, también grupos a partir de reglas;
+- resumir datos por grupos y tratar los que faltan, los repetidos y los atípicos.
+
+**Antes de empezar** tienes que haber hecho la guía de instalación y el tema 0, los básicos de R.
+
+**Necesitas** estos dos archivos. Descárgalos ahora; los usarás en el [bloque 2](#importar):
+
+```{r}
+#| echo: false
+#| results: asis
+for (archivo in c("penguins_raw.xlsx", "penguins_raw.csv")) {
+  cat("- ", as.character(xfun::embed_file(file.path("data", archivo), text = archivo)), "\n", sep = "")
+}
+```
+
+::: {.callout-note title="Cómo usar este documento"}
+- **Escribe el código en vez de copiarlo.** Cuesta un poco más, pero así se aprende dónde va cada coma.
+- Los bloques con borde verde son código. Debajo, con borde gris, está lo que responde R.
+- Cada ejercicio tiene una pista plegada. Las soluciones están [al final](#soluciones): intenta el ejercicio antes de abrirlas.
+- **Equivocarse es parte normal de programar.** También les pasa, cada día, a quienes llevan años usando R.
+:::
+
+## 1. Tu proyecto y tu primer documento de Quarto {#proyecto}
+
+En el tema 0 guardaste el código en un script. Desde ahora trabajarás en un documento que guarda el código, los resultados y tus explicaciones.
+
+### Un proyecto en una carpeta que ya existe
+
+En el tema 0 creaste un proyecto desde cero. El del curso estará en la carpeta `curso_r`, que ya existe porque la creaste con la guía de instalación:
+
+1. Abre el menú [File]{.ui} > [New Project…]{.ui}.
+2. Elige [Existing Directory]{.ui} (carpeta existente).
+3. Pulsa [Browse…]{.ui}, selecciona la carpeta `curso_r` y pulsa [Create Project]{.ui}.
+
+![Crear un proyecto en una carpeta que ya existe: (1) Existing Directory, (2) Browse para elegir la carpeta y (3) Create Project.](img/T1_01_proyecto.png){#fig-proyecto .captura fig-alt="Dos pantallas del asistente de proyectos. En la primera está marcada la opción Existing Directory con un 1. En la segunda, el botón Browse con un 2 y el botón Create Project con un 3."}
+
+RStudio se reinicia y arriba a la derecha aparece el nombre del proyecto. Desde ahora, ábrelo siempre con doble clic en el archivo `curso_r.Rproj`.
+
+Prepara también la carpeta de los datos: en la pestaña [Files]{.ui}, pulsa el primer botón (carpeta nueva), llámala `data` y copia en ella los dos archivos que has descargado.
+
+### Un documento de Quarto
+
+**Quarto** mezcla texto y código en un mismo archivo y lo convierte en una página web, un Word o un PDF. Este material está hecho con Quarto, y tu trabajo de la asignatura también lo estará.
+
+1. Abre [File]{.ui} > [New File]{.ui} > [Quarto Document…]{.ui}.
+2. Escribe `Clase 1` en [Title]{.ui} y pulsa [Create Empty Document]{.ui}.
+3. Guárdalo con Ctrl+S (Cmd+S en Mac) en la carpeta del proyecto, con el nombre `clase_1`. RStudio le añade la extensión `.qmd`.
+4. Arriba a la izquierda del editor, elige [Source]{.ui}. Así ves exactamente lo que escribes. [Visual]{.ui} se parece más a un procesador de textos; puedes cambiar de una a otra cuando quieras.
+
+Un documento tiene tres partes:
+
+````{.markdown}
+---
+title: "Clase 1"
+format: html
+editor: visual
+---
+
+## Mi primer documento
+
+Esto es texto normal: aquí explico lo que hago.
+
+```{{r}}
+print("Hola mundo")
+```
+````
+
+- La **cabecera**, entre las líneas `---`: el título y el formato de salida.
+- El **texto**, donde escribes con normalidad. Una línea que empieza por `##` es un título.
+- Los **bloques de código**, o *chunks*. Solo se ejecuta lo que hay dentro de ellos.
+
+![El editor de Quarto: (1) insertar un bloque de código, (2) ejecutar el bloque, (3) Render y (4) cambiar entre Source y Visual.](img/T1_02_quarto.png){#fig-quarto .captura fig-alt="El editor de RStudio con un documento de Quarto. Están numerados el botón para insertar un bloque, el triángulo verde que lo ejecuta, el botón Render y los botones Source y Visual. Debajo del bloque se ve el resultado, Hola mundo."}
+
+| Para… | Botón | Teclado (en Mac, Cmd y Option) |
+|:------|:------|:-------------------------------|
+| insertar un bloque | [+C]{.ui}, en la barra del editor | Ctrl+Alt+I |
+| ejecutar una línea | [Run]{.ui} | Ctrl+Enter |
+| ejecutar un bloque entero | el triángulo verde ▶ | Ctrl+Shift+Enter |
+| convertir el documento | [Render]{.ui} | Ctrl+Shift+K |
+
+: {tbl-colwidths="[34,34,32]"}
+
+Ya tienes los cuatro paneles a la vista:
+
+![Los cuatro paneles de RStudio: (1) Source, (2) Console, (3) Environment y (4) Files, Plots, Packages, Help y Viewer.](img/T1_03_vista_general.png){#fig-paneles .captura fig-alt="Ventana completa de RStudio con los cuatro paneles numerados: arriba a la izquierda el editor, abajo a la izquierda la consola, arriba a la derecha Environment y abajo a la derecha Files."}
+
+Al pulsar [Render]{.ui}, R abre una sesión nueva, ejecuta todos los bloques de arriba abajo y crea `clase_1.html`, que se abre en el navegador o en [Viewer]{.ui}.
+
+Por eso los `library()` van en el primer bloque del documento: si falta uno, [Render]{.ui} fallará. Empieza con este:
+
+```{r}
+#| message: false
+library(tidyverse)
+```
+
+::: {.callout-note title="Ejecuta siempre en orden, también aquí"}
+Los bloques se pueden ejecutar sueltos, así que puede pasar lo mismo que viste en el tema 0: que un resultado dependa de un objeto antiguo.
+
+- **Para volver a empezar,** pulsa la escoba de [Environment]{.ui} y después, en la flecha del botón [Run]{.ui}, elige [Restart R and Run All Chunks]{.ui}. No te saltes la escoba: reiniciar R no siempre borra los objetos.
+- **Pulsa [Render]{.ui} a menudo.** Siempre empieza de cero. Si falla, pero los bloques sueltos funcionan, es que usas un objeto que ya no está en el código.
+:::
+
+### Ejercicio del bloque 1
+
+::: {#ejercicio-1-1 .callout-important title="Ejercicio 1.1 · Tu primer documento"}
+**Crea.** En tu documento `clase_1.qmd`:
+
+1. Escribe un título con `##` y una frase que diga de qué va el documento.
+2. Inserta un bloque que muestre «Hola mundo» y ejecútalo con el triángulo verde.
+3. Inserta otro que calcule cuántos minutos tiene una semana, con un comentario que explique la cuenta.
+4. Pulsa [Render]{.ui} y mira el resultado.
+
+Deja este documento abierto: **haz en él el resto de la clase**, con un bloque para cada cosa.
+
+::: {.callout-tip collapse="true" title="Pista"}
+Comprueba que el código está dentro de un bloque, entre la línea ```` ```{r} ```` y la línea ```` ``` ````. Si lo escribes fuera, Quarto lo trata como texto.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-1-1)
+:::
+:::
+
+## 2. Importar, limpiar y mirar una tabla {#importar}
+
+### Los pingüinos de Palmer
+
+Los ejemplos del curso usan los datos de 344 pingüinos de tres especies, medidos entre 2007 y 2009 en tres islas del archipiélago Palmer, en la Antártida.
+
+![Las tres especies: barbijo (*Chinstrap*), papúa (*Gentoo*) y Adelia (*Adelie*). Ilustración de \@allison_horst.](img/lter_penguins.png){#fig-especies width="75%" fig-alt="Ilustración de tres pingüinos de colores con el nombre de su especie: Chinstrap, Gentoo y Adelie."}
+
+De cada uno se anotó la especie, la isla, el sexo, la masa corporal, la longitud de la aleta y dos medidas del pico:
+
+![Largo (*bill length*) y alto (*bill depth*) del pico. Ilustración de \@allison_horst.](img/culmen_depth.png){#fig-pico width="60%" fig-alt="Dibujo de la cabeza de un pingüino con dos líneas que señalan el largo y el alto del pico."}
+
+### Importar un archivo
+
+Tus datos estarán casi siempre en un Excel o en un CSV, un archivo de texto con los valores separados por comas. Cada formato tiene su función, y las dos necesitan lo mismo: la **ruta** del archivo, entre comillas.
+
+`read_excel()` lee archivos de Excel. Es del paquete `readxl`, que hay que cargar aparte:
+
+```{r}
+library(readxl)
+pinguinos_raw <- read_excel("data/penguins_raw.xlsx")
+```
+
+La ruta `"data/penguins_raw.xlsx"` se lee «dentro de la carpeta `data`, el archivo `penguins_raw.xlsx`». Parte siempre de la carpeta del proyecto. No pongas nunca rutas completas, como `C:\Users\…`: solo funcionan en tu ordenador.
+
+`read_csv()` lee archivos CSV. Es del paquete `readr`, que ya se carga con `tidyverse`. El resultado es la misma tabla:
+
+```{r}
+#| eval: false
+pinguinos_raw <- read_csv("data/penguins_raw.csv")
+```
+
+::: {.callout-warning title="Error frecuente: el CSV del Excel en español"}
+Con Windows en español, Excel suele guardar los CSV separados por **punto y coma** y con **coma decimal**. Si al leer uno te sale una tabla de una sola columna, usa `read_csv2()`, que está pensada para ese formato.
+:::
+
+::: {.chuleta}
+[![](img/T1_chuleta_importar.png){fig-alt="Primera página de la chuleta de importación de datos con readr."}](https://rstudio.github.io/cheatsheets/data-import.pdf)
+
+**Chuleta de `readr` y `readxl`** (en inglés). Una *chuleta* (*cheatsheet*) resume un paquete en dos páginas, para tenerla a mano mientras trabajas. Esta reúne las funciones para importar datos: en la primera página, los archivos de texto como el CSV; en la segunda, Excel. Haz clic en la imagen para abrir el PDF. Todas las chuletas están en [rstudio.github.io/cheatsheets](https://rstudio.github.io/cheatsheets/).
+:::
+
+### Limpiar los nombres de las columnas
+
+`names()` muestra los nombres de las columnas:
+
+```{r}
+names(pinguinos_raw)
+```
+
+Tienen espacios, paréntesis y mayúsculas, y así son incómodos de usar. `clean_names()`, del paquete `janitor`, los arregla todos de una vez:
+
+```{r}
+#| message: false
+library(janitor)
+pinguinos <- clean_names(pinguinos_raw)
+names(pinguinos)
+```
+
+Todo en minúsculas, con `_` y sin símbolos. También quita las tildes: `Diámetro (cm)` pasaría a ser `diametro_cm`. Hazlo siempre justo después de importar.
+
+Fíjate en que la tabla original sigue intacta en `pinguinos_raw`. Es una buena costumbre: **los datos originales no se tocan**.
+
+### La tabla lista para usar: `penguins`
+
+El paquete `palmerpenguins` trae también una versión más sencilla, con 8 columnas en vez de 17. Es la que usarás a partir de ahora. Se carga con `data()`:
+
+```{r}
+data(penguins, package = "palmerpenguins")
+```
+
+En el [trabajo para casa](#casa) verás cómo se pasa de una a otra.
+
+::: {.callout-warning title="Error frecuente: los otros pingüinos"}
+R trae de serie **otra** tabla llamada `penguins`, con nombres de columna distintos (`body_mass` en vez de `body_mass_g`). Si te saltas la línea de `data()`, R usará esa y te dirá que no encuentra las columnas.
+:::
+
+### Mirar la tabla antes de usarla
+
+**En la consola.** `head()` muestra las primeras filas: seis si no le dices nada, o las que pongas después de la coma. Es lo primero que se mira al importar algo:
+
+```{r}
+head(penguins, 3)
+```
+
+Si la tabla es ancha, no caben todas las columnas: las que faltan aparecen abajo, en la línea que empieza por `# ℹ`. `glimpse()` lo resuelve, porque resume la tabla con una línea por variable:
+
+```{r}
+glimpse(penguins)
+```
+
+Arriba están el número de filas (*Rows*) y de columnas (*Columns*). Después, el nombre de cada variable, su tipo y sus primeros valores. `<dbl>` e `<int>` son números y `<fct>` es un factor, para categorías.
+
+`summary()` calcula un resumen de cada columna:
+
+```{r}
+summary(penguins)
+```
+
+En las variables numéricas da el mínimo, el máximo, la media, la mediana y los cuartiles. En las categorías cuenta cuántos hay de cada una. La línea `NAs` dice cuántos datos faltan.
+
+**En el visor.** Haz clic en `penguins`, en [Environment]{.ui}, o ejecuta `View(penguins)`. Se abre como una hoja de cálculo que se puede mirar, pero no editar:
+
+![El visor de datos: (1) ordenar por una columna, (2) filtrar, (3) buscar y (4) el resumen con un pequeño gráfico de cada variable.](img/T1_04_visor.png){#fig-visor .captura fig-alt="Visor de datos de RStudio con la tabla penguins. Están numerados la cabecera de una columna, el botón de filtro, el cuadro de búsqueda y el panel de resumen, con un gráfico en miniatura para cada variable."}
+
+1. **Ordenar:** haz clic en la cabecera de una columna. Con otro clic, el orden se invierte. En la imagen, la tabla va del pingüino más ligero al más pesado.
+2. **Filtrar:** pulsa [Filter]{.ui} y aparecerá una casilla debajo de cada nombre. En las columnas numéricas eliges un intervalo sobre un histograma; en las categorías, un valor de una lista.
+3. **Buscar:** [Search]{.ui} localiza un texto en cualquier columna.
+4. **Resumir:** [Summary]{.ui} abre un panel con el tipo de cada variable, un pequeño gráfico de cómo se reparten sus valores, el mínimo y el máximo y el porcentaje de datos que faltan (`NA`). De un vistazo ves, por ejemplo, que `sex` es la columna con más huecos.
+
+::: {.callout-note title="El visor es para mirar"}
+Ordenar o filtrar en el visor **no cambia la tabla ni queda escrito en ningún sitio**. Es perfecto para echar un vistazo y encontrar cosas raras. Para que el análisis se pueda repetir, filtra con código, como verás en el [bloque 3](#dplyr).
+:::
+
+### El formato *tidy*
+
+::: {.callout-note title="Concepto: datos ordenados (*tidy*)"}
+Una tabla está en formato *tidy* cuando cumple tres reglas:
+
+1. cada **variable** es una columna;
+2. cada **observación** es una fila;
+3. cada **valor** es una celda.
+:::
+
+`penguins` lo cumple: cada fila es un pingüino y cada columna, una variable. Compara estas dos formas de guardar los mismos datos, cuántos pingüinos de cada especie hay en cada isla:
+
+::: {layout-ncol="2"}
+
+| isla | Adelie | Chinstrap | Gentoo |
+|:-----|-------:|----------:|-------:|
+| Biscoe | 44 | 0 | 124 |
+| Dream | 56 | 68 | 0 |
+| Torgersen | 52 | 0 | 0 |
+
+: **No es *tidy*:** la variable «especie» está repartida en tres columnas
+
+| isla | especie | n |
+|:-----|:--------|--:|
+| Biscoe | Adelie | 44 |
+| Biscoe | Gentoo | 124 |
+| Dream | Adelie | 56 |
+| Dream | Chinstrap | 68 |
+| Torgersen | Adelie | 52 |
+
+: ***Tidy*:** una columna para cada variable
+
+:::
+
+La primera se lee mejor en un informe. La segunda es la que necesita R: en ella puedes pedir «un color por especie» porque hay una columna `especie`. Es la base de los gráficos del tema 2, que siguen la *gramática de los gráficos* (*Grammar of Graphics*) y asignan **columnas** a los ejes, los colores o las formas. En el tema 3 aprenderás a pasar de un formato a otro.
+
+### Ejercicio del bloque 2
+
+::: {#ejercicio-1-2 .callout-important title="Ejercicio 1.2 · Importa y presenta una tabla"}
+**Interpreta.** Importa el archivo CSV, `data/penguins_raw.csv`, limpia los nombres de las columnas y guarda el resultado en `pinguinos_csv`. Explóralo con `glimpse()` y con el visor, y responde con palabras, en el texto de tu documento:
+
+1. ¿Qué es cada fila? ¿Cuántas filas y columnas hay?
+2. ¿De qué tipo es la columna `date_egg`?
+3. Ordena la tabla en el visor por `body_mass_g`. ¿De qué especie es el pingüino más pesado?
+4. ¿Qué columna tiene más datos que faltan? ¿Te parece un problema?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Para el primer paso, adapta el código de los ejemplos: cambian la función y la extensión del archivo. Para la última pregunta, `summary()` no cuenta los `NA` de las columnas de texto: mira el panel de resumen del visor.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-1-2)
+:::
+:::
+
+## 3. Filtrar, seleccionar y crear variables {#dplyr}
+
+El paquete `dplyr`, que se carga con `tidyverse`, tiene una función para cada tarea. Todas reciben una tabla y devuelven otra:
+
+| Función | Qué hace |
+|:--------|:---------|
+| `filter()` | Se queda con algunas **filas** |
+| `select()` | Se queda con algunas **columnas** |
+| `rename()` | Cambia el nombre de una **columna** |
+| `distinct()` | Quita las **filas** repetidas |
+| `mutate()` | Crea o cambia una **columna** |
+
+: {tbl-colwidths="[30,70]"}
+
+### El pipe `|>`: «y después»
+
+El símbolo `|>` se llama *pipe* (tubería) y se lee «y después». Pasa lo de la izquierda a la función de la derecha:
+
+```{r}
+penguins |> nrow()
+```
+
+Es lo mismo que `nrow(penguins)`, que cuenta las filas. Con una función no se gana nada; con varias seguidas, sí, porque el código se lee en el orden en que ocurren las cosas. Se escribe con Ctrl+Shift+M (Cmd+Shift+M en Mac).
+
+::: {.callout-note title="¿Y `%>%`?"}
+En muchos libros y páginas verás `%>%`. Es el *pipe* antiguo, del paquete `magrittr`, y aquí hace lo mismo. Si tu atajo escribe ese, cámbialo en [Tools]{.ui} > [Global Options…]{.ui} > [Code]{.ui}, marcando [Use native pipe operator]{.ui}.
+:::
+
+### `filter()`: elegir filas
+
+Entre paréntesis va una **condición**, como las del tema 0. `filter()` se queda con las filas en las que la respuesta es sí:
+
+```{r}
+penguins |>
+  filter(body_mass_g > 6000)
+```
+
+Los símbolos son los mismos: `>`, `<`, `>=`, `<=`, `==` (igual, con **dos** signos) y `!=` (distinto). Si lo que buscas es un texto, va entre comillas. Puedes poner varias condiciones separadas por comas, y se tienen que cumplir **todas**:
+
+```{r}
+penguins |>
+  filter(species == "Gentoo", bill_length_mm > 55)
+```
+
+### `select()`: elegir columnas
+
+Escribe los nombres de las columnas que quieres, en el orden que quieras y sin comillas:
+
+```{r}
+penguins |>
+  select(species, sex, body_mass_g)
+```
+
+Con un signo menos delante, la quita: `select(-year)` deja todas menos el año.
+
+### Dos paquetes, una misma función: `dplyr::select()`
+
+Al cargar `tidyverse` viste un apartado *Conflicts*:
+
+```
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+```
+
+Significa que dos paquetes tienen una función con el mismo nombre. **Gana el último que cargas**: desde ese momento, `filter()` es la de `dplyr`, que *tapa* (*masks*) a la de `stats`. Para elegir tú cuál usar, escribe el paquete, dos veces dos puntos (`::`) y la función:
+
+```{r}
+penguins |>
+  dplyr::select(species, island) |>
+  head(3)
+```
+
+Con `::` también puedes usar una función sin cargar antes su paquete con `library()`, por ejemplo `janitor::clean_names(pinguinos_raw)`. Viene bien cuando solo la necesitas una vez.
+
+::: {.callout-warning title="Error frecuente: un `select()` que no es el de `dplyr`"}
+Muchos paquetes de estadística y de mapas tienen su propia `select()`. Uno de ellos es `MASS`, que viene instalado con R. Si lo cargas después de `tidyverse`, R te avisa de que tapa a la de `dplyr`, y desde ahí `select()` falla:
+
+```
+> library(MASS)
+
+Adjuntando el paquete: ‘MASS’
+
+The following object is masked from ‘package:dplyr’:
+
+    select
+
+> penguins |> select(species, island)
+Error en select(penguins, species, island): 
+  los argumentos no fueron usados (species, island)
+```
+
+La solución es escribir `dplyr::select()`. Si una función que conoces bien da de repente un error raro, mira si has cargado otro paquete que la tape.
+:::
+
+### `rename()`: cambiar el nombre de una columna
+
+A la izquierda del `=` va el nombre **nuevo**; a la derecha, el que tiene ahora. Las demás columnas no cambian:
+
+```{r}
+penguins |>
+  rename(especie = species, masa_g = body_mass_g) |>
+  head(3)
+```
+
+Úsalo después de `clean_names()`, para los nombres que sigan siendo largos o poco claros.
+
+### `distinct()`: quitar filas repetidas
+
+`distinct()` deja una sola fila de cada combinación. Con columnas dentro, te dice qué combinaciones existen; por ejemplo, qué especies hay en cada isla:
+
+```{r}
+penguins |>
+  distinct(species, island)
+```
+
+Sin nada dentro, compara las filas completas. Sirve para encontrar datos duplicados, como un árbol que se pasó dos veces al Excel:
+
+```{r}
+penguins |>
+  distinct() |>
+  nrow()
+```
+
+Siguen siendo 344: no hay filas repetidas.
+
+### `mutate()`: crear columnas
+
+A la izquierda del `=`, el nombre de la columna nueva; a la derecha, cómo se calcula:
+
+```{r}
+penguins |>
+  select(species, body_mass_g) |>
+  mutate(masa_kg = body_mass_g / 1000)
+```
+
+### `case_when()`: crear grupos con reglas
+
+A veces quieres pasar un número a categorías: pequeño, mediano o grande. `case_when()` va dentro de `mutate()` y lleva una regla por línea. A la izquierda del símbolo `~` va la condición; a la derecha, el valor que toma la fila si se cumple. Se lee «si…, entonces…»:
+
+```{r}
+penguins |>
+  select(species, body_mass_g) |>
+  mutate(tamano = case_when(
+    body_mass_g < 3500 ~ "pequeño",
+    body_mass_g < 4500 ~ "mediano",
+    body_mass_g >= 4500 ~ "grande"
+  ))
+```
+
+R revisa las reglas **en orden** y se queda con la primera que se cumple. Por eso la segunda no necesita decir «y 3500 o más»: los que pesan menos ya se quedaron en la primera. Si una fila no cumple ninguna, queda `NA`, como el pingüino 4, que no se pesó.
+
+En un teclado español, `~` se escribe con AltGr+4 en Windows y con Option+ñ en Mac.
+
+### Encadenar y guardar
+
+Con el *pipe* se encadenan todos los pasos que hagan falta, uno por línea. Nada de lo anterior ha cambiado `penguins`: R solo te ha mostrado el resultado. Para conservarlo, guárdalo con `<-`, **con otro nombre**:
+
+```{r}
+gentoo <- penguins |>
+  filter(species == "Gentoo") |>
+  select(sex, flipper_length_mm, body_mass_g) |>
+  mutate(masa_kg = body_mass_g / 1000)
+
+glimpse(gentoo)
+```
+
+Se lee: «toma `penguins` y después quédate con los Gentoo, y después elige tres columnas, y después calcula la masa en kilos».
+
+::: {.chuleta}
+[![](img/T1_chuleta_dplyr.png){fig-alt="Primera página de la chuleta de dplyr."}](https://rstudio.github.io/cheatsheets/data-transformation.pdf)
+
+**Chuleta de `dplyr`** (en inglés). Todas las funciones de este bloque, y muchas más, ordenadas según trabajen con filas (*cases*) o con columnas (*variables*). Haz clic en la imagen para abrir el PDF. También la tienes en RStudio, en [Help]{.ui} > [Cheat Sheets]{.ui}.
+:::
+
+### Ejercicios del bloque 3
+
+::: {#ejercicio-1-3 .callout-important title="Ejercicio 1.3 · Una cadena con huecos"}
+**Completa** los huecos para quedarte con los pingüinos de la isla Dream cuya aleta mide 200 mm o más, con tres columnas (especie, sexo y longitud de la aleta) y una nueva con la aleta en centímetros.
+
+```{r}
+#| eval: false
+dream_grandes <- penguins |>
+  filter(island == ____, flipper_length_mm ____ 200) |>
+  ____(species, sex, flipper_length_mm) |>
+  mutate(aleta_cm = ____)
+
+dream_grandes
+```
+
+¿Cuántos son? ¿De qué especie hay más?
+
+::: {.callout-tip collapse="true" title="Pista"}
+«Dream» es un texto. Para pasar de milímetros a centímetros se divide entre 10.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-1-3)
+:::
+:::
+
+::: {#ejercicio-1-4 .callout-important title="Ejercicio 1.4 · Aletas cortas, medias y largas"}
+**Crea.** En una sola cadena que empiece por `penguins`:
+
+1. Quédate con la especie y la longitud de la aleta.
+2. Cambia el nombre de la aleta a `aleta_mm`.
+3. Crea la columna `aleta` con tres grupos: `"corta"` (menos de 190 mm), `"media"` (de 190 a 209 mm) y `"larga"` (210 mm o más).
+4. Deja una sola fila por cada combinación distinta de especie y grupo de aleta.
+
+¿Qué especies tienen aletas de los tres grupos? ¿Por qué salen dos filas con `NA`?
+
+::: {.callout-tip collapse="true" title="Pista"}
+En `rename()`, el nombre nuevo va a la izquierda del `=`. En `case_when()`, empieza por la regla de las aletas cortas.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-1-4)
+:::
+:::
+
+## 4. Resúmenes por grupo, faltantes y atípicos {#resumenes}
+
+### Cuando falta un dato: `NA`
+
+En los datos reales siempre falta algo. R lo representa con `NA`, de *not available* (no disponible). Un `NA` no es un cero: es un valor que **no conocemos**. Por eso cualquier cálculo que lo incluya da también `NA`.
+
+Para calcular con una sola columna, escribe la tabla, el símbolo `$` y el nombre de la columna:
+
+```{r}
+mean(penguins$body_mass_g)
+```
+
+Si no sabes cuánto pesan dos pingüinos, no puedes saber la media de los 344. Pero sí la de los que se pesaron: el argumento `na.rm = TRUE` (*NA remove*, quitar los `NA`) los deja fuera del cálculo.
+
+```{r}
+mean(penguins$body_mass_g, na.rm = TRUE)
+```
+
+Antes de quitarlos, mira **cuántos son, dónde están y por qué faltan**. `is.na()` pregunta si un valor es `NA`. Como cada `TRUE` cuenta como un 1, la suma dice cuántos faltan:
+
+```{r}
+sum(is.na(penguins$body_mass_g))
+```
+
+Dentro de `filter()` te dice cuáles son. En la tabla original hay una columna de comentarios que da la respuesta:
+
+```{r}
+pinguinos |>
+  filter(is.na(body_mass_g)) |>
+  select(individual_id, species, island, comments)
+```
+
+A esos dos pingüinos no se los llegó a medir (*Adult not sampled*). No es lo mismo que una báscula que no llega al peso de los más grandes: en ese caso, los datos que faltan serían precisamente los más altos y la media saldría baja.
+
+Si decides quitar esas filas, `drop_na()` lo hace. Es del paquete `tidyr`, que también se carga con `tidyverse`. Dentro van las columnas que deben estar completas:
+
+```{r}
+penguins |>
+  drop_na(body_mass_g) |>
+  nrow()
+```
+
+Sin nada dentro, quita cualquier fila que tenga algún `NA`:
+
+```{r}
+penguins |>
+  drop_na() |>
+  nrow()
+```
+
+Se van 11 pingüinos, y 9 de ellos solo porque no se anotó el sexo. Quitar filas cambia tu muestra: pon en `drop_na()` solo las columnas que vas a analizar, y cuenta en el informe cuántas filas has quitado y por qué.
+
+::: {.chuleta}
+[![](img/T1_chuleta_tidyr.png){fig-alt="Primera página de la chuleta de tidyr."}](https://rstudio.github.io/cheatsheets/tidyr.pdf)
+
+**Chuleta de `tidyr`** (en inglés). `drop_na()` está en el apartado *Handle Missing Values*. La chuleta explica también el formato *tidy* y cómo pasar una tabla de un formato a otro, que verás en el tema 3. Haz clic en la imagen para abrir el PDF.
+:::
+
+### Resumir por grupos
+
+`summarise()` reduce la tabla a una fila con los cálculos que le pidas. `n()`, sin nada dentro, cuenta las filas:
+
+```{r}
+penguins |>
+  summarise(
+    n = n(),
+    masa_media = mean(body_mass_g, na.rm = TRUE)
+  )
+```
+
+Si antes pones `group_by()`, lo hace **para cada grupo**:
+
+```{r}
+penguins |>
+  group_by(species) |>
+  summarise(
+    n = n(),
+    masa_media = mean(body_mass_g, na.rm = TRUE),
+    masa_sd = sd(body_mass_g, na.rm = TRUE)
+  )
+```
+
+`sd()` es la desviación típica. Los Gentoo pesan de media algo más de 5 kg; las otras dos especies, unos 3.7 kg. Acompaña siempre la media con el número de datos y con una medida de dispersión: una media sola dice poco.
+
+### Valores atípicos
+
+Un **atípico** es un valor que se aleja mucho de los demás. Puede ser un error al anotar o un individuo de verdad poco común. El mínimo y el máximo son la forma más rápida de detectarlo:
+
+```{r}
+penguins |>
+  group_by(species) |>
+  summarise(
+    minimo = min(body_mass_g, na.rm = TRUE),
+    maximo = max(body_mass_g, na.rm = TRUE)
+  )
+```
+
+Hay un Chinstrap de 2700 g, el más ligero de toda la tabla. Míralo completo antes de decidir nada:
+
+```{r}
+penguins |>
+  filter(species == "Chinstrap", body_mass_g == 2700)
+```
+
+El resto de sus medidas es normal, así que parece un pingüino pequeño y no una errata. Sigue este orden:
+
+1. **Comprueba** si puede ser un error: unidades, una coma mal puesta, un cero de más. Vuelve a la ficha de campo.
+2. Si es un error y sabes el valor correcto, **corrígelo con código**. Si no lo sabes, déjalo como `NA`.
+3. Si es un dato real, **se queda**. No se borra un valor porque estorbe.
+4. **Cuéntalo** en el informe, hagas lo que hagas.
+
+En el tema 2 verás los atípicos de un vistazo, con un diagrama de cajas.
+
+### Ejercicio del bloque 4
+
+::: {#ejercicio-1-5 .callout-important title="Ejercicio 1.5 · Las aletas, por isla"}
+**Modifica.** Este código calcula la longitud media de la aleta en cada isla, pero en dos de ellas da `NA`:
+
+```{r}
+#| eval: false
+penguins |>
+  group_by(island) |>
+  summarise(aleta_media = mean(flipper_length_mm))
+```
+
+1. Arréglalo para que salgan las tres medias.
+2. Añade el número de pingüinos, la desviación típica, el mínimo y el máximo.
+3. Escribe una frase que compare las tres islas. ¿Puedes decir que la isla es la causa de la diferencia? Mira qué especies hay en cada una con `distinct()`.
+4. Quita antes las filas sin aleta con `drop_na()` y repite el resumen. ¿Qué cambia y qué no?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Todas las funciones que resumen una columna, como `sd()`, `min()` y `max()`, necesitan el mismo argumento que `mean()` para dejar fuera los `NA`.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-1-5)
+:::
+:::
+
+## Resumen de la clase {#resumen}
+
+| Código | Para qué sirve |
+|:-------|:---------------|
+| `read_excel()`, `read_csv()`, `read_csv2()` | Importar un Excel o un CSV |
+| `names()`, `clean_names()` | Ver y limpiar los nombres de las columnas |
+| `data()` | Cargar una tabla incluida en un paquete |
+| `head()`, `glimpse()`, `summary()`, `View()` | Mirar una tabla |
+| `tabla$columna` | Usar una sola columna |
+| `nrow()` | Contar las filas |
+| `|>` | «Y después»: encadenar pasos |
+| `filter()`, `select()`, `mutate()` | Elegir filas, elegir columnas, crear columnas |
+| `paquete::función()` | Usar la función de un paquete concreto, como `dplyr::select()` |
+| `rename()` | Cambiar el nombre de una columna |
+| `distinct()` | Quitar filas repetidas o ver qué combinaciones hay |
+| `case_when()` | Crear grupos con reglas, dentro de `mutate()` |
+| `sd()`, `min()`, `max()` | Desviación típica, mínimo y máximo |
+| `group_by()` y `summarise()`, con `n()` | Resumir por grupos |
+| `NA`, `na.rm = TRUE`, `is.na()` | Dato que falta; quitarlo del cálculo; buscarlo |
+| `drop_na()` | Quitar las filas con `NA` |
+
+: {tbl-colwidths="[44,56]"}
+
+## Errores frecuentes {#errores}
+
+Estos son los nuevos. Los generales están en el tema 0.
+
+| Mensaje | Qué significa | Cómo se arregla |
+|:--------|:--------------|:----------------|
+| `no se pudo encontrar la función "clean_names"` | La función no existe o su paquete no está cargado | Revisa el nombre y ejecuta el `library()` que falta |
+| `` `path` does not exist `` o `does not exist in current working directory` | R no encuentra el archivo | Comprueba que has abierto el proyecto, que el archivo está en `data` y que el nombre coincide, con su extensión |
+| ``Did you mean `species == "Gentoo"`?`` | Has usado `=` en un `filter()` | Escribe `==` |
+| `objeto 'species' no encontrado`, al usar `filter()` | No has cargado `tidyverse`, y R usa otra función que se llama igual | Ejecuta `library(tidyverse)` |
+| `los argumentos no fueron usados`, al usar `select()` | Otro paquete cargado después, como `MASS`, tapa a la de `dplyr` | Escribe `dplyr::select()` |
+| `objeto 'body_mass_g' no encontrado` | Estás usando los otros pingüinos, los que trae R | Ejecuta `data(penguins, package = "palmerpenguins")` |
+| El resultado es `NA` | No es un error: hay datos que faltan | Mira cuántos son y por qué, y añade `na.rm = TRUE` |
+| Los bloques funcionan, pero *Render* falla | El documento usa algo que solo existe en tu [Environment]{.ui} | Vacía [Environment]{.ui} con la escoba, ejecuta todo desde el principio y verás qué falta |
+
+: {tbl-colwidths="[36,30,34]"}
+
+## Trabajo para casa {#casa}
+
+**Tiempo estimado: 75 min.** Aquí se explica, con el mismo detalle que en clase, lo que no ha dado tiempo a desarrollar. Sigue en tu proyecto `curso_r`, en un documento nuevo, y ejecuta los ejemplos bloque a bloque.
+
+### A. Contar y ordenar
+
+`count()` cuenta cuántas filas hay de cada categoría. Este ejemplo es de la [página de `palmerpenguins`](https://allisonhorst.github.io/palmerpenguins/):
+
+```{r}
+penguins |> count(species)
+```
+
+Con dos variables, cuenta las combinaciones: es la tabla *tidy* que has visto en clase.
+
+```{r}
+penguins |> count(island, species)
+```
+
+`arrange()` ordena las filas de menor a mayor. Con `desc()`, de mayor a menor. `head()` muestra solo las primeras:
+
+```{r}
+penguins |>
+  arrange(desc(body_mass_g)) |>
+  select(species, sex, body_mass_g) |>
+  head(n = 3)
+```
+
+### B. Una limpieza completa
+
+Vas a pasar de la tabla original, con 17 columnas, a una como `penguins`. Mira primero qué hay que arreglar:
+
+```{r}
+pinguinos_raw |> count(Species, Sex)
+```
+
+La especie incluye el nombre científico, y el sexo está en mayúsculas. Dos funciones de texto lo resuelven:
+
+- `word(x, 1)` se queda con la primera palabra;
+- `str_to_lower(x)` pasa el texto a minúsculas.
+
+Ahora, todo seguido. En `select()` puedes cambiar el nombre de una columna a la vez que la eliges, con `nuevo = antiguo`:
+
+```{r}
+pinguinos_limpios <- pinguinos_raw |>
+  clean_names() |>
+  select(
+    especie = species,
+    isla = island,
+    sexo = sex,
+    pico_largo_mm = culmen_length_mm,
+    pico_alto_mm = culmen_depth_mm,
+    aleta_mm = flipper_length_mm,
+    masa_g = body_mass_g
+  ) |>
+  mutate(
+    especie = word(especie, 1),
+    sexo = str_to_lower(sexo)
+  )
+
+glimpse(pinguinos_limpios)
+```
+
+Comprueba siempre el resultado, sobre todo que no has perdido filas por el camino:
+
+```{r}
+nrow(pinguinos_raw)
+nrow(pinguinos_limpios)
+pinguinos_limpios |> count(especie)
+```
+
+Para guardar la tabla limpia en un archivo nuevo, sin tocar el original, usa `write_csv()`:
+
+```{r}
+#| eval: false
+write_csv(pinguinos_limpios, "data/pinguinos_limpios.csv")
+```
+
+### C. Una regla para buscar atípicos
+
+El mínimo y el máximo no dicen cuánto es «alejarse mucho». La regla más usada compara cada valor con los cuartiles. El **rango intercuartílico** (RIC) es la distancia entre el primer cuartil (Q1) y el tercero (Q3), donde está la mitad central de los datos. Se señala como posible atípico lo que queda:
+
+- por debajo de Q1 − 1.5 × RIC, o
+- por encima de Q3 + 1.5 × RIC.
+
+`quantile()` calcula los cuartiles e `IQR()`, el rango intercuartílico. Como las especies tienen tamaños distintos, hay que hacerlo **dentro de cada una**:
+
+```{r}
+penguins |>
+  filter(species == "Chinstrap") |>
+  summarise(
+    q1 = quantile(body_mass_g, 0.25),
+    q3 = quantile(body_mass_g, 0.75),
+    ric = IQR(body_mass_g),
+    limite_inferior = q1 - 1.5 * ric,
+    limite_superior = q3 + 1.5 * ric
+  )
+```
+
+Los Chinstrap fuera de esos límites son dos, el de 2700 g que ya conocías y uno de 4800 g:
+
+```{r}
+penguins |>
+  filter(species == "Chinstrap", body_mass_g < 2794 | body_mass_g > 4644) |>
+  select(species, sex, body_mass_g)
+```
+
+El símbolo `|` significa «o»: basta con que se cumpla una de las dos condiciones.
+
+**Cuándo no usarla como única razón:** la regla señala valores que merecen una comprobación, no errores. Con muchos datos siempre habrá alguno fuera de los límites sin que pase nada.
+
+### Ejercicios para casa
+
+::: {#ejercicio-1-6 .callout-important title="Ejercicio 1.6 · Conoce otra tabla"}
+**Interpreta.** Carga `hbr_maples`, con medidas de plántulas de arce azucarero en dos cuencas del bosque experimental de Hubbard Brook (Estados Unidos). En una de ellas, `W1`, se añadió calcio al suelo; la otra es la de referencia.
+
+```{r}
+#| eval: false
+data(hbr_maples, package = "lterdatasampler")
+```
+
+1. ¿Qué es cada fila? ¿Cuántas hay?
+2. ¿Está en formato *tidy*?
+3. ¿En qué columnas faltan datos? ¿Cuántos?
+4. ¿Faltan al azar o siguen algún patrón? Búscalo con `filter()`, `is.na()` y `count()`.
+
+::: {.callout-tip collapse="true" title="Pista"}
+Escribe `?lterdatasampler::hbr_maples` para leer qué es cada variable: los `::` indican en qué paquete está. Para la última pregunta, quédate con las filas en las que falta `elevation` y cuenta cuántas hay de cada año.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-1-6)
+:::
+:::
+
+::: {#ejercicio-1-7 .callout-important title="Ejercicio 1.7 · Plántulas por cuenca y año"}
+**Crea,** con `hbr_maples`:
+
+1. una tabla con el número de plántulas y la media, la desviación típica, el mínimo y el máximo de la longitud del tallo (`stem_length`, en mm) para cada cuenca (`watershed`) y cada año (`year`);
+2. los límites de la regla del rango intercuartílico para `stem_length`, con toda la tabla, y las plántulas que quedan fuera.
+
+¿Qué harías con esas plántulas?
+
+::: {.callout-tip collapse="true" title="Pista"}
+`group_by()` admite dos variables separadas por una coma. Para los límites, adapta el código del apartado C.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-1-7)
+:::
+:::
+
+::: {#ejercicio-1-8 .callout-important title="Ejercicio 1.8 · Tu primer informe"}
+**Crea** un documento nuevo, `informe_arces.qmd`, que presente las plántulas de `hbr_maples` a alguien que no las conoce. Debe tener:
+
+- un título y un párrafo que diga qué son los datos y de dónde salen;
+- una tabla con un resumen por cuenca y año;
+- dos o tres frases que interpreten la tabla, sin hablar de causas;
+- una frase sobre los datos que faltan.
+
+Renderízalo y léelo como si fueras esa persona. ¿Se entiende sin mirar el código?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Si en la cabecera cambias `format: html` por las tres líneas siguientes, todo queda en un único archivo HTML que puedes enviar. Respeta los espacios del principio de cada línea.
+
+```yaml
+format:
+  html:
+    embed-resources: true
+```
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-1-8)
+:::
+:::
+
+## Antes de analizar tus datos {#tus-datos}
+
+Piensa en la base de datos de tu trabajo y responde por escrito. Volverás a estas preguntas en las próximas clases.
+
+1. ¿Qué representa cada fila de tu tabla? ¿Está en formato *tidy*?
+2. ¿Cuál es tu unidad experimental, es decir, lo que mides de forma independiente?
+3. ¿Qué variables son números y cuáles son categorías? ¿En qué unidad está cada medida?
+4. ¿Cómo se anotó un dato que falta? ¿Se distingue de un cero?
+5. ¿Qué valores te parecerían imposibles en cada variable?
+
+## Para profundizar {#profundizar}
+
+- *R para la Ciencia de Datos*, 2.ª ed.: [Transformación de datos](https://davidrsch.github.io/r4ds-es/data-transform.html), [Ordenar datos](https://davidrsch.github.io/r4ds-es/data-tidy.html), [Importar datos](https://davidrsch.github.io/r4ds-es/data-import.html) y [Quarto](https://davidrsch.github.io/r4ds-es/quarto.html).
+- *R for Data Science*, 1.ª ed. (en inglés): [Tidy data](https://r4ds.had.co.nz/tidy-data.html).
+- Chuletas de Posit (en inglés): [importar datos](https://rstudio.github.io/cheatsheets/data-import.pdf), [`dplyr`](https://rstudio.github.io/cheatsheets/data-transformation.pdf) y [`tidyr`](https://rstudio.github.io/cheatsheets/tidyr.pdf).
+
+**Chuletas:** Posit Software, PBC, con licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+**Datos e ilustraciones:** [`palmerpenguins`](https://allisonhorst.github.io/palmerpenguins/) (Horst, Hill y Gorman, 2020), con ilustraciones de \@allison_horst, y `hbr_maples`, del paquete [`lterdatasampler`](https://lter.github.io/lterdatasampler/) (Hubbard Brook LTER).
+
+**Otras fuentes:** algunas explicaciones y ejercicios están adaptados del *Curso de R para Ciencia de Datos*, de Odín M. Morón García (2024), y del curso [*Optimizando el uso de R para el análisis de datos en ecología*](https://rstats-courses.github.io/CursoR-AEET-2025/materiales.html), de la Asociación Española de Ecología Terrestre (Bartomeus, Quintero y Rodríguez-Sánchez, 2025).
+
+## Soluciones {#soluciones}
+
+Ábrelas después de intentarlo. Si tu código es distinto y llega al mismo resultado, también está bien.
+
+### Ejercicios de clase
+
+::: {#solucion-1-1 .callout-caution collapse="true" icon="false" title="Solución 1.1"}
+El documento completo queda parecido a este:
+
+````{.markdown}
+---
+title: "Clase 1"
+format: html
+editor: visual
+---
+
+## Mi primer documento
+
+Aquí guardo lo que hago en la primera clase de R.
+
+```{{r}}
+print("Hola mundo")
+```
+
+```{{r}}
+# 7 días, de 24 horas, de 60 minutos
+7 * 24 * 60
+```
+````
+
+Y al renderizarlo, los bloques muestran:
+
+```{r}
+print("Hola mundo")
+```
+
+```{r}
+# 7 días, de 24 horas, de 60 minutos
+7 * 24 * 60
+```
+
+[Volver al ejercicio 1.1](#ejercicio-1-1)
+:::
+
+::: {#solucion-1-2 .callout-caution collapse="true" icon="false" title="Solución 1.2"}
+```{r}
+#| message: false
+pinguinos_csv <- read_csv("data/penguins_raw.csv")
+pinguinos_csv <- clean_names(pinguinos_csv)
+glimpse(pinguinos_csv)
+```
+
+1. Cada fila es un pingüino. Hay 344 filas y 17 columnas.
+2. `date_egg` es una fecha (`<date>`): R la ha reconocido sola.
+3. El más pesado es un Gentoo de 6300 g.
+4. `comments`, los comentarios, está vacía en 290 filas. No es un problema: solo se escribió algo cuando había algo que contar.
+
+Aquí se repite el nombre `pinguinos_csv`, y no pasa nada: limpiar dos veces unos nombres ya limpios no los cambia.
+
+[Volver al ejercicio 1.2](#ejercicio-1-2)
+:::
+
+::: {#solucion-1-3 .callout-caution collapse="true" icon="false" title="Solución 1.3"}
+```{r}
+dream_grandes <- penguins |>
+  filter(island == "Dream", flipper_length_mm >= 200) |>
+  select(species, sex, flipper_length_mm) |>
+  mutate(aleta_cm = flipper_length_mm / 10)
+
+dream_grandes
+```
+
+Son 25. La mayoría, 20, son Chinstrap; los otros 5 son Adelie. Para contarlos sin mirar la tabla podrías añadir `|> nrow()`.
+
+[Volver al ejercicio 1.3](#ejercicio-1-3)
+:::
+
+::: {#solucion-1-4 .callout-caution collapse="true" icon="false" title="Solución 1.4"}
+```{r}
+penguins |>
+  select(species, flipper_length_mm) |>
+  rename(aleta_mm = flipper_length_mm) |>
+  mutate(aleta = case_when(
+    aleta_mm < 190 ~ "corta",
+    aleta_mm < 210 ~ "media",
+    aleta_mm >= 210 ~ "larga"
+  )) |>
+  distinct(species, aleta)
+```
+
+Adelie y Chinstrap tienen aletas de los tres grupos, aunque solo un Adelie y cuatro Chinstrap llegan a 210 mm. Los Gentoo no tienen ninguna corta. Las dos filas con `NA` son los dos pingüinos sin medir, un Adelie y un Gentoo: no cumplen ninguna regla y `distinct()` los cuenta como una combinación más.
+
+[Volver al ejercicio 1.4](#ejercicio-1-4)
+:::
+
+::: {#solucion-1-5 .callout-caution collapse="true" icon="false" title="Solución 1.5"}
+```{r}
+penguins |>
+  group_by(island) |>
+  summarise(
+    n = n(),
+    aleta_media = mean(flipper_length_mm, na.rm = TRUE),
+    aleta_sd = sd(flipper_length_mm, na.rm = TRUE),
+    aleta_min = min(flipper_length_mm, na.rm = TRUE),
+    aleta_max = max(flipper_length_mm, na.rm = TRUE)
+  )
+```
+
+Los pingüinos de Biscoe tienen la aleta más larga de media, unos 210 mm, y en las otras dos islas ronda los 192 mm. Pero no puedes atribuirlo a la isla: los Gentoo, que son los más grandes, solo están en Biscoe. La diferencia puede deberse a la especie.
+
+Para el punto 4:
+
+```{r}
+penguins |>
+  drop_na(flipper_length_mm) |>
+  group_by(island) |>
+  summarise(
+    n = n(),
+    aleta_media = mean(flipper_length_mm)
+  )
+```
+
+Las medias no cambian: `na.rm = TRUE` ya dejaba fuera a los dos pingüinos sin medir. Lo que cambia es `n`, que baja en uno en Biscoe y en Torgersen, porque `n()` cuenta todas las filas, también las que tienen `NA`. Ahora ya no hace falta `na.rm = TRUE`.
+
+[Volver al ejercicio 1.5](#ejercicio-1-5)
+:::
+
+### Trabajo para casa
+
+::: {#solucion-1-6 .callout-caution collapse="true" icon="false" title="Solución 1.6"}
+```{r}
+data(hbr_maples, package = "lterdatasampler")
+summary(hbr_maples)
+
+hbr_maples |>
+  filter(is.na(elevation)) |>
+  count(year, watershed)
+```
+
+1. Cada fila es una plántula, y hay 359.
+2. Sí: una fila por plántula y una columna por variable.
+3. Faltan 119 valores en cuatro columnas: `elevation`, `leaf1area`, `leaf2area` y `corrected_leaf_area`.
+4. No faltan al azar: los 119 son de 2004, y son todas las plántulas de ese año. Si calculas la superficie media de las hojas con `na.rm = TRUE`, el resultado será solo el de 2003, y hay que decirlo.
+
+[Volver al ejercicio 1.6](#ejercicio-1-6)
+:::
+
+::: {#solucion-1-7 .callout-caution collapse="true" icon="false" title="Solución 1.7"}
+```{r}
+#| message: false
+hbr_maples |>
+  group_by(watershed, year) |>
+  summarise(
+    n = n(),
+    media = mean(stem_length),
+    sd = sd(stem_length),
+    minimo = min(stem_length),
+    maximo = max(stem_length)
+  )
+
+hbr_maples |>
+  summarise(
+    q1 = quantile(stem_length, 0.25),
+    q3 = quantile(stem_length, 0.75),
+    ric = IQR(stem_length),
+    limite_inferior = q1 - 1.5 * ric,
+    limite_superior = q3 + 1.5 * ric
+  )
+
+hbr_maples |>
+  filter(stem_length < 43.55 | stem_length > 129.15) |>
+  select(year, watershed, stem_length)
+```
+
+Hay una sola plántula fuera de los límites, de 132.3 mm. No parece un error: hay otras de 127 mm, muy cerca. Se queda en la tabla y se menciona en el informe. Aquí no hace falta `na.rm`, porque en `stem_length` no falta ningún dato.
+
+[Volver al ejercicio 1.7](#ejercicio-1-7)
+:::
+
+::: {#solucion-1-8 .callout-caution collapse="true" icon="false" title="Solución 1.8"}
+No hay una solución única. Este es un ejemplo de lo que podría decir el texto, con la tabla del ejercicio 1.7:
+
+> Se midieron 359 plántulas de arce azucarero en dos cuencas de Hubbard Brook, en agosto de 2003 y junio de 2004. En los dos años, la longitud media del tallo fue mayor en la cuenca con calcio añadido (87.9 y 97.5 mm) que en la de referencia (81.0 y 85.9 mm). Son datos descriptivos: para saber si la diferencia es mayor de lo esperable por azar hace falta una prueba estadística. En 2004 no se anotaron ni la altitud ni la superficie de las hojas.
+
+Repasa el tuyo: ¿dice qué es cada fila, cuántas hay y en qué unidad está cada medida? ¿Evita decir que el calcio es la causa?
+
+[Volver al ejercicio 1.8](#ejercicio-1-8)
+:::

@@ -13,17 +13,27 @@ website:
   title: "Análisis de datos con R"
   description: "Metodología de la Investigación y Análisis de los Datos · Máster en Ingeniería de Montes · Universidad de Huelva"
   search: true
-  # Menú superior. Para publicar un tema nuevo, añade aquí su línea
+  # Menú superior. Para publicar un tema nuevo, añade su línea en «Temas»
   # y ejecuta actualizar_web.R: el script copia desde ../material
-  # los .qmd de este menú y las imágenes que usan.
+  # los .qmd de este menú y las imágenes y datos que usan.
   navbar:
     left:
       - text: "Inicio"
         href: index.qmd
       - text: "Guía de instalación"
         href: guia_instalacion.qmd
-      - text: "Tema 0. Básicos de R"
-        href: 2627_MIM_MIAD_T0.qmd
+      - text: "Temas"
+        menu:
+          - text: "Tema 0. Básicos de R"
+            href: 2627_MIM_MIAD_T0.qmd
+          - text: "Tema 1. Tu primera tabla: importar, limpiar y resumir"
+            href: 2627_MIM_MIAD_T1.qmd
+          - text: "Tema 2. Gráficos con ggplot2"
+            href: 2627_MIM_MIAD_T2.qmd
+          - text: "Tema 3. Inferencia: de la muestra a la población"
+            href: 2627_MIM_MIAD_T3.qmd
+          - text: "Tema 4. Regresión: de la recta al informe"
+            href: 2627_MIM_MIAD_T4.qmd
   page-footer:
     left: "Metodología de la Investigación y Análisis de los Datos · Máster en Ingeniería de Montes · Universidad de Huelva"
     right: "Curso 2026/27"

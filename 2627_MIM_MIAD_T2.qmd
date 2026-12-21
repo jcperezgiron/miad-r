@@ -1,0 +1,1229 @@
+---
+title: "Tema 2. Gráficos con ggplot2"
+subtitle: "Metodología de la Investigación y Análisis de los Datos · Máster en Ingeniería de Montes · Universidad de Huelva · Curso 2026/27"
+format:
+  html:
+    fig-width: 6.5
+    fig-height: 4
+execute:
+  warning: false
+  message: false
+---
+
+## Objetivos y material {#objetivos}
+
+Al terminar esta clase sabrás:
+
+- construir un gráfico por capas: datos, variables y formas;
+- elegir el gráfico según el tipo de variables y la pregunta;
+- ver cómo se reparte una variable y localizar atípicos con un diagrama de cajas;
+- comparar grupos con colores y paneles, y relacionar dos variables;
+- preparar un gráfico para un informe: colores, formas, la ecuación de las rectas, títulos y aspecto, y guardarlo.
+
+**Antes de empezar** tienes que haber hecho el tema 1 y su trabajo para casa.
+
+**Necesitas** tu proyecto `curso_r`. Ábrelo, crea un documento de Quarto llamado `clase_2` y empieza con este bloque. No hay que descargar nada:
+
+```{r}
+library(tidyverse)
+data(penguins, package = "palmerpenguins")
+```
+
+::: {.callout-note title="Cómo usar este documento"}
+- **Escribe el código en vez de copiarlo.** Cuesta un poco más, pero así se aprende dónde va cada coma.
+- Los bloques con borde verde son código. Debajo, con borde gris, está lo que responde R.
+- Cada ejercicio tiene una pista plegada. Las soluciones están [al final](#soluciones): intenta el ejercicio antes de abrirlas.
+- **Equivocarse es parte normal de programar.** También les pasa, cada día, a quienes llevan años usando R.
+:::
+
+## 1. La gramática de los gráficos {#gramatica}
+
+::: {.callout-note title="Concepto: la gramática de los gráficos"}
+Todos los gráficos de `ggplot2` se construyen con las mismas tres piezas:
+
+1. **Los datos:** una tabla en formato *tidy*, como las del tema 1.
+2. **Las estéticas** (*aesthetics*): qué variable va a cada propiedad del gráfico, como el eje horizontal, el vertical o el color.
+3. **La geometría:** con qué forma se dibuja cada dato: puntos, barras, cajas…
+
+Si cambias una pieza, cambia el gráfico, sin empezar de cero. Por eso se habla de *gramática*: con pocas reglas se construyen muchos gráficos distintos.
+:::
+
+`ggplot2` se carga con `tidyverse`, así que no necesitas otro `library()`.
+
+### Tu primer gráfico, capa a capa
+
+**Primera capa: los datos.** `ggplot()` recibe la tabla. Sale un lienzo vacío, porque R aún no sabe qué dibujar:
+
+```{r}
+#| fig-height: 2
+#| fig-alt: "Lienzo gris vacío."
+ggplot(penguins)
+```
+
+**Segunda: las estéticas.** Dentro de `aes()` dices qué variable va en cada eje. Ya hay ejes, pero todavía no hay datos:
+
+```{r}
+#| fig-height: 3
+#| fig-alt: "Ejes sin puntos: longitud de la aleta en el horizontal y masa corporal en el vertical."
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g))
+```
+
+**Tercera: la geometría.** `geom_point()` dibuja un punto por pingüino. Las capas se suman con `+`, que va **siempre al final de la línea**:
+
+```{r}
+#| warning: true
+#| fig-alt: "Gráfico de dispersión: los pingüinos con la aleta más larga tienden a pesar más."
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point()
+```
+
+R avisa de que ha quitado dos filas: son los dos pingüinos sin medir del tema 1. Es un aviso, no un error, y el gráfico está bien. En el resto del tema no se muestra, para ahorrar espacio, pero en tu RStudio seguirá saliendo.
+
+**Cómo se lee:** la nube de puntos sube hacia la derecha: los pingüinos con la aleta más larga tienden a pesar más. El gráfico muestra que las dos medidas van juntas, no que una sea la causa de la otra.
+
+### Dentro o fuera de `aes()`
+
+Para tener un color por especie, añade `colour = species` dentro de `aes()`. `ggplot2` elige los colores y añade la leyenda:
+
+```{r}
+#| fig-alt: "El mismo gráfico con un color por especie. Los Gentoo ocupan la parte de arriba a la derecha."
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g, colour = species)) +
+  geom_point()
+```
+
+Los Gentoo ocupan la parte de arriba a la derecha: tienen la aleta más larga y pesan más.
+
+Si quieres el mismo color para todos los puntos, va **fuera** de `aes()`, dentro de la geometría. Ahí también se cambian el tamaño (`size`) y la transparencia (`alpha`, de 0, invisible, a 1, opaco), que ayuda a ver los puntos que se tapan:
+
+```{r}
+#| fig-alt: "Gráfico de dispersión con todos los puntos verde oscuro, algo más grandes y semitransparentes."
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point(colour = "darkgreen", size = 2, alpha = 0.5)
+```
+
+**La regla:** si depende de una variable, va dentro de `aes()`; si es igual para todos los puntos, va fuera. Los colores se escriben entre comillas, con su nombre en inglés. `colors()` muestra los 657 que conoce R.
+
+::: {.callout-warning title="Error frecuente: un color fijo dentro de `aes()`"}
+Si pones el color fijo dentro de `aes()`, R no da error, pero no hace lo que esperas:
+
+```{r}
+#| fig-height: 3
+#| fig-alt: "Puntos de color rojizo y una leyenda con un único elemento que dice darkgreen."
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g, colour = "darkgreen")) +
+  geom_point()
+```
+
+Los puntos salen rojizos y con una leyenda que dice «darkgreen». R ha tratado el texto como si fuera una variable con un solo valor y le ha dado el primer color de su lista. Sácalo de `aes()`.
+:::
+
+### Ejercicios del bloque 1
+
+::: {#ejercicio-2-1 .callout-important title="Ejercicio 2.1 · Un gráfico con huecos"}
+**Completa.** Sustituye cada `____` para dibujar el largo del pico (`bill_length_mm`) en el eje horizontal, el alto del pico (`bill_depth_mm`) en el vertical y un color por especie.
+
+```{r}
+#| eval: false
+ggplot(penguins, aes(x = ____, y = ____, colour = ____)) +
+  ____()
+```
+
+Después, quita el color y compara. ¿Qué tendencia ves con color y cuál sin él?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Los nombres de las columnas van sin comillas dentro de `aes()`. Cópialos tal y como salen en `glimpse()`.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-2-1)
+:::
+:::
+
+::: {#ejercicio-2-2 .callout-important title="Ejercicio 2.2 · Tres gráficos rotos"}
+**Arregla.** Ejecuta cada gráfico por separado, lee lo que pasa y corrígelo. Uno de ellos no da ningún error, pero no hace lo que se pretendía: los puntos debían ser naranjas.
+
+```{r}
+#| eval: false
+# Gráfico 1
+ggplot(penguins, aes(x = bill_length_mm, y = body_mass_g))
+  + geom_point()
+
+# Gráfico 2
+ggplot(penguins, aes(x = flipper_lenght_mm, y = body_mass_g)) +
+  geom_point()
+
+# Gráfico 3
+ggplot(penguins, aes(x = bill_length_mm, y = body_mass_g, colour = "orange")) +
+  geom_point()
+```
+
+::: {.callout-tip collapse="true" title="Pista"}
+Mira dónde está el `+`, cómo se escribe *length* y si el color depende de alguna variable.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-2-2)
+:::
+:::
+
+## 2. Cómo se reparte una variable {#distribucion}
+
+### Qué gráfico para cada pregunta
+
+El gráfico depende de qué quieres ver y de qué tipo son tus variables:
+
+| Quieres ver… | Variables | Gráfico | Geometría |
+|:-------------|:----------|:--------|:----------|
+| Cómo se reparte un número | Una numérica | Histograma | `geom_histogram()` |
+| Cuántos hay de cada categoría | Una categórica | Barras | `geom_bar()` |
+| Un número en varios grupos | Una numérica y una categórica | Cajas | `geom_boxplot()` |
+| Si dos números van juntos | Dos numéricas | Dispersión | `geom_point()` |
+
+: {tbl-colwidths="[30,28,16,26]"}
+
+::: {.chuleta}
+[![](img/T2_chuleta_ggplot2.png){fig-alt="Primera página de la chuleta de ggplot2."}](https://rstudio.github.io/cheatsheets/data-visualization.pdf)
+
+**Chuleta de `ggplot2`** (en inglés). Ordena las geometrías igual que esta tabla: por cuántas variables usan y de qué tipo son (*continuous*, numéricas; *discrete*, categorías). Haz clic en la imagen para abrir el PDF. También la tienes en RStudio, en [Help]{.ui} > [Cheat Sheets]{.ui}.
+:::
+
+### Histograma: `geom_histogram()`
+
+Un histograma divide el eje horizontal en intervalos y levanta una barra con el número de datos que cae en cada uno. Solo necesita `x`:
+
+```{r}
+#| message: true
+#| fig-alt: "Histograma de la longitud de la aleta con 30 barras estrechas."
+ggplot(penguins, aes(x = flipper_length_mm)) +
+  geom_histogram()
+```
+
+El mensaje no es un error. R ha usado 30 intervalos y te sugiere que elijas tú su anchura con `binwidth`, en las unidades de la variable. Con intervalos de 5 mm, y un borde blanco para separar las barras:
+
+```{r}
+#| fig-alt: "Histograma de la longitud de la aleta con barras de 5 mm y dos picos, hacia 190 y hacia 215 mm."
+ggplot(penguins, aes(x = flipper_length_mm)) +
+  geom_histogram(binwidth = 5, colour = "white")
+```
+
+**Cómo se lee:** casi todas las aletas miden entre 180 y 230 mm. Hay dos montañas, una hacia los 190-195 mm y otra hacia los 210-215 mm. Cuando un histograma tiene dos picos, suele haber dos grupos mezclados. Lo comprobarás en el [bloque 3](#grupos).
+
+La anchura cambia lo que ves: con intervalos muy estrechos sale ruido, y con intervalos muy anchos se pierde la forma. Prueba varias.
+
+### Barras: `geom_bar()`
+
+Para una variable categórica, `geom_bar()` cuenta cuántas filas hay de cada categoría. También necesita solo `x`:
+
+```{r}
+#| fig-height: 3
+#| fig-alt: "Gráfico de barras con el número de pingüinos de cada especie."
+ggplot(penguins, aes(x = species)) +
+  geom_bar()
+```
+
+Es lo mismo que `count(species)`, del trabajo para casa del tema 1, pero dibujado: 152 Adelie, 68 Chinstrap y 124 Gentoo.
+
+::: {.callout-warning title="Error frecuente: `geom_bar()` con `y`"}
+`geom_bar()` cuenta por ti, así que no admite una variable en el eje vertical:
+
+```{r}
+#| error: true
+#| fig-show: hide
+ggplot(penguins, aes(x = species, y = body_mass_g)) +
+  geom_bar()
+```
+
+Quita `y`. Si lo que quieres es comparar un número entre grupos, usa un diagrama de cajas.
+:::
+
+### Diagrama de cajas: `geom_boxplot()`
+
+::: {.callout-note title="Concepto: cómo se lee una caja"}
+- La línea gruesa es la **mediana**: la mitad de los datos queda por debajo.
+- La caja va del primer al tercer cuartil y contiene el 50 % central de los datos. Su altura es el **rango intercuartílico** (RIC).
+- Los bigotes llegan hasta el dato más extremo que no se aleja de la caja más de 1.5 veces el RIC.
+- Los puntos sueltos son los **atípicos**, los que quedan más allá. Es la regla del apartado C del trabajo para casa del tema 1.
+:::
+
+Va una variable categórica en `x` y una numérica en `y`:
+
+```{r}
+#| fig-alt: "Diagrama de cajas de la masa por especie. Los Gentoo pesan más; Chinstrap tiene dos puntos atípicos."
+ggplot(penguins, aes(x = species, y = body_mass_g)) +
+  geom_boxplot()
+```
+
+**Cómo se lee:** los Gentoo pesan bastante más que las otras dos especies: su mediana está en 5000 g, y la de Adelie y Chinstrap, en 3700 g. Las cajas de Adelie y Chinstrap casi coinciden. Los dos puntos de Chinstrap son atípicos: uno es el pingüino de 2700 g que viste en el tema 1, y el otro pesa 4800 g.
+
+Los límites se calculan **en cada caja por separado**: un valor puede ser atípico en su grupo y normal en otro. Y un atípico no es un error: es un dato que merece la pena mirar.
+
+### Ejercicios del bloque 2
+
+::: {#ejercicio-2-3 .callout-important title="Ejercicio 2.3 · ¿Qué anchura?"}
+**Modifica.** Son las plántulas de arce del trabajo para casa del tema 1. `stem_length` es la altura de cada plántula, en mm.
+
+```{r}
+#| eval: false
+data(hbr_maples, package = "lterdatasampler")
+
+ggplot(hbr_maples, aes(x = stem_length)) +
+  geom_histogram(binwidth = 1)
+```
+
+Cambia `binwidth` a 5 y después a 25. ¿Con cuál se ve mejor cómo se reparten las alturas? ¿Qué forma tiene la distribución?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Con 1 mm hay casi una barra por dato. Fíjate en cuántas barras quedan con 25.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-2-3)
+:::
+:::
+
+::: {#ejercicio-2-4 .callout-important title="Ejercicio 2.4 · Los atípicos dependen del grupo"}
+**Interpreta.** Ejecuta este gráfico y responde con palabras en tu documento:
+
+```{r}
+#| eval: false
+ggplot(hbr_maples, aes(x = watershed, y = stem_length)) +
+  geom_boxplot()
+```
+
+1. ¿En qué cuenca son más altas las plántulas?
+2. ¿En cuál varían más las alturas?
+3. ¿Qué plántulas salen como atípicas? En el apartado C del tema 1, con los límites calculados para todas las plántulas juntas, la única atípica era una de 132.3 mm de la cuenca W1. ¿Por qué ahora no lo es y otras sí?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Para la variación, compara la altura de las cajas. Para la última pregunta, recuerda dónde se calculan los límites de los bigotes.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-2-4)
+:::
+:::
+
+## 3. Comparar grupos {#grupos}
+
+### Rellenar por grupos: `fill`
+
+`colour` pinta los puntos y las líneas; `fill` rellena el interior de barras y cajas. Con `fill = species`, el histograma de las aletas aclara de dónde salían los dos picos:
+
+```{r}
+#| fig-alt: "Histograma de la aleta con las barras coloreadas por especie y apiladas. El pico de la derecha es casi todo Gentoo."
+ggplot(penguins, aes(x = flipper_length_mm, fill = species)) +
+  geom_histogram(binwidth = 5)
+```
+
+El pico de la derecha es casi todo Gentoo. Pero las barras de cada especie se apilan unas sobre otras, y cuesta comparar las de arriba con las de abajo.
+
+### Un panel para cada grupo: `facet_wrap()`
+
+`facet_wrap()` divide el gráfico en paneles, uno por categoría. El símbolo `~` se lee aquí «según»: `~ species` es «un panel según la especie». Con `ncol = 1` los paneles van uno debajo de otro y comparten el eje horizontal. Como el nombre de la especie ya está encima de cada panel, `show.legend = FALSE` quita la leyenda, que sobra:
+
+```{r}
+#| fig-height: 5.5
+#| fig-alt: "Tres histogramas de la aleta, uno por especie, uno debajo de otro. Los Gentoo están desplazados hacia la derecha."
+ggplot(penguins, aes(x = flipper_length_mm, fill = species)) +
+  geom_histogram(binwidth = 5, show.legend = FALSE) +
+  facet_wrap(~ species, ncol = 1)
+```
+
+Ahora nada tapa nada: las aletas de los Gentoo son más largas que las de las otras dos especies, que se parecen entre sí.
+
+### Los datos dentro de las cajas: `geom_jitter()`
+
+Una caja resume, pero esconde cuántos datos hay detrás. `geom_jitter()` dibuja todos los puntos y los separa un poco al azar en horizontal, para que no se tapen (*jitter* es «temblor»). `width` dice cuánto se separan. Las capas se dibujan en orden: primero las cajas, y encima los puntos.
+
+```{r}
+#| fig-alt: "Cajas de la masa por especie con todos los pingüinos dibujados encima como puntos semitransparentes."
+ggplot(penguins, aes(x = species, y = body_mass_g)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.2, alpha = 0.4)
+```
+
+Como `geom_jitter()` ya dibuja todos los puntos, `outlier.shape = NA` quita los atípicos de la caja para no verlos dos veces. Ahora se ve que hay menos Chinstrap que pingüinos de las otras dos especies. Como la separación es al azar, cada vez que lo ejecutes los puntos quedarán en un sitio un poco distinto.
+
+### Del *pipe* al gráfico
+
+Puedes preparar los datos con `dplyr` y pasárselos a `ggplot()` con el *pipe*. Por ejemplo, para comparar las Adelie de las tres islas:
+
+```{r}
+#| fig-height: 3.5
+#| fig-alt: "Cajas de la masa de los pingüinos Adelie en las islas Biscoe, Dream y Torgersen, con medianas parecidas."
+penguins |>
+  filter(species == "Adelie") |>
+  ggplot(aes(x = island, y = body_mass_g)) +
+  geom_boxplot()
+```
+
+**`|>` hasta `ggplot()`, y `+` desde ahí.** Los pasos con los datos se encadenan con el *pipe*; las capas del gráfico, con `+`. Dentro de `ggplot()` ya no se escribe la tabla, porque llega por el *pipe*. Las Adelie pesan parecido en las tres islas: sus medianas van de 3575 a 3750 g.
+
+::: {.callout-warning title="Error frecuente: `|>` entre las capas"}
+```{r}
+#| error: true
+penguins |>
+  ggplot(aes(x = island, y = body_mass_g)) |>
+  geom_boxplot()
+```
+
+El propio mensaje te da la pista en la última línea: entre las capas va `+`, no `|>`.
+:::
+
+### Ejercicios del bloque 3
+
+::: {#ejercicio-2-5 .callout-important title="Ejercicio 2.5 · Dos cuencas, dos años"}
+**Crea.** Con `hbr_maples`, dibuja la altura de las plántulas (`stem_length`) en cada cuenca (`watershed`), con cajas y todos los puntos encima, y un panel para cada año (`year`).
+
+¿Se mantiene la diferencia entre las cuencas los dos años?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Parte del gráfico de cajas con puntos de los pingüinos y añade `facet_wrap()`.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-2-5)
+:::
+:::
+
+::: {#ejercicio-2-6 .callout-important title="Ejercicio 2.6 · ¿Cuántos colores?"}
+**Predice** cuántos colores tendrá la leyenda de este gráfico. Después, ejecútalo.
+
+```{r}
+#| eval: false
+ggplot(hbr_maples, aes(x = watershed, y = stem_length, colour = year)) +
+  geom_jitter(width = 0.2)
+```
+
+¿Por qué sale una barra que va de un azul a otro? **Arréglalo** para que salgan dos colores, uno por año.
+
+::: {.callout-tip collapse="true" title="Pista"}
+¿De qué tipo es `year`? En el tema 0 viste cómo convertir un vector en categorías.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-2-6)
+:::
+:::
+
+## 4. Dos variables y un gráfico para tu informe {#informe}
+
+En el bloque 1 dibujaste tu primer gráfico de dispersión. En este bloque lo convertirás, paso a paso, en una figura lista para un informe.
+
+### Elegir los colores
+
+Los colores por defecto sirven para explorar, pero en un informe conviene elegirlos. `scale_colour_manual()` da un color a cada categoría; para el relleno, se usa `scale_fill_manual()`. Estos son los colores de la [página de `palmerpenguins`](https://allisonhorst.github.io/palmerpenguins/):
+
+```{r}
+#| fig-alt: "Dispersión de masa frente a aleta con Adelie en naranja, Chinstrap en morado y Gentoo en verde azulado."
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g, colour = species)) +
+  geom_point() +
+  scale_colour_manual(
+    values = c(Adelie = "darkorange", Chinstrap = "purple", Gentoo = "cyan4")
+  )
+```
+
+Los nombres de `values` tienen que coincidir con los de las categorías. Las paletas *viridis* se distinguen bien también en blanco y negro y con daltonismo. `scale_colour_viridis_d()` es la versión para categorías (*d*, de *discrete*):
+
+```{r}
+#| fig-alt: "El mismo gráfico con la paleta viridis: morado, verde azulado y amarillo."
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g, colour = species)) +
+  geom_point() +
+  scale_colour_viridis_d()
+```
+
+Usa siempre los mismos colores para las mismas categorías en todo tu trabajo.
+
+### Elegir las formas: `shape`
+
+La forma de los puntos funciona igual que el color: va dentro de `aes()` si depende de una variable, y fuera si es la misma para todos, por ejemplo `geom_point(shape = 17)`. Si das la misma variable a `colour` y a `shape`, `ggplot2` junta las dos en una sola leyenda, y el gráfico se entiende también impreso en blanco y negro:
+
+```{r}
+#| fig-alt: "Dispersión de masa frente a aleta con un color y una forma por especie: círculos, triángulos y cuadrados."
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g,
+                     colour = species, shape = species)) +
+  geom_point(size = 2)
+```
+
+Cada forma tiene un número, del 0 al 25. La chuleta de `ggplot2` los muestra en el apartado *Aes*. Con `scale_shape_manual()` eliges tú la de cada categoría. Las formas huecas, como la 0, la 1 y la 2, dejan ver los puntos que se solapan:
+
+```{r}
+#| fig-alt: "El mismo gráfico con formas huecas: círculos, triángulos y cuadrados vacíos."
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g,
+                     colour = species, shape = species)) +
+  geom_point(size = 2) +
+  scale_shape_manual(values = c(Adelie = 1, Chinstrap = 2, Gentoo = 0))
+```
+
+Más de seis formas ya no se distinguen bien, y `ggplot2` te avisará. Con muchas categorías, usa colores o paneles.
+
+### Una línea de tendencia: `geom_smooth()`
+
+`geom_smooth()` añade una línea que resume la tendencia de la nube de puntos. Con `method = "lm"` es una recta (*lm*, de *linear model*), la de la regresión lineal que verás en el tema 4:
+
+```{r}
+#| message: true
+#| fig-alt: "Dispersión de masa frente a aleta con una recta ascendente y una banda gris estrecha alrededor."
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm")
+```
+
+El mensaje dice qué recta ha ajustado: `y ~ x`, la masa según la aleta. La banda gris es el intervalo de confianza del 95 % de la recta. Lo entenderás en los temas 3 y 4.
+
+Lo que va en el `aes()` de `ggplot()` vale para todas las capas. Si añades ahí el color, sale una recta por especie:
+
+```{r}
+#| fig-alt: "Dispersión de masa frente a aleta con puntos y una recta de un color para cada especie, todas ascendentes."
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g, colour = species)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm")
+```
+
+Si en cambio lo pones en un `aes()` dentro de una geometría, por ejemplo `geom_point(aes(colour = species))`, solo vale para esa capa.
+
+### La ecuación y el R² de cada recta: `stat_poly_eq()`
+
+`stat_poly_eq()` escribe sobre el gráfico la ecuación de cada recta y su R². Es del paquete `ggpmisc`, que instalaste con la guía. Cárgalo, y en tu documento sube este `library()` al primer bloque:
+
+```{r}
+#| message: true
+library(ggpmisc)
+```
+
+Los mensajes son normales. El último es un aviso de conflictos, como los del tema 1: `ggpmisc` trae su propia `annotate()`, que tapa a la de `ggplot2`. En este tema no la usas.
+
+```{r}
+#| fig-alt: "Dispersión de masa frente a aleta con una recta por especie y, arriba a la izquierda, la ecuación y el R cuadrado de cada recta en su color."
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g, colour = species)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm") +
+  stat_poly_eq(use_label("eq", "R2"))
+```
+
+`use_label()` dice qué escribir: `"eq"`, la ecuación, y `"R2"`, el R². La recta es la misma que la de `geom_smooth(method = "lm")`.
+
+**Cómo se lee.** Cada ecuación tiene la forma *y* = *a* + *b* · *x*:
+
+- *b* es la **pendiente**: cuánto cambia *y*, de media, por cada unidad más de *x*. En los Gentoo, cada milímetro más de aleta va con unos 55 g más de masa; en las otras dos especies, con unos 33-35 g.
+- *a* es la **ordenada en el origen**, el valor de la recta cuando *x* vale 0. Aquí no tiene sentido biológico, porque no hay aletas de 0 mm. Sale en notación científica: −2.54 × 10^+3^ es −2540.
+- *R²* va de 0 a 1 y dice qué parte de la variación de *y* recoge la recta. En los Gentoo, la aleta recoge casi la mitad de la variación de la masa (0.49); en los Adelie, bastante menos (0.22).
+
+Dentro de cada especie, los pingüinos con la aleta más larga también pesan más. La recta describe la tendencia de estos datos; no dice que una variable cause la otra. Qué significan estos números y cuándo puedes fiarte de una recta lo verás en los temas 3 y 4. Con `"P"` y `"n"` en `use_label()` se añaden el p-valor y el número de datos.
+
+### Títulos de ejes y leyendas: `labs()`
+
+Un gráfico para un informe debe entenderse sin leer el texto. `labs()` cambia los textos: `title` es el título; `x` e `y`, los ejes; y cada leyenda se llama como su estética: `colour`, `shape`, `fill`… **Pon siempre las unidades.** Si sobra el título de una leyenda, déjalo vacío: `fill = ""`.
+
+Un gráfico también se guarda en un objeto con `<-`, y después se le pueden añadir capas con `+`. Este reúne todo lo del bloque, y lo usarás en lo que queda de tema:
+
+```{r}
+#| fig-alt: "Dispersión de masa frente a aleta con colores y formas por especie, una recta y su ecuación por especie, título y ejes en español con sus unidades y una sola leyenda titulada Especie."
+grafico_masa <- ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g,
+                                     colour = species, shape = species)) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = "lm") +
+  stat_poly_eq(use_label("eq", "R2")) +
+  scale_colour_manual(
+    values = c(Adelie = "darkorange", Chinstrap = "purple", Gentoo = "cyan4")
+  ) +
+  labs(
+    title = "Masa y longitud de la aleta en tres especies de pingüino",
+    x = "Longitud de la aleta (mm)",
+    y = "Masa corporal (g)",
+    colour = "Especie",
+    shape = "Especie"
+  )
+
+grafico_masa
+```
+
+Como el color y la forma comparten leyenda, los dos llevan el mismo título. Si les pones títulos distintos, `ggplot2` dibuja dos leyendas.
+
+### Temas preestablecidos
+
+Los temas (*themes*) cambian el aspecto general: el fondo, la cuadrícula, el marco. `ggplot2` trae varios:
+
+| Tema | Aspecto |
+|:-----|:--------|
+| `theme_grey()` | El de siempre: fondo gris con líneas blancas |
+| `theme_bw()` | Fondo blanco, cuadrícula gris y marco |
+| `theme_light()` | Como `theme_bw()`, con líneas más finas y suaves |
+| `theme_minimal()` | Fondo blanco, sin marco |
+| `theme_classic()` | Solo los ejes, sin cuadrícula, como en muchas revistas |
+
+: {tbl-colwidths="[30,70]"}
+
+El tema se añade como una capa más. Con `base_size` agrandas todas las letras a la vez:
+
+```{r}
+#| fig-alt: "El gráfico anterior con el tema clásico: fondo blanco, sin cuadrícula, solo los ejes y letras algo mayores."
+grafico_masa +
+  theme_classic(base_size = 13)
+```
+
+### Retocar el tema: `theme()`
+
+`theme()` cambia piezas concretas del tema. Tiene muchísimas opciones, y estas cuatro resuelven casi todo:
+
+```{r}
+#| fig-alt: "El gráfico con tema blanco, el título centrado, los números de los ejes más grandes y la leyenda debajo del gráfico."
+grafico_informe <- grafico_masa +
+  theme_bw() +
+  theme(
+    plot.title = element_text(hjust = 0.5),
+    axis.text = element_text(size = 11),
+    legend.position = "bottom"
+  )
+
+grafico_informe
+```
+
+- `plot.title = element_text(hjust = 0.5)` centra el título. `element_text()` cambia un texto: `hjust` es su posición horizontal (0, a la izquierda; 0.5, en el centro; 1, a la derecha) y `size`, su tamaño.
+- `axis.text = element_text(size = 11)` agranda los números de los ejes.
+- `legend.position` mueve la leyenda: `"bottom"`, `"top"`, `"left"`, `"right"` o `"none"`, para quitarla.
+- `element_blank()` hace desaparecer un elemento. Aquí el título del eje horizontal sobra, porque los nombres de las especies ya lo dicen, y la leyenda repetiría lo mismo que el eje:
+
+```{r}
+#| fig-height: 3.5
+#| fig-alt: "Cajas de la masa por especie con un relleno de color para cada una, sin título en el eje horizontal y sin leyenda."
+ggplot(penguins, aes(x = species, y = body_mass_g, fill = species)) +
+  geom_boxplot() +
+  labs(y = "Masa corporal (g)") +
+  theme_bw() +
+  theme(
+    axis.title.x = element_blank(),
+    legend.position = "none"
+  )
+```
+
+Los nombres de todas las piezas están en la chuleta de `ggplot2`, en el apartado *Themes*, y en la ayuda, `?theme`.
+
+::: {.callout-warning title="Error frecuente: `theme()` antes del tema"}
+Pon siempre `theme()` **después** de `theme_bw()` o del tema que elijas. El tema cambia todas las piezas a la vez y borraría tus retoques. No sale ningún error: simplemente, no ves el cambio.
+:::
+
+### Guardar el gráfico como imagen: `ggsave()`
+
+Para usar la figura en otro documento, guárdala como imagen. La carpeta de destino tiene que existir: créala en [Files]{.ui}, como hiciste con `data`, y llámala `resultados`.
+
+```{r}
+#| eval: false
+ggsave("resultados/masa_aleta.png", grafico_informe,
+       width = 16, height = 10, units = "cm", dpi = 300)
+```
+
+No muestra nada: el resultado es el archivo, que aparecerá en [Files]{.ui}, dentro de `resultados`. `width` y `height` son el ancho y el alto, en las unidades de `units`, y `dpi` es la resolución: 300 es lo habitual para imprimir. Si cambias la extensión a `.pdf`, cambia el formato. En esta página el bloque no se ha ejecutado, para no crear archivos.
+
+::: {.callout-warning title="Error frecuente: la carpeta no existe"}
+```
+Error in `ggsave()`:
+! Cannot find directory 'resultados'.
+ℹ Please supply an existing directory or use `create.dir = TRUE`.
+```
+
+Crea la carpeta `resultados` en [Files]{.ui}, dentro de tu proyecto, y vuelve a ejecutarlo.
+:::
+
+### La figura dentro de tu documento de Quarto
+
+En un documento de Quarto no hace falta `ggsave()`: al pulsar [Render]{.ui}, los gráficos entran en el HTML. Con opciones al principio del bloque, en líneas que empiezan por `#|`, les pones un pie y un tamaño:
+
+```{r}
+#| echo: fenced
+#| fig-cap: "Masa corporal según la longitud de la aleta, con una recta por especie y su ecuación."
+#| fig-width: 7
+#| fig-height: 5
+grafico_informe
+```
+
+`fig-cap` es el pie de la figura, y `fig-width` y `fig-height` son el ancho y el alto, en pulgadas (una pulgada son 2.54 cm). En el tema 4 verás cómo numerar las figuras y citarlas en el texto.
+
+### Ejercicios del bloque 4
+
+::: {#ejercicio-2-7 .callout-important title="Ejercicio 2.7 · El pico, otra vez"}
+**Modifica**, paso a paso, el gráfico del ejercicio 2.1:
+
+```{r}
+#| eval: false
+ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm, colour = species)) +
+  geom_point()
+```
+
+1. Usa también una forma distinta para cada especie, y elige tú los colores.
+2. Añade una recta por especie, con su ecuación y su R².
+3. Pon un título, los nombres de los ejes con sus unidades (mm) y un solo título para la leyenda. Usa `theme_bw()`, centra el título y pon la leyenda abajo.
+4. Mueve `colour = species` y `shape = species` del `aes()` de `ggplot()` a un `aes()` dentro de `geom_point()`. ¿Qué les pasa a las rectas? ¿Cuál de los dos gráficos pondrías en un informe?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Para tener una sola leyenda, `colour` y `shape` necesitan el mismo título en `labs()`. `theme()` va después de `theme_bw()`. En el punto 4, `geom_smooth()` y `stat_poly_eq()` ya no saben que hay especies.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-2-7)
+:::
+:::
+
+::: {#ejercicio-2-8 .callout-important title="Ejercicio 2.8 · Una figura para tu informe"}
+**Crea.** Con las plántulas de 2003 (en 2004 no se midieron las hojas), dibuja el área de la primera hoja (`leaf1area`, en cm²) según la altura de la plántula (`stem_length`, en mm), con un color, una recta y su ecuación por cuenca.
+
+1. Ponle título, ejes con unidades y un tema, y guárdalo en un objeto.
+2. Muéstralo en tu documento con un pie de figura.
+3. Guárdalo como PNG en la carpeta `resultados`.
+
+¿Qué relación ves entre las dos variables? ¿Qué te dice el R²? ¿En qué se diferencian las dos cuencas?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Empieza con `hbr_maples |> filter(year == 2003) |> ggplot(...)`.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-2-8)
+:::
+:::
+
+## Resumen de la clase {#resumen}
+
+| Código | Para qué sirve |
+|:-------|:---------------|
+| `ggplot()` | Empezar un gráfico con una tabla |
+| `aes()` | Decir qué variable va en cada eje, color o relleno |
+| `+` | Añadir una capa, siempre al final de la línea |
+| `geom_point()` | Puntos: gráfico de dispersión |
+| `geom_histogram()`, con `binwidth` | Histograma, con la anchura de los intervalos |
+| `geom_bar()` | Barras que cuentan las filas de cada categoría |
+| `geom_boxplot()` | Diagrama de cajas |
+| `geom_jitter()` | Todos los puntos, separados un poco al azar |
+| `geom_smooth(method = "lm")` | Recta de tendencia con su intervalo de confianza |
+| `colour`, `fill`, `shape`, `size`, `alpha` | Color, relleno, forma, tamaño y transparencia: dentro de `aes()` si dependen de una variable; fuera, si son fijos |
+| `facet_wrap(~ variable)` | Un panel para cada categoría |
+| `scale_colour_manual()`, `scale_shape_manual()` | Elegir los colores y las formas de cada categoría |
+| `scale_colour_viridis_d()` | Paleta que se distingue con daltonismo y en blanco y negro |
+| `stat_poly_eq(use_label("eq", "R2"))` | Ecuación y R² de cada recta (paquete `ggpmisc`) |
+| `labs()` | Título, ejes y leyendas |
+| `theme_bw()`, `theme_minimal()`, `theme_classic()`… | Aspecto general del gráfico |
+| `theme()`, con `element_text()`, `element_blank()` y `legend.position` | Retocar piezas del tema: centrar el título, quitar un texto, mover la leyenda |
+| `ggsave()` | Guardar un gráfico como imagen |
+| `#| fig-cap`, `fig-width`, `fig-height` | Pie y tamaño de una figura en Quarto |
+
+: {tbl-colwidths="[40,60]"}
+
+## Errores frecuentes {#errores}
+
+| Mensaje | Qué significa | Cómo se arregla |
+|:--------|:--------------|:----------------|
+| ``Cannot use `+` with a single argument`` | El `+` está al principio de una línea | Súbelo al final de la línea anterior |
+| ``Did you use `%>%` or `|>` instead of `+`?`` | Has unido las capas con el *pipe* | Desde `ggplot()`, usa `+` |
+| `Problem while computing aesthetics` y, debajo, que no encuentra `flipper_lenght_mm` | Una columna está mal escrita | Copia el nombre tal y como sale en `glimpse()` |
+| Puntos rojizos y una leyenda que dice el nombre de un color | Has puesto un color fijo dentro de `aes()` | Sácalo de `aes()` y ponlo en la geometría |
+| `` `stat_count()` must only have an x or y aesthetic`` | `geom_bar()` con una variable en `y` | Quita `y`, o usa un diagrama de cajas |
+| Una barra de colores para algo que son grupos | La variable es numérica, como el año | Conviértela en categoría con `factor()` |
+| `no se pudo encontrar la función "stat_poly_eq"` | No has cargado `ggpmisc` | Ejecuta `library(ggpmisc)`, mejor en el primer bloque |
+| Dos leyendas para la misma variable | El color y la forma tienen títulos distintos en `labs()` | Dales el mismo título |
+| Los cambios de `theme()` no se ven | Has puesto `theme()` antes de `theme_bw()` u otro tema | Pon `theme()` al final |
+| `Cannot find directory 'resultados'` | La carpeta donde guardas no existe | Créala en [Files]{.ui} |
+| `Removed 2 rows containing missing values…` | Es un aviso: hay datos que faltan | Nada que arreglar, pero apunta cuántos son |
+| `` `stat_bin()` using `bins = 30` `` | Es un mensaje: no has elegido la anchura | Pon tú `binwidth` |
+
+: {tbl-colwidths="[36,30,34]"}
+
+## Trabajo para casa {#casa}
+
+**Tiempo estimado: 65 min.** Aquí se explica, con el mismo detalle que en clase, lo que no ha dado tiempo a desarrollar. Sigue en tu proyecto `curso_r`, en un documento nuevo, y ejecuta los ejemplos bloque a bloque.
+
+### A. Otras formas de ver una distribución
+
+`geom_density()` dibuja una versión suavizada del histograma. Con `fill` y algo de transparencia puedes superponer grupos:
+
+```{r}
+#| fig-alt: "Tres curvas de densidad de la aleta, una por especie, semitransparentes. La de Gentoo está a la derecha."
+ggplot(penguins, aes(x = flipper_length_mm, fill = species)) +
+  geom_density(alpha = 0.5)
+```
+
+La altura de la curva no es un número de pingüinos, sino una *densidad*: el área bajo cada curva vale 1. Por eso sirve para comparar formas aunque los grupos tengan tamaños distintos, pero no dice cuántos datos hay.
+
+`geom_violin()` es una mezcla de caja y densidad: cada «violín» tiene la forma de la distribución a ambos lados. Con los puntos encima, se ve dónde se concentran los datos, algo que la caja no enseña:
+
+```{r}
+#| fig-alt: "Violines de la masa por especie con los puntos encima. El de Gentoo está más arriba."
+ggplot(penguins, aes(x = species, y = body_mass_g)) +
+  geom_violin() +
+  geom_jitter(width = 0.1, alpha = 0.3)
+```
+
+### B. Barras para comparar proporciones
+
+Con dos variables categóricas, la segunda va en `fill`. Por defecto, las barras se apilan:
+
+```{r}
+#| fig-height: 3.5
+#| fig-alt: "Barras apiladas con el número de pingüinos de cada especie en cada isla."
+ggplot(penguins, aes(x = island, fill = species)) +
+  geom_bar()
+```
+
+Con `position = "dodge"` se ponen una al lado de otra, y es más fácil comparar alturas:
+
+```{r}
+#| fig-height: 3.5
+#| fig-alt: "Barras de cada especie una al lado de otra dentro de cada isla."
+ggplot(penguins, aes(x = island, fill = species)) +
+  geom_bar(position = "dodge")
+```
+
+Con `position = "fill"`, cada barra llega hasta 1 y se ven las **proporciones**:
+
+```{r}
+#| fig-height: 3.5
+#| fig-alt: "Barras de la misma altura en cada isla, divididas según la proporción de cada especie."
+ggplot(penguins, aes(x = island, fill = species)) +
+  geom_bar(position = "fill") +
+  labs(y = "Proporción")
+```
+
+Es la tabla *tidy* del tema 1, dibujada. En Torgersen solo hay Adelie, y en Dream algo más de la mitad son Chinstrap: 68 de 124.
+
+### C. Tu primer informe en Quarto
+
+En un informe, el lector quiere ver los resultados, no el código. Si añades `echo: false` en la cabecera, el código desaparece del HTML, aunque se sigue ejecutando:
+
+```
+---
+title: "Plántulas de arce en Hubbard Brook"
+author: "Tu nombre"
+format: html
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+```
+
+`warning: false` y `message: false` quitan también los avisos y los mensajes. Úsalos solo cuando ya los hayas leído y sepas que no importan.
+
+Un informe corto cuenta tres cosas:
+
+1. **Qué datos son:** qué es cada fila, cuántas hay y de dónde salen.
+2. **Qué muestra cada figura**, en su pie.
+3. **Qué se ve**, con frases prudentes: «tienden a», «en estos datos». Un gráfico no demuestra que una cosa cause otra.
+
+### Ejercicios para casa
+
+::: {#ejercicio-2-9 .callout-important title="Ejercicio 2.9 · Densidades por cuenca"}
+**Crea** un gráfico de densidad de la altura de las plántulas (`stem_length`), con un relleno semitransparente para cada cuenca y un panel para cada año. ¿Se parecen las formas de las dos cuencas? ¿Qué cambia de un año a otro?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Combina el primer gráfico del apartado A con `facet_wrap()`.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-2-9)
+:::
+:::
+
+::: {#ejercicio-2-10 .callout-important title="Ejercicio 2.10 · Un diseño en barras"}
+**Interpreta.** Ejecuta este gráfico:
+
+```{r}
+#| eval: false
+ggplot(hbr_maples, aes(x = watershed, fill = elevation)) +
+  geom_bar() +
+  facet_wrap(~ year)
+```
+
+1. ¿Cuántas plántulas se muestrearon en cada cuenca y altitud en 2003?
+2. ¿Qué significa la parte gris de 2004?
+3. ¿Qué te dice el gráfico de cómo se diseñó el muestreo?
+
+::: {.callout-tip collapse="true" title="Pista"}
+`elevation` es la altitud del transecto: *Low* (baja) o *Mid* (media). Con `count(year, watershed, elevation)` tienes los números exactos.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-2-10)
+:::
+:::
+
+::: {#ejercicio-2-11 .callout-important title="Ejercicio 2.11 · Tus colores"}
+**Modifica** el gráfico del ejercicio 2.8:
+
+1. Pinta la cuenca de referencia en gris y la tratada (W1) en un color que destaque.
+2. Pon a la leyenda el título «Cuenca».
+
+::: {.callout-tip collapse="true" title="Pista"}
+Los nombres de `values` tienen que coincidir con los de las categorías: `Reference` y `W1`. El título de la leyenda va en `labs()`.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-2-11)
+:::
+:::
+
+::: {#ejercicio-2-12 .callout-important title="Ejercicio 2.12 · Un informe corto"}
+**Crea** un documento nuevo, `informe_arces.qmd`, que oculte el código y contenga:
+
+1. Un párrafo que diga qué datos son.
+2. Dos figuras con su pie: las cajas de las alturas por cuenca y año (ejercicio 2.5) y la relación entre la hoja y la altura (ejercicio 2.8).
+3. Tres o cuatro frases que describan lo que se ve, sin decir que una cosa cause otra.
+
+Pulsa [Render]{.ui} y revisa el HTML: ¿lo entendería alguien que no ha estado en clase?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Copia la cabecera del apartado C. Cada figura necesita su propio bloque de código con `#| fig-cap:`. Al ser un documento nuevo, tiene que cargar `tidyverse` y los datos.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-2-12)
+:::
+:::
+
+## Antes de analizar tus datos {#tus-datos}
+
+Piensa en la base de datos de tu trabajo y responde por escrito.
+
+1. ¿De qué tipo es cada variable que quieres representar? ¿Qué gráfico le corresponde?
+2. ¿Qué pregunta quieres que responda cada gráfico: cómo se reparte una variable, cómo se comparan unos grupos o si dos variables van juntas?
+3. ¿Hay grupos en tus datos que convenga separar con colores o paneles?
+4. ¿Cuántos datos tienes en cada grupo? ¿Se ven en el gráfico, o los esconde una caja?
+5. ¿Se entendería tu figura sin leer el texto: ejes con unidades, leyenda clara, pie?
+
+## Para profundizar {#profundizar}
+
+- *R para la Ciencia de Datos*, 2.ª ed.: [Visualización de datos](https://davidrsch.github.io/r4ds-es/data-visualize.html), [Capas](https://davidrsch.github.io/r4ds-es/layers.html), [Análisis exploratorio de datos](https://davidrsch.github.io/r4ds-es/EDA.html) y [Comunicación](https://davidrsch.github.io/r4ds-es/communication.html).
+- *ggplot2: Elegant Graphics for Data Analysis*, 3.ª ed. (en inglés): [ggplot2-book.org](https://ggplot2-book.org/).
+- Referencia de `ggplot2`, con todas las geometrías y ejemplos (en inglés): [ggplot2.tidyverse.org/reference](https://ggplot2.tidyverse.org/reference/).
+- Los temas de `ggplot2` y sus piezas (en inglés): [temas completos](https://ggplot2.tidyverse.org/reference/ggtheme.html) y [colores, formas y tamaños](https://ggplot2.tidyverse.org/articles/ggplot2-specs.html).
+- Documentación de [`ggpmisc`](https://docs.r4photobiology.info/ggpmisc/), con más etiquetas para `stat_poly_eq()` (en inglés).
+- Chuleta de Posit (en inglés): [`ggplot2`](https://rstudio.github.io/cheatsheets/data-visualization.pdf).
+
+**Chuleta:** Posit Software, PBC, con licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+**Datos:** [`palmerpenguins`](https://allisonhorst.github.io/palmerpenguins/) (Horst, Hill y Gorman, 2020) y `hbr_maples`, del paquete [`lterdatasampler`](https://lter.github.io/lterdatasampler/) (Hubbard Brook LTER).
+
+**Otras fuentes:** algunas explicaciones y ejemplos están adaptados del curso [*Optimizando el uso de R para el análisis de datos en ecología*](https://rstats-courses.github.io/CursoR-AEET-2025/materiales.html), de la Asociación Española de Ecología Terrestre (Bartomeus, Quintero y Rodríguez-Sánchez, 2025).
+
+## Soluciones {#soluciones}
+
+Ábrelas después de intentarlo. Si tu código es distinto y llega al mismo resultado, también está bien.
+
+### Ejercicios de clase
+
+::: {#solucion-2-1 .callout-caution collapse="true" icon="false" title="Solución 2.1"}
+```{r}
+#| fig-alt: "Dispersión del alto frente al largo del pico, con un color por especie: dentro de cada especie, los puntos suben."
+ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm, colour = species)) +
+  geom_point()
+```
+
+Sin el color:
+
+```{r}
+#| fig-alt: "La misma dispersión sin colores: la nube parece bajar ligeramente hacia la derecha."
+ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm)) +
+  geom_point()
+```
+
+Sin color, la nube parece bajar un poco: como si, cuanto más largo es el pico, menos alto fuera. Con color se ve que dentro de cada especie pasa lo contrario: los picos más largos también son más altos. La tendencia general salía de mezclar especies distintas. Este fenómeno tiene nombre, la **paradoja de Simpson**, y es una buena razón para mirar siempre los grupos.
+
+[Volver al ejercicio 2.1](#ejercicio-2-1)
+:::
+
+::: {#solucion-2-2 .callout-caution collapse="true" icon="false" title="Solución 2.2"}
+En el gráfico 1, el `+` está al principio de la segunda línea. R ejecuta la primera, que dibuja los ejes vacíos, y no entiende la segunda:
+
+```{r}
+#| error: true
+#| fig-height: 2.5
+#| fig-alt: "Ejes vacíos: el gráfico sin la capa de puntos."
+ggplot(penguins, aes(x = bill_length_mm, y = body_mass_g))
+  + geom_point()
+```
+
+En el gráfico 2, *length* está mal escrito, y R no encuentra la columna:
+
+```{r}
+#| error: true
+#| fig-show: hide
+ggplot(penguins, aes(x = flipper_lenght_mm, y = body_mass_g)) +
+  geom_point()
+```
+
+El gráfico 3 no da error, pero los puntos salen rojizos y con una leyenda que dice «orange»: el color fijo está dentro de `aes()`. Los tres, corregidos:
+
+```{r}
+#| eval: false
+# Gráfico 1
+ggplot(penguins, aes(x = bill_length_mm, y = body_mass_g)) +
+  geom_point()
+
+# Gráfico 2
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point()
+```
+
+```{r}
+#| fig-alt: "Dispersión de la masa frente al largo del pico con todos los puntos naranjas."
+# Gráfico 3
+ggplot(penguins, aes(x = bill_length_mm, y = body_mass_g)) +
+  geom_point(colour = "orange")
+```
+
+[Volver al ejercicio 2.2](#ejercicio-2-2)
+:::
+
+::: {#solucion-2-3 .callout-caution collapse="true" icon="false" title="Solución 2.3"}
+```{r}
+#| fig-alt: "Histograma de la altura de las plántulas con barras de 5 mm: una sola montaña, con una cola hacia las alturas mayores."
+data(hbr_maples, package = "lterdatasampler")
+
+ggplot(hbr_maples, aes(x = stem_length)) +
+  geom_histogram(binwidth = 5)
+```
+
+Con 1 mm, la forma se pierde entre muchas barras sueltas, y con 25 mm quedan solo cuatro barras y no se ve el detalle. Con 5 mm se ve bien: una sola montaña, con nueve de cada diez plántulas entre unos 65 y 115 mm y una cola algo más larga hacia las más altas. No hay una anchura correcta: prueba varias y quédate con la que muestre la forma sin ruido.
+
+[Volver al ejercicio 2.3](#ejercicio-2-3)
+:::
+
+::: {#solucion-2-4 .callout-caution collapse="true" icon="false" title="Solución 2.4"}
+```{r}
+#| fig-alt: "Cajas de la altura de las plántulas en las cuencas Reference y W1. W1 está algo más arriba; Reference tiene dos puntos atípicos arriba."
+ggplot(hbr_maples, aes(x = watershed, y = stem_length)) +
+  geom_boxplot()
+```
+
+1. En W1 la mediana es de 90 mm, y en la de referencia, de unos 81 mm.
+2. Varían algo más en W1: su caja mide unos 22 mm, frente a los 19.5 mm de la de referencia.
+3. Salen como atípicas dos plántulas de la cuenca de referencia, de 125 y 127 mm. Los límites se calculan dentro de cada caja. La de 132.3 mm está en W1, donde las plántulas son más altas y el límite superior llega hasta unos 135 mm. En cambio, en la cuenca de referencia el límite está en unos 120 mm, así que 125 y 127 lo superan. Un atípico depende siempre del grupo con el que lo comparas.
+
+[Volver al ejercicio 2.4](#ejercicio-2-4)
+:::
+
+::: {#solucion-2-5 .callout-caution collapse="true" icon="false" title="Solución 2.5"}
+```{r}
+#| fig-alt: "Cajas con puntos de la altura de las plántulas por cuenca, en dos paneles, 2003 y 2004. En los dos años W1 está más arriba."
+ggplot(hbr_maples, aes(x = watershed, y = stem_length)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.2, alpha = 0.4) +
+  facet_wrap(~ year)
+```
+
+Sí: los dos años, las plántulas de W1 son más altas. Las medianas son de unos 80 y 86 mm en 2003, y de 85 y 95.5 mm en 2004, en la cuenca de referencia y en W1. En 2004 hay la mitad de plántulas.
+
+W1 es la cuenca a la que se añadió calcio. Pero solo hay una cuenca de cada tipo, así que la diferencia también podría deberse a cualquier otra cosa en que se distingan las dos cuencas.
+
+[Volver al ejercicio 2.5](#ejercicio-2-5)
+:::
+
+::: {#solucion-2-6 .callout-caution collapse="true" icon="false" title="Solución 2.6"}
+`year` es un número (`class(hbr_maples$year)` devuelve `"numeric"`). Para R, entre 2003 y 2004 caben infinitos valores, y por eso usa una escala continua de color. Con `factor()` lo conviertes en dos categorías:
+
+```{r}
+#| fig-alt: "Puntos de la altura de las plántulas por cuenca, con dos colores, uno por año."
+ggplot(hbr_maples, aes(x = watershed, y = stem_length, colour = factor(year))) +
+  geom_jitter(width = 0.2)
+```
+
+La leyenda se titula `factor(year)`. Con `labs(colour = "Año")` le pones un nombre mejor.
+
+[Volver al ejercicio 2.6](#ejercicio-2-6)
+:::
+
+::: {#solucion-2-7 .callout-caution collapse="true" icon="false" title="Solución 2.7"}
+```{r}
+#| fig-height: 5
+#| fig-alt: "Dispersión del alto frente al largo del pico con un color y una forma por especie, una recta ascendente y su ecuación para cada especie, título centrado y leyenda abajo."
+ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm,
+                     colour = species, shape = species)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  stat_poly_eq(use_label("eq", "R2")) +
+  scale_colour_manual(values = c(Adelie = "darkorange", Chinstrap = "purple", Gentoo = "cyan4")) +
+  labs(
+    title = "Largo y alto del pico en tres especies de pingüino",
+    x = "Largo del pico (mm)",
+    y = "Alto del pico (mm)",
+    colour = "Especie",
+    shape = "Especie"
+  ) +
+  theme_bw() +
+  theme(
+    plot.title = element_text(hjust = 0.5),
+    legend.position = "bottom"
+  )
+```
+
+Con el color y la forma solo en los puntos:
+
+```{r}
+#| fig-height: 5
+#| fig-alt: "La misma dispersión con los puntos coloreados por especie, pero con una sola recta que baja y una sola ecuación."
+ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm)) +
+  geom_point(aes(colour = species, shape = species)) +
+  geom_smooth(method = "lm") +
+  stat_poly_eq(use_label("eq", "R2")) +
+  scale_colour_manual(values = c(Adelie = "darkorange", Chinstrap = "purple", Gentoo = "cyan4")) +
+  labs(
+    title = "Largo y alto del pico en tres especies de pingüino",
+    x = "Largo del pico (mm)",
+    y = "Alto del pico (mm)",
+    colour = "Especie",
+    shape = "Especie"
+  ) +
+  theme_bw() +
+  theme(
+    plot.title = element_text(hjust = 0.5),
+    legend.position = "bottom"
+  )
+```
+
+Ahora `geom_smooth()` y `stat_poly_eq()` no saben que hay especies, y dibujan una sola recta para todos los pingüinos. La recta baja, con una pendiente negativa y un R² muy bajo, mientras que dentro de cada especie las tres rectas suben. Es la paradoja de Simpson del ejercicio 2.1. En un informe, el primero: la recta que baja describe una mezcla de especies que no se parece a ninguna de ellas.
+
+[Volver al ejercicio 2.7](#ejercicio-2-7)
+:::
+
+::: {#solucion-2-8 .callout-caution collapse="true" icon="false" title="Solución 2.8"}
+```{r}
+grafico_hojas <- hbr_maples |>
+  filter(year == 2003) |>
+  ggplot(aes(x = stem_length, y = leaf1area, colour = watershed)) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = "lm") +
+  stat_poly_eq(use_label("eq", "R2")) +
+  labs(
+    title = "Área de la hoja y altura de las plántulas de arce (2003)",
+    x = "Altura de la plántula (mm)",
+    y = "Área de la primera hoja (cm²)"
+  ) +
+  theme_minimal(base_size = 13)
+```
+
+En tu documento, con su pie:
+
+```{r}
+#| echo: fenced
+#| fig-cap: "Área de la primera hoja según la altura de las plántulas de arce en 2003, con una recta por cuenca."
+#| fig-alt: "Dispersión con dos nubes de puntos y dos rectas ascendentes; la de W1 va por encima de la de Reference."
+grafico_hojas
+```
+
+Y para guardarlo, con la carpeta `resultados` ya creada:
+
+```{r}
+#| eval: false
+ggsave("resultados/hojas_altura.png", grafico_hojas,
+       width = 16, height = 10, units = "cm", dpi = 300)
+```
+
+Las plántulas más altas tienden a tener hojas algo mayores, pero la relación es débil: hay mucha dispersión alrededor de las rectas. El R² lo confirma: la altura recoge solo el 5 % de la variación del área de la hoja en la cuenca de referencia, y el 3 % en W1. Las dos rectas tienen una pendiente parecida, de unos 0.05 cm² por milímetro de altura, y la de W1 va por encima: a igual altura, las hojas de la cuenca W1 tienden a ser mayores.
+
+[Volver al ejercicio 2.8](#ejercicio-2-8)
+:::
+
+### Trabajo para casa
+
+::: {#solucion-2-9 .callout-caution collapse="true" icon="false" title="Solución 2.9"}
+```{r}
+#| fig-alt: "Curvas de densidad de la altura de las plántulas por cuenca, en dos paneles por año. La de W1 está desplazada a la derecha, sobre todo en 2004."
+ggplot(hbr_maples, aes(x = stem_length, fill = watershed)) +
+  geom_density(alpha = 0.5) +
+  facet_wrap(~ year)
+```
+
+Las formas se parecen: una sola montaña en cada cuenca. La de W1 está desplazada hacia alturas mayores, y en 2004 la separación es más clara. Además, en 2004 las plántulas de las dos cuencas son algo más altas que en 2003. Recuerda que en 2004 hay la mitad de datos, así que sus curvas son menos fiables.
+
+[Volver al ejercicio 2.9](#ejercicio-2-9)
+:::
+
+::: {#solucion-2-10 .callout-caution collapse="true" icon="false" title="Solución 2.10"}
+```{r}
+#| fig-height: 3.5
+#| fig-alt: "Barras apiladas por cuenca en dos paneles. En 2003 cada barra tiene dos partes iguales, Low y Mid; en 2004 son grises, de altitud desconocida."
+ggplot(hbr_maples, aes(x = watershed, fill = elevation)) +
+  geom_bar() +
+  facet_wrap(~ year)
+```
+
+```{r}
+hbr_maples |> count(year, watershed, elevation)
+```
+
+1. En 2003, 60 plántulas en cada combinación de cuenca y altitud.
+2. Es `NA`: en 2004 no se anotó la altitud, y `ggplot2` dibuja los datos que faltan como una categoría más, en gris.
+3. El muestreo de 2003 está equilibrado: el mismo número de plántulas en cada cuenca y altitud. En 2004 se muestreó la mitad, sin anotar la altitud, y falta una plántula en la cuenca de referencia.
+
+[Volver al ejercicio 2.10](#ejercicio-2-10)
+:::
+
+::: {#solucion-2-11 .callout-caution collapse="true" icon="false" title="Solución 2.11"}
+```{r}
+#| fig-alt: "La figura del ejercicio 2.8 con la cuenca de referencia en gris y W1 en naranja oscuro, y la leyenda titulada Cuenca."
+grafico_hojas +
+  scale_colour_manual(values = c(Reference = "grey50", W1 = "darkorange3")) +
+  labs(colour = "Cuenca")
+```
+
+Como `grafico_hojas` es un objeto, puedes añadirle capas con `+` sin repetir todo el código.
+
+[Volver al ejercicio 2.11](#ejercicio-2-11)
+:::
+
+::: {#solucion-2-12 .callout-caution collapse="true" icon="false" title="Solución 2.12"}
+No hay una solución única. Este es un ejemplo del documento, que puedes comparar con el tuyo:
+
+````
+---
+title: "Plántulas de arce en Hubbard Brook"
+author: "Tu nombre"
+format: html
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{{r}}
+library(tidyverse)
+data(hbr_maples, package = "lterdatasampler")
+```
+
+## Los datos
+
+Cada fila es una plántula de arce azucarero de Hubbard Brook (EE. UU.).
+Hay 359, medidas en dos cuencas, una de referencia y otra con calcio
+añadido (W1), en agosto de 2003 y junio de 2004.
+
+## Resultados
+
+```{{r}}
+#| fig-cap: "Altura de las plántulas en cada cuenca y año."
+ggplot(hbr_maples, aes(x = watershed, y = stem_length)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.2, alpha = 0.4) +
+  facet_wrap(~ year) +
+  labs(x = "Cuenca", y = "Altura (mm)") +
+  theme_minimal()
+```
+
+```{{r}}
+#| fig-cap: "Área de la primera hoja según la altura de las plántulas en 2003."
+hbr_maples |>
+  filter(year == 2003) |>
+  ggplot(aes(x = stem_length, y = leaf1area, colour = watershed)) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = "lm") +
+  labs(x = "Altura (mm)", y = "Área de la hoja (cm²)", colour = "Cuenca") +
+  theme_minimal()
+```
+
+Los dos años, las plántulas de la cuenca W1 tienden a ser más altas que
+las de la cuenca de referencia. Las plántulas más altas tienden a tener
+hojas algo mayores, aunque la relación es débil. A igual altura, las hojas
+de W1 tienden a ser mayores. Como solo hay una cuenca de cada tipo, estos
+datos no bastan para atribuir las diferencias al calcio.
+````
+
+Repasa el tuyo: ¿dice qué es cada fila y cuántas hay? ¿Tienen unidades los ejes? ¿Evita decir que el calcio es la causa?
+
+[Volver al ejercicio 2.12](#ejercicio-2-12)
+:::

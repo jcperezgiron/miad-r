@@ -4,7 +4,7 @@ subtitle: "Metodología de la Investigación y Análisis de los Datos · Máster
 toc: false
 ---
 
-Aquí está el material de la parte de R y RStudio de la asignatura. Los temas de cada clase se irán publicando en esta misma web.
+Aquí está el material de la parte de R y RStudio de la asignatura.
 
 ## Antes de la primera clase
 
@@ -14,3 +14,10 @@ En clase vas a programar en tu propio portátil desde el primer minuto, así que
 2. **[Tema 0. Básicos de R](2627_MIM_MIAD_T0.qmd)**: lo mínimo para moverte por RStudio y hablar con R. Unas 2 horas.
 
 En clase se dará por sabido el tema 0. Si algo no te sale, apúntalo y pregúntalo en clase.
+
+## Temas de clase
+
+1. **[Tema 1. Tu primera tabla: importar, limpiar y resumir](2627_MIM_MIAD_T1.qmd)**
+2. **[Tema 2. Gráficos con ggplot2](2627_MIM_MIAD_T2.qmd)**
+3. **[Tema 3. Inferencia: de la muestra a la población](2627_MIM_MIAD_T3.qmd)**
+4. **[Tema 4. Regresión: de la recta al informe](2627_MIM_MIAD_T4.qmd)**

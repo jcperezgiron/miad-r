@@ -13,7 +13,7 @@
 # Uso: abre miad-r.Rproj en RStudio y ejecuta  source("actualizar_web.R")
 # Después, en GitHub Desktop: escribe un resumen, «Commit to main» y «Push origin».
 #
-# Para publicar un tema nuevo, añade su línea al menú (navbar) de _quarto.yml.
+# Para publicar un tema nuevo, añade su línea al menú «Temas» de _quarto.yml.
 # -----------------------------------------------------------------------------
 
 origen <- file.path("..", "material")
@@ -27,8 +27,8 @@ if (!dir.exists(origen)) {
 
 # 1. Qué se publica: los .qmd del menú ------------------------------------------
 config  <- yaml::read_yaml("_quarto.yml")
-menu    <- config$website$navbar$left
-paginas <- vapply(menu, function(x) if (is.null(x$href)) NA_character_ else x$href, "")
+menu    <- unlist(config$website$navbar$left)   # incluye los submenús, como «Temas»
+paginas <- unname(menu[grepl("href$", names(menu))])
 paginas <- setdiff(paginas[grepl("\\.qmd$", paginas)], "index.qmd")
 
 sobrantes <- setdiff(list.files(pattern = "\\.qmd$"), c("index.qmd", paginas))
@@ -41,7 +41,9 @@ if (length(sobrantes) > 0) {
 copiar <- function(archivo) {
   desde <- file.path(origen, archivo)
   if (!file.exists(desde)) {
-    warning("No existe en material: ", archivo, call. = FALSE)
+    # Una ruta data/ que no existe suele ser un archivo que el propio tema
+    # escribe (p. ej. con write_csv), así que no se avisa.
+    if (!startsWith(archivo, "data/")) warning("No existe en material: ", archivo, call. = FALSE)
     return(FALSE)
   }
   dir.create(dirname(archivo), recursive = TRUE, showWarnings = FALSE)

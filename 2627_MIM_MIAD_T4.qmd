@@ -1,0 +1,1356 @@
+---
+title: "Tema 4. Regresión: de la recta al informe"
+subtitle: "Metodología de la Investigación y Análisis de los Datos · Máster en Ingeniería de Montes · Universidad de Huelva · Curso 2026/27"
+format:
+  html:
+    fig-width: 6.5
+    fig-height: 4
+execute:
+  warning: false
+  message: false
+---
+
+## Objetivos y material {#objetivos}
+
+Al terminar esta clase sabrás:
+
+- ajustar una regresión lineal simple e interpretar su pendiente, su ordenada en el origen y su R²;
+- comprobar los supuestos de un modelo con sus gráficos de diagnóstico;
+- predecir con un modelo, con el intervalo adecuado y sin salir del rango de los datos;
+- ajustar una regresión múltiple, comparar modelos y detectar la colinealidad;
+- escribir en Quarto un informe con figuras y tablas numeradas, citadas en el texto, y con los números calculados por R.
+
+**Antes de empezar** tienes que haber hecho el tema 3 y su trabajo para casa.
+
+Abre tu proyecto `curso_r`, crea un documento de Quarto llamado `clase_4` y empieza con este bloque:
+
+```{r}
+library(tidyverse)
+library(easystats)
+data(penguins, package = "palmerpenguins")
+```
+
+Como en el tema 3, al cargar `easystats` verás una lista de paquetes con marcas: es normal. En este tema usarás sobre todo dos de ellos: `parameters`, para los coeficientes de los modelos, y `performance`, para comprobar los supuestos y comparar modelos.
+
+::: {.callout-note title="Cómo usar este documento"}
+- **Escribe el código en vez de copiarlo.** Cuesta un poco más, pero así se aprende dónde va cada coma.
+- Los bloques con borde verde son código. Debajo, con borde gris, está lo que responde R.
+- Cada ejercicio tiene una pista plegada. Las soluciones están [al final](#soluciones): intenta el ejercicio antes de abrirlas.
+- **Equivocarse es parte normal de programar.** También les pasa, cada día, a quienes llevan años usando R.
+:::
+
+## 1. Regresión simple: la recta {#simple}
+
+En el tema 3 mediste con la correlación si dos variables van juntas. La **regresión** da un paso más: dice cuánto cambia, en promedio, una variable (la **respuesta**) cuando cambia otra (la **explicativa**), y permite predecir. Por eso, a diferencia de la correlación, el orden importa: decidir cuál es la respuesta forma parte de la pregunta.
+
+### Una pregunta y un gráfico
+
+¿Cuánto más pesan los pingüinos que tienen la aleta más larga? Antes de ajustar nada, mira los datos:
+
+```{r}
+#| fig-height: 3.5
+#| fig-alt: "Dispersión de la masa corporal frente a la longitud de la aleta de los pingüinos, con una recta azul que sube y su banda gris. La nube sube de forma bastante recta."
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm")
+```
+
+Es el gráfico del tema 2. La nube sube sin curvarse, así que tiene sentido resumirla con una recta: la de `geom_smooth(method = "lm")`, que es la que vas a ajustar ahora.
+
+::: {.callout-note title="Concepto: la recta de regresión"}
+- La recta se escribe *masa* = *a* + *b* × *aleta*.
+- *a* es la **ordenada en el origen** (*intercept*): el valor de la respuesta cuando la explicativa vale 0.
+- *b* es la **pendiente**: cuánto cambia, en promedio, la respuesta por cada unidad más de la explicativa.
+- El **residuo** de cada punto es su distancia vertical a la recta: lo que la recta no explica de ese dato.
+- R calcula la recta por **mínimos cuadrados**: la que hace más pequeña la suma de los residuos al cuadrado.
+:::
+
+### Ajustar el modelo: `lm()`
+
+`lm()` (*linear model*) ajusta la recta. Usa la fórmula del tema 3: a la izquierda del `~` va la respuesta, y a la derecha, la explicativa. Se lee «la masa según la aleta»:
+
+```{r}
+modelo_simple <- lm(body_mass_g ~ flipper_length_mm, data = penguins)
+modelo_simple
+```
+
+`(Intercept)` es la ordenada en el origen, y el número bajo `flipper_length_mm`, la pendiente. La recta es:
+
+*masa* = −5781 + 49.7 × *aleta*
+
+- **La pendiente:** los pingüinos con un milímetro más de aleta pesan, en promedio, unos 50 g más; con diez milímetros más, unos 500 g más.
+- **La ordenada en el origen** sería la masa de un pingüino con una aleta de 0 mm: −5781 g. No tiene sentido biológico, porque las aletas medidas van de 172 a 231 mm, y la recta solo describe ese rango. Sirve para colocar la recta; casi nunca se interpreta.
+
+::: {.callout-warning title="Error frecuente: hablar de la pendiente como de una causa"}
+Evita «cada milímetro de aleta aumenta la masa en 50 g»: suena a que alargar la aleta haría más pesado al pingüino. Con datos observacionales, la regresión describe una **asociación**. Escribe «los pingüinos con un milímetro más de aleta pesan, en promedio, unos 50 g más».
+:::
+
+### La salida completa: `summary()`
+
+`summary()` resume una tabla, como en el tema 1, y también un modelo:
+
+```{r}
+summary(modelo_simple)
+```
+
+**Cómo se lee**, de arriba abajo:
+
+- *Residuals*: un resumen de los residuos. La mediana está cerca de 0 y los valores son parecidos a los dos lados: buena señal.
+- *Coefficients*: una fila por coeficiente. `Estimate` es su valor, y `Std. Error`, su error típico, que mide su incertidumbre. `t value` y `Pr(>|t|)` son la prueba de H~0~: «en la población, este coeficiente vale 0». En la fila de la pendiente, H~0~ es que la masa no tiene relación lineal con la aleta. Aquí, *p* < 0.001.
+- *Residual standard error*: 394 g. Es el tamaño típico de un residuo: al predecir la masa de un pingüino, lo normal es equivocarse en unos ±400 g. Tiene 340 grados de libertad: 342 pingüinos menos los 2 coeficientes.
+- `(2 observations deleted due to missingness)`: dos pingüinos no tienen las medidas y se han quitado.
+- *Multiple R-squared*: el R², 0.759. El *Adjusted R-squared* lo verás en el [bloque 3](#multiple).
+- *F-statistic*: una prueba del modelo entero. En la regresión simple dice lo mismo que la prueba de la pendiente.
+
+### Los coeficientes con su intervalo: `model_parameters()`
+
+`model_parameters()`, de `easystats`, da los mismos coeficientes en una tabla más clara, con su intervalo de confianza del 95 %:
+
+```{r}
+model_parameters(modelo_simple)
+```
+
+En la población, la pendiente estaría entre 46.7 y 52.7 g por milímetro de aleta. Como en el tema 3, el IC informa más que el p-valor solo: dice cuánto, y con qué precisión.
+
+### El R²
+
+::: {.callout-note title="Concepto: el R²"}
+El **R²** es la parte de la variación de la respuesta que va asociada a la explicativa. Aquí, 0.76: el 76 % de las diferencias de masa entre pingüinos va asociado a la longitud de la aleta, y el 24 % restante, a todo lo demás.
+
+- En la regresión simple, el R² es la correlación al cuadrado: con `cor.test()` saldría *r* = 0.87, y 0.87² = 0.76.
+- Un R² alto no demuestra que la recta sea adecuada ni que una variable cause la otra.
+- Un R² bajo no significa que no haya relación: la pendiente puede ser clara aunque los puntos estén muy dispersos.
+:::
+
+### Ejercicios del bloque 1
+
+::: {#ejercicio-4-1 .callout-important title="Ejercicio 4.1 · Altura y diámetro"}
+**Interpreta.** `sweetgum` tiene 39 árboles de *Liquidambar styraciflua* apeados en Texas. Entre otras cosas, tiene su diámetro normal a 1.37 m del suelo (`dbh_cm`) y su altura total (`height_m`). Igual que los pingüinos, se carga con `data()`, sin `library()`: así no se carga otro paquete que choca con `select()`. `clean_names()`, del tema 1, cambia los puntos de los nombres de las columnas por guiones bajos.
+
+```{r}
+#| eval: false
+data(sweetgum, package = "FAwR")
+arboles <- sweetgum |>
+  janitor::clean_names()
+
+modelo_altura <- lm(height_m ~ dbh_cm, data = arboles)
+summary(modelo_altura)
+model_parameters(modelo_altura)
+```
+
+1. Escribe la ecuación de la recta.
+2. ¿Cuánto más altos son, en promedio, los árboles con 10 cm más de diámetro? ¿Entre qué valores estaría esa diferencia en la población?
+3. ¿Qué significa la ordenada en el origen? ¿Tiene sentido?
+4. ¿Qué parte de la variación de la altura va asociada al diámetro?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Multiplica por 10 la pendiente y también los dos extremos de su IC. Para la pregunta 3, mira entre qué valores están los diámetros con `summary(arboles)`.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-4-1)
+:::
+:::
+
+::: {#ejercicio-4-2 .callout-important title="Ejercicio 4.2 · El pico de los Gentoo, otra vez"}
+**Crea.** En el tema 3 calculaste la correlación entre el largo y el alto del pico de los pingüinos Gentoo: *r* = 0.64.
+
+1. Ajusta la recta del alto del pico (`bill_depth_mm`) según su largo (`bill_length_mm`). ¿Cuánto más alto es, en promedio, el pico por cada milímetro más de largo?
+2. ¿Cuánto vale el R²? Compáralo con *r*².
+3. Ajusta ahora el largo según el alto. ¿Sale la misma recta?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Primero, `filter()` para quedarte con los Gentoo. Si las dos rectas fueran la misma, la segunda pendiente sería 1 dividido entre la primera.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-4-2)
+:::
+:::
+
+## 2. Diagnóstico y predicción {#diagnostico}
+
+Antes de creerte una recta, comprueba que es adecuada para tus datos.
+
+::: {.callout-note title="Concepto: los supuestos de la regresión"}
+1. **Linealidad:** la relación es una recta, no una curva.
+2. **Independencia:** cada observación no depende de las demás. Como en el tema 3, no se comprueba con R: depende de cómo se tomaron los datos.
+3. **Normalidad de los residuos.**
+4. **Varianza constante** (homocedasticidad): los residuos tienen la misma anchura a lo largo de toda la recta, sin forma de embudo.
+
+Además, conviene que ningún punto **influyente** decida él solo cómo es la recta. Si los supuestos fallan, los coeficientes pueden estar sesgados, y los IC y los p-valores, equivocados.
+:::
+
+### Todos los gráficos a la vez: `check_model()`
+
+`check_model()`, de `easystats`, dibuja en una sola figura los gráficos de diagnóstico de un modelo:
+
+```{r}
+#| fig-width: 8
+#| fig-height: 8.5
+#| fig-alt: "Cinco paneles de diagnóstico del modelo simple. Las curvas simuladas se parecen a la de los datos; las líneas de linealidad y de varianza son casi planas; todos los puntos quedan dentro de las líneas de Cook; y los puntos de normalidad siguen la línea horizontal."
+check_model(modelo_simple)
+```
+
+Los títulos están en inglés. Cada panel responde a una pregunta:
+
+- ***Posterior Predictive Check***: ¿se parecen los datos que simula el modelo (líneas azules) a los reales (línea verde)? Aquí, sí.
+- ***Linearity***: los residuos frente a los **valores ajustados**, que son lo que predice la recta para cada pingüino. La línea verde debe ser casi plana y horizontal. Si dibuja una curva, la relación no es una recta.
+- ***Homogeneity of Variance***: la misma idea, con el tamaño de los residuos. Si la línea sube o baja con claridad, los residuos se abren en embudo y la varianza no es constante.
+- ***Influential Observations***: ¿hay puntos que tiren demasiado de la recta? Deben quedar dentro de las líneas discontinuas, que marcan la **distancia de Cook**. R numera los más extremos.
+- ***Normality of Residuals***: el gráfico de cuantiles del tema 3, pero girado. Aquí, los puntos deben seguir la línea horizontal.
+
+En este modelo no hay problemas: las líneas son casi planas, los puntos siguen la línea y ninguno es influyente. Ningún modelo con datos reales es perfecto: busca patrones claros, no la perfección.
+
+Si en tu documento los gráficos salen pequeños, añade al bloque `#| fig-width: 8` y `#| fig-height: 8`, como en el tema 2.
+
+### Las comprobaciones, con números
+
+```{r}
+check_normality(modelo_simple)
+check_heteroscedasticity(modelo_simple)
+check_outliers(modelo_simple)
+```
+
+`check_normality()` ya la conoces. `check_heteroscedasticity()` comprueba si la varianza de los residuos es constante a lo largo de la recta: es la versión para regresión de `check_homogeneity()`, que compara grupos. `check_outliers()` busca puntos influyentes con la distancia de Cook. Como en el tema 3, son pruebas: con muchos datos señalan desviaciones sin importancia, y con pocos se les escapan las grandes. Decide mirando también los gráficos.
+
+### Predecir: `predict()`
+
+¿Cuánto pesará un pingüino con una aleta de 190 mm? ¿Y uno de 210 mm? Primero, una tabla con esos valores. `tibble()` crea una tabla nueva: cada argumento es una columna. La columna tiene que llamarse exactamente igual que la explicativa del modelo:
+
+```{r}
+nuevos_pinguinos <- tibble(flipper_length_mm = c(190, 210))
+nuevos_pinguinos
+```
+
+`predict()` recibe el modelo y, en `newdata`, la tabla nueva. Con `interval = "confidence"` añade el intervalo de confianza:
+
+```{r}
+predict(modelo_simple, newdata = nuevos_pinguinos, interval = "confidence")
+```
+
+Hay una fila por aleta. `fit` es la predicción, y `lwr` y `upr`, los límites inferior y superior del intervalo. La masa **media** de los pingüinos con una aleta de 190 mm estaría entre 3606 y 3713 g. Con `interval = "prediction"`:
+
+```{r}
+predict(modelo_simple, newdata = nuevos_pinguinos, interval = "prediction")
+```
+
+La predicción es la misma, pero el intervalo es mucho más ancho: un pingüino **concreto** con una aleta de 190 mm pesaría entre 2882 y 4437 g.
+
+::: {.callout-note title="Concepto: intervalo de confianza o de predicción"}
+- El **de confianza** responde «¿dónde está la recta?»: la media de todos los individuos con ese valor de la explicativa. Es la banda gris de `geom_smooth()`.
+- El **de predicción** responde «¿dónde caerá un individuo nuevo?». Es más ancho, porque suma la variación entre individuos, los ±400 g del *Residual standard error*.
+
+Para un árbol, una planta o una parcela concretos, usa el de predicción.
+:::
+
+::: {.callout-warning title="Error frecuente: predecir fuera del rango de los datos"}
+La recta da un número para cualquier aleta, aunque no tenga sentido:
+
+```{r}
+predict(modelo_simple, newdata = tibble(flipper_length_mm = c(150, 100)))
+```
+
+Una aleta de 150 mm daría 1672 g, y una de 100 mm, −812 g: una masa negativa. Las aletas medidas van de 172 a 231 mm, y fuera de ese rango nada garantiza que la relación siga siendo una recta. Predecir fuera del rango se llama **extrapolar**: evítalo.
+:::
+
+### Ejercicios del bloque 2
+
+::: {#ejercicio-4-3 .callout-important title="Ejercicio 4.3 · El diagnóstico de las plántulas"}
+**Interpreta.** El modelo de la masa seca del tallo (`stem_dry_mass`, en gramos) según su longitud (`stem_length`, en milímetros), en las plántulas de arce de 2003:
+
+```{r}
+#| eval: false
+data(hbr_maples, package = "lterdatasampler")
+
+arces_2003 <- hbr_maples |>
+  filter(year == 2003)
+
+modelo_tallo <- lm(stem_dry_mass ~ stem_length, data = arces_2003)
+check_model(modelo_tallo)
+check_normality(modelo_tallo)
+check_heteroscedasticity(modelo_tallo)
+```
+
+1. ¿Se cumplen los supuestos? ¿En qué paneles lo ves?
+2. ¿Te fiarías del IC y del p-valor de la pendiente?
+3. Las plántulas se tomaron en transectos, 20 en cada uno. ¿Son independientes?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Fíjate sobre todo en *Normality of Residuals* y en *Posterior Predictive Check*. Para la pregunta 3, recuerda el ejercicio 3.2.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-4-3)
+:::
+:::
+
+::: {#ejercicio-4-4 .callout-important title="Ejercicio 4.4 · La altura de un árbol que no has medido"}
+**Predice y crea.** Parte del modelo de la altura del ejercicio 4.1.
+
+1. **Antes de ejecutar nada:** para un árbol de 30 cm de diámetro, ¿qué intervalo será más ancho, el de confianza o el de predicción? ¿Por qué?
+2. Calcula la altura que predice el modelo para árboles de 30 y 50 cm de diámetro, con los dos intervalos.
+3. Un compañero quiere usar el modelo para un árbol de 100 cm. ¿Qué le dirías?
+
+::: {.callout-tip collapse="true" title="Pista"}
+La tabla nueva es `tibble(dbh_cm = c(30, 50))`. Para la pregunta 3, mira el diámetro y la altura máximos de los árboles medidos.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-4-4)
+:::
+:::
+
+## 3. Regresión múltiple {#multiple}
+
+La masa de un pingüino no depende solo de su aleta. ¿Cambia la relación si se tiene en cuenta la especie?
+
+```{r}
+#| fig-height: 3.5
+#| fig-alt: "Dispersión de la masa frente a la aleta con un color por especie. Los Adelie y los Chinstrap se mezclan abajo a la izquierda; los Gentoo forman un grupo aparte arriba a la derecha."
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g, colour = species)) +
+  geom_point(alpha = 0.6)
+```
+
+Cada especie ocupa su zona: los Gentoo tienen las aletas más largas y pesan más. Parte de la pendiente del bloque 1 puede reflejar diferencias entre especies, no solo entre pingüinos con aletas distintas.
+
+::: {.callout-note title="Concepto: varias explicativas"}
+- La **regresión múltiple** tiene varias explicativas: *masa* = *a* + *b*~1~ × *aleta* + *b*~2~ × …
+- Cada coeficiente es el cambio medio de la respuesta por cada unidad más de su variable, **a igualdad de las demás**.
+- Una explicativa también puede ser una categoría, como la especie. R toma un nivel como **referencia**, el primero (aquí, Adelie, por orden alfabético), y da un coeficiente para cada uno de los demás: cuánto se diferencian de la referencia, a igualdad de las otras variables.
+:::
+
+### Ajustar el modelo
+
+En la fórmula, las explicativas se separan con `+`. No significa sumarlas, sino «y también»:
+
+```{r}
+modelo_especie <- lm(body_mass_g ~ flipper_length_mm + species, data = penguins)
+model_parameters(modelo_especie)
+```
+
+- `flipper length mm`: a igualdad de especie, los pingüinos con un milímetro más de aleta pesan, en promedio, unos 41 g más (IC: de 35 a 47 g). Con el modelo simple eran 50 g: una parte de aquella pendiente reflejaba las diferencias entre especies.
+- `species [Chinstrap]`: con la misma aleta, los Chinstrap pesan unos 207 g menos que los Adelie (IC: de 93 a 320 g menos).
+- `species [Gentoo]`: con la misma aleta, los Gentoo pesan unos 267 g más que los Adelie (IC: de 79 a 454 g más).
+- `(Intercept)`: un Adelie con una aleta de 0 mm. Como antes, no se interpreta.
+
+Este modelo supone que la pendiente de la aleta es la misma en las tres especies: tres rectas paralelas. Permitir pendientes distintas queda fuera de este curso.
+
+Comprueba también los supuestos del modelo múltiple, con `check_model(modelo_especie)`, como en el bloque 2. Aquí se cumplen.
+
+### Comparar modelos: `anova()` y `compare_performance()`
+
+¿Mejora el modelo al añadir la especie? Con dos modelos, `anova()` hace una prueba F. H~0~: el modelo grande no explica más que el pequeño.
+
+```{r}
+anova(modelo_simple, modelo_especie)
+```
+
+`Pr(>F)` es el p-valor: *p* < 0.001, así que la especie añade información. Solo se pueden comparar así modelos **anidados**, en los que el grande tiene todas las variables del pequeño, y ajustados **con los mismos datos**. No confundas `anova()` con `aov()`, el ANOVA del tema 3: aunque el nombre se parezca, aquí compara dos modelos.
+
+`compare_performance()`, de `easystats`, pone los dos modelos uno al lado del otro:
+
+```{r}
+compare_performance(modelo_simple, modelo_especie)
+```
+
+- `R2` siempre sube al añadir variables, aunque no sirvan para nada. Para comparar modelos, usa `R2 (adj.)`, el **R² ajustado**, que penaliza las variables que no aportan.
+- `AIC`: cuanto menor, mejor. Como orientación, una diferencia de más de 2 puntos ya favorece al modelo con el AIC más bajo. `weights` reparte el apoyo entre los modelos, de 0 a 1: aquí, casi todo es para el de la especie. `AICc` y `BIC` son variantes del AIC.
+- `RMSE` y `Sigma` son el error típico de las predicciones, en gramos.
+
+Todo apunta en la misma dirección. El R² sube poco, de 0.76 a 0.78, pero la pendiente de la aleta cambia: para interpretarla, la especie importa.
+
+::: {.callout-warning title="Error frecuente: meter todas las variables «por si acaso»"}
+Con muchas variables y pocos datos, el modelo se ajusta al azar de tu muestra y no a la población. Como orientación, ten al menos 10-20 observaciones independientes por cada coeficiente. Elige las variables por tu pregunta y por lo que sabes del sistema, antes de mirar los resultados.
+:::
+
+### La colinealidad: `check_collinearity()`
+
+Cuando dos explicativas están muy correlacionadas entre sí, el modelo no sabe a cuál atribuir los cambios de la respuesta. Es la **colinealidad**: los coeficientes se vuelven inestables, sus IC se ensanchan, y pueden incluso cambiar de signo.
+
+```{r}
+check_collinearity(modelo_especie)
+```
+
+El **VIF** (*variance inflation factor*, factor de inflación de la varianza) dice cuánto aumenta la incertidumbre de cada coeficiente por su correlación con las demás explicativas. Un VIF de 1 significa que no hay correlación; por debajo de 5, la colinealidad es baja (*Low Correlation*); de 5 a 10, moderada; y por encima de 10, alta. Son umbrales orientativos.
+
+Aquí, 4.5: la aleta y la especie están relacionadas, porque los Gentoo tienen las aletas más largas, pero el modelo puede separar la parte de cada una. Qué hacer cuando el VIF es alto lo verás en el [trabajo para casa](#casa). Con un modelo múltiple, `check_model()` añade un panel *Collinearity* con estos VIF.
+
+### Ejercicios del bloque 3
+
+::: {#ejercicio-4-5 .callout-important title="Ejercicio 4.5 · La aleta y el sexo de los Gentoo"}
+**Completa** los huecos (`____`) para comparar dos modelos de la masa de los Gentoo: uno con la aleta y otro con la aleta y el sexo.
+
+```{r}
+#| eval: false
+gentoo <- penguins |>
+  filter(species == "Gentoo") |>
+  drop_na(sex)
+
+modelo_aleta_gentoo <- lm(body_mass_g ~ ____, data = gentoo)
+modelo_sexo_gentoo <- lm(body_mass_g ~ ____ + ____, data = gentoo)
+
+model_parameters(____)
+anova(modelo_aleta_gentoo, ____)
+compare_performance(____, ____)
+```
+
+1. Con la misma aleta, ¿cuánto más pesan los machos que las hembras?
+2. ¿Cómo cambia la pendiente de la aleta al añadir el sexo? ¿Por qué?
+3. ¿Qué modelo elegirías?
+
+::: {.callout-tip collapse="true" title="Pista"}
+La columna del sexo es `sex`. `drop_na(sex)` hace que los dos modelos usen los mismos pingüinos, que es lo que necesita `anova()`. Para la pregunta 2, piensa qué sexo tiene las aletas más largas.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-4-5)
+:::
+:::
+
+::: {#ejercicio-4-6 .callout-important title="Ejercicio 4.6 · ¿Menos volumen en los árboles altos?"}
+**Interpreta.** El modelo del volumen del fuste (`vol_m3`) según el diámetro y la altura:
+
+```{r}
+#| eval: false
+data(sweetgum, package = "FAwR")
+arboles <- sweetgum |>
+  janitor::clean_names()
+
+modelo_volumen <- lm(vol_m3 ~ dbh_cm + height_m, data = arboles)
+model_parameters(modelo_volumen)
+check_collinearity(modelo_volumen)
+```
+
+1. ¿Qué signo tiene el coeficiente de la altura? ¿Significa que los árboles más altos tienen menos volumen?
+2. Calcula la correlación entre el diámetro y la altura con `cor.test()`, como en el tema 3. ¿Qué tiene que ver con la pregunta 1?
+3. ¿Qué dice el VIF?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Recuerda cómo se lee un coeficiente en un modelo múltiple: «a igualdad de las demás». Comprueba también la correlación entre el volumen y la altura.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-4-6)
+:::
+:::
+
+## 4. El informe completo en Quarto {#informe}
+
+Un análisis termina cuando otra persona puede leerlo. En el trabajo para casa del tema 2 hiciste un primer informe, con `echo: false` en la cabecera. Ahora le faltan tres cosas: figuras y tablas **numeradas**, citadas en el texto, y números que **escribe R**.
+
+### Las partes de un informe
+
+1. **Introducción:** la pregunta.
+2. **Datos y métodos:** qué datos, de dónde salen, qué modelo has ajustado y cómo has comprobado sus supuestos.
+3. **Resultados:** figuras, tablas y números, con su IC.
+4. **Conclusiones:** qué significan los resultados y qué límites tienen: independencia, rango de los datos, asociación y no causa.
+
+### Figuras numeradas: `label` y `@fig-`
+
+Para que Quarto numere una figura, el bloque necesita un pie, `fig-cap`, y una **etiqueta**, `label`, que empiece por `fig-`:
+
+```{r}
+#| echo: fenced
+#| label: fig-masa-aleta
+#| fig-cap: "Masa corporal de los pingüinos según la longitud de la aleta, con la recta de regresión y su intervalo de confianza del 95 %."
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm") +
+  labs(x = "Longitud de la aleta (mm)", y = "Masa corporal (g)")
+```
+
+En el texto escribes `@fig-masa-aleta`, y al renderizar, Quarto lo cambia por el número de la figura con un enlace, así: @fig-masa-aleta. Si añades o quitas figuras, los números se actualizan solos.
+
+- La etiqueta empieza siempre por `fig-`.
+- Sin espacios ni tildes: usa letras, números y guiones.
+- Cada etiqueta, una sola vez en el documento.
+
+### Tablas numeradas: `kable()` y `display()`
+
+Las tablas funcionan igual, con `tbl-` en la etiqueta y `tbl-cap` para el título. `kable()` presenta una tabla de R con buen formato. Es del paquete `knitr`, que instalaste con la guía; con `knitr::` delante no hace falta cargarlo. `digits` es el número de decimales, y `col.names`, los nombres de las columnas:
+
+```{r}
+#| echo: fenced
+#| label: tbl-especies
+#| tbl-cap: "Número de pingüinos y masa media de cada especie."
+penguins |>
+  group_by(species) |>
+  summarise(n = n(), masa_media = mean(body_mass_g, na.rm = TRUE)) |>
+  knitr::kable(digits = 0, col.names = c("Especie", "n", "Masa media (g)"))
+```
+
+Para los coeficientes de un modelo, `display()`, de `easystats`, presenta el resultado de `model_parameters()` como una tabla:
+
+```{r}
+#| echo: fenced
+#| label: tbl-modelo
+#| tbl-cap: "Coeficientes del modelo de la masa según la aleta y la especie, con su intervalo de confianza del 95 %. La especie de referencia es Adelie."
+model_parameters(modelo_especie) |>
+  display()
+```
+
+Y en el texto: «la @tbl-especies resume los datos, y la @tbl-modelo, el modelo».
+
+### Números que escribe R: `` `{{r}}` ``
+
+Si copias a mano un número de la salida y después cambias algo en los datos, el texto se queda desactualizado. Es mejor que lo escriba R. Primero, guarda el número en un objeto. `$` extrae una parte del resultado, como en el tema 3:
+
+```{r}
+r2_especie <- summary(modelo_especie)$r.squared
+r2_especie
+```
+
+En el texto, escribe entre comillas invertidas `{{r}}` seguido del código: `` `{{r}} round(100 * r2_especie)` ``. Al renderizar, Quarto lo ejecuta y pone el resultado. Esta frase:
+
+```markdown
+El modelo con la especie explica el `{{r}} round(100 * r2_especie)` %
+de la variación de la masa.
+```
+
+queda así: «El modelo con la especie explica el `{r} round(100 * r2_especie)` % de la variación de la masa».
+
+En un teclado español, la comilla invertida (`` ` ``) está a la derecha de la P: pulsa esa tecla y después la barra espaciadora.
+
+### Un informe de principio a fin
+
+Así queda un informe corto con todo lo anterior. Fíjate en que el primer bloque carga los paquetes, prepara los datos y ajusta el modelo, y en que el texto cita las figuras y las tablas:
+
+````markdown
+---
+title: "Masa y aleta en tres especies de pingüino"
+author: "Tu nombre"
+format: html
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{{r}}
+library(tidyverse)
+library(easystats)
+data(penguins, package = "palmerpenguins")
+
+modelo_especie <- lm(body_mass_g ~ flipper_length_mm + species, data = penguins)
+r2_especie <- summary(modelo_especie)$r.squared
+```
+
+## Introducción
+
+¿Pesan más los pingüinos con la aleta más larga, también dentro de cada especie?
+
+## Datos y métodos
+
+Se midieron 344 pingüinos de tres especies en el archipiélago de Palmer
+(Antártida) entre 2007 y 2009 (Horst et al., 2020). Se ajustó un modelo
+lineal de la masa corporal según la longitud de la aleta y la especie,
+y se comprobaron sus supuestos con `check_model()`.
+
+## Resultados
+
+Los pingüinos con la aleta más larga pesan más (@fig-masa-aleta).
+A igualdad de especie, cada milímetro más de aleta se asocia a unos 41 g
+más de masa (@tbl-modelo). El modelo explica el `{{r}} round(100 * r2_especie)` %
+de la variación de la masa.
+
+```{{r}}
+#| label: fig-masa-aleta
+#| fig-cap: "Masa corporal según la longitud de la aleta."
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g, colour = species)) +
+  geom_point(alpha = 0.6) +
+  labs(x = "Longitud de la aleta (mm)", y = "Masa corporal (g)", colour = "Especie")
+```
+
+```{{r}}
+#| label: tbl-modelo
+#| tbl-cap: "Coeficientes del modelo, con su intervalo de confianza del 95 %."
+model_parameters(modelo_especie) |>
+  display()
+```
+
+## Conclusiones
+
+En estos datos, la masa va asociada a la longitud de la aleta, también
+dentro de cada especie. Son datos observacionales: el modelo describe
+una asociación, no una causa, y solo vale para aletas de 172 a 231 mm.
+````
+
+::: {.chuleta}
+[![](img/T4_chuleta_quarto.png){fig-alt="Primera página de la chuleta de Quarto."}](https://rstudio.github.io/cheatsheets/quarto.pdf)
+
+**Chuleta de Quarto** (en inglés). La primera página muestra, con un ejemplo de pingüinos, un documento con su cabecera, un bloque con `label` y `fig-cap`, y el resultado con la figura citada en el texto. La segunda resume las opciones de los bloques, como `echo`, `eval` e `include`. Haz clic en la imagen para abrir el PDF.
+:::
+
+### Ejercicios del bloque 4
+
+::: {#ejercicio-4-7 .callout-important title="Ejercicio 4.7 · Numera y cita"}
+**Completa.** En tu documento `clase_4`, añade la figura y la tabla del modelo de la altura del ejercicio 4.1, numeradas y citadas en el texto, y escribe el R² con código. Rellena los huecos y pulsa [Render]{.ui}:
+
+````markdown
+```{{r}}
+#| label: ____
+#| fig-cap: "Altura total de los árboles según su diámetro normal."
+ggplot(arboles, aes(x = dbh_cm, y = height_m)) +
+  geom_point() +
+  geom_smooth(method = "lm")
+```
+
+```{{r}}
+#| label: ____
+#| ____: "Coeficientes del modelo de la altura según el diámetro."
+model_parameters(modelo_altura) |>
+  display()
+```
+
+```{{r}}
+r2_altura <- summary(modelo_altura)$r.squared
+```
+
+Los árboles con más diámetro son más altos (____), y el diámetro
+explica el `{{r}} ____` % de la variación de la altura (____).
+````
+
+::: {.callout-tip collapse="true" title="Pista"}
+Las etiquetas empiezan por `fig-` y `tbl-`. El título de una tabla va en `tbl-cap`. Para escribir el porcentaje, mira cómo se hizo con `r2_especie`.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-4-7)
+:::
+:::
+
+::: {#ejercicio-4-8 .callout-important title="Ejercicio 4.8 · Una figura sin número"}
+**Arregla.** Al renderizar este trozo de informe, en el texto sale `?@fig-masa-gentoo` en lugar del número de la figura, y en lugar del porcentaje aparece el código `round(100 * r2_gentoo)`. En la pestaña [Background Jobs]{.ui}, donde Quarto va informando del *Render*, verás además el aviso `WARNING: Unable to resolve crossref @fig-masa-gentoo`. Encuentra los dos errores.
+
+````markdown
+```{{r}}
+gentoo <- penguins |>
+  filter(species == "Gentoo")
+modelo_gentoo <- lm(body_mass_g ~ flipper_length_mm, data = gentoo)
+r2_gentoo <- summary(modelo_gentoo)$r.squared
+```
+
+```{{r}}
+#| label: masa-gentoo
+#| fig-cap: "Masa corporal según la longitud de la aleta en los pingüinos Gentoo."
+ggplot(gentoo, aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point() +
+  geom_smooth(method = "lm")
+```
+
+En los Gentoo, la masa va asociada a la aleta (@fig-masa-gentoo).
+La aleta explica el `round(100 * r2_gentoo)` % de la variación de la masa.
+````
+
+::: {.callout-tip collapse="true" title="Pista"}
+Compara la etiqueta del bloque con la referencia del texto. Y mira qué falta al principio del código que debería escribir el porcentaje.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-4-8)
+:::
+:::
+
+## Repaso general: de los datos al informe {#repaso}
+
+Con este tema has recorrido el camino completo de un análisis. Este es el orden, y dónde está cada paso:
+
+| Paso | Pregunta que te haces | Herramientas | Tema |
+|:-----|:----------------------|:-------------|:----:|
+| 1. Organizar | ¿Dónde están mis datos y mi código? | Proyecto, documento de Quarto | 0 y 1 |
+| 2. Importar y limpiar | ¿Qué es cada fila? ¿Faltan datos? | `read_excel()`, `clean_names()`, `filter()`, `mutate()`, `drop_na()` | 1 |
+| 3. Describir | ¿Cómo se reparten mis datos? ¿Hay atípicos? | `group_by()`, `summarise()`, `ggplot()` | 1 y 2 |
+| 4. Elegir el análisis | ¿Comparo grupos, estimo una proporción o relaciono variables? | `t.test()`, `aov()`, `binom.test()`, `cor.test()`, `lm()` | 3 y 4 |
+| 5. Comprobar los supuestos | ¿Puedo fiarme del resultado? | `check_model()`, `check_normality()`, `check_collinearity()` | 3 y 4 |
+| 6. Interpretar | ¿Cuánto, y con qué incertidumbre? | IC, tamaño del efecto, R² | 3 y 4 |
+| 7. Comunicar | ¿Lo entendería otra persona? | Quarto: figuras y tablas numeradas, números escritos por R | 2 y 4 |
+
+: {tbl-colwidths="[17,30,41,12]"}
+
+Y cuatro ideas que valen para cualquier análisis:
+
+- **La unidad experimental y la independencia** se deciden al diseñar el muestreo. Ningún análisis las arregla después.
+- **Con datos observacionales, asociación, no causa.**
+- **«No significativo» no significa «sin efecto».** Da siempre el tamaño del efecto o el coeficiente, con su IC.
+- **Ejecuta en orden y pulsa [Render]{.ui} a menudo.** Si el documento se renderiza de principio a fin, otra persona, o tú dentro de un año, podrá repetir el análisis.
+
+## Resumen de la clase {#resumen}
+
+| Código | Para qué sirve |
+|:-------|:---------------|
+| `lm(respuesta ~ explicativa)` | Ajustar una regresión lineal simple |
+| `lm(respuesta ~ explicativa_1 + explicativa_2)` | Ajustar una regresión múltiple |
+| `summary()` | Salida completa del modelo: coeficientes, p-valores y R² |
+| `model_parameters()` | Coeficientes con su IC del 95 % |
+| `check_model()` | Todos los gráficos de diagnóstico |
+| `check_heteroscedasticity()`, `check_outliers()` | Comprobar la varianza constante y los puntos influyentes |
+| `tibble()` | Crear una tabla nueva |
+| `predict(…, interval = "confidence")` | Predecir la media, con su IC |
+| `predict(…, interval = "prediction")` | Predecir un individuo nuevo, con su intervalo de predicción |
+| `anova(modelo_1, modelo_2)` | Comparar dos modelos anidados |
+| `compare_performance()` | Comparar modelos: R² ajustado, AIC y error |
+| `check_collinearity()` | Detectar la colinealidad con el VIF |
+| `#| label: fig-…` y `#| fig-cap` | Numerar una figura y ponerle pie |
+| `#| label: tbl-…` y `#| tbl-cap` | Numerar una tabla y ponerle título |
+| `@fig-…`, `@tbl-…` | Citar una figura o una tabla en el texto |
+| `knitr::kable()`, `display()` | Presentar una tabla o los coeficientes de un modelo |
+| `` `{{r}} código` `` | Escribir en el texto un número calculado por R |
+
+: {tbl-colwidths="[45,55]"}
+
+## Errores frecuentes {#errores}
+
+| Mensaje | Qué significa | Cómo se arregla |
+|:--------|:--------------|:----------------|
+| `(2 observations deleted due to missingness)` | No es un error: se han quitado las filas con datos faltantes | Comprueba cuántos datos quedan |
+| `models were not all fitted to the same size of dataset` | `anova()` compara modelos ajustados con filas distintas, porque cada uno pierde datos faltantes diferentes | Quita antes los faltantes de todas las variables con `drop_na()` y ajusta los dos modelos con esa tabla |
+| `object 'flipper_length_mm' not found` al usar `predict()` | La columna de la tabla nueva no se llama como la explicativa | Usa exactamente el mismo nombre |
+| `Coefficients: (1 not defined because of singularities)` y un `NA` | Dos explicativas dicen lo mismo: colinealidad perfecta | Quita una de las dos |
+| Una predicción absurda, como una masa negativa | Estás prediciendo fuera del rango de los datos | Predice solo dentro del rango |
+| `?@fig-…` en el HTML y `WARNING: Unable to resolve crossref` | La etiqueta no empieza por `fig-`, o no coincide con la del texto | Revisa la etiqueta y la referencia |
+| Sale el código en vez del número | Falta `{{r}}` en el código en línea | Escribe `` `{{r}} código` `` |
+| `Heteroscedasticity (non-constant error variance) detected` | La varianza de los residuos no es constante | Mira el gráfico; si el embudo es claro, prueba con logaritmos (trabajo para casa) |
+
+: {tbl-colwidths="[34,32,34]"}
+
+## Trabajo para casa {#casa}
+
+**Tiempo estimado: 90 min.** Aquí se explica, con el mismo detalle que en clase, lo que no ha dado tiempo a desarrollar. Sigue en tu proyecto `curso_r`, en un documento nuevo, y ejecuta los ejemplos bloque a bloque. Empieza cargando `tidyverse`, `easystats` y `penguins`, y vuelve a crear `modelo_especie`, del bloque 3. Cada ejercicio carga los demás datos que necesita.
+
+### A. Cuando la relación es una curva: los logaritmos
+
+El volumen de un árbol crece más deprisa que su diámetro, porque depende de la sección, y la sección crece con el cuadrado del diámetro:
+
+```{r}
+#| fig-height: 3.5
+#| fig-alt: "Dispersión del volumen del fuste frente al diámetro de los 39 árboles, con una recta. Los puntos forman una curva que sube cada vez más deprisa: quedan por encima de la recta en los extremos y por debajo en el centro."
+data(sweetgum, package = "FAwR")
+arboles <- sweetgum |>
+  janitor::clean_names()
+
+ggplot(arboles, aes(x = dbh_cm, y = vol_m3)) +
+  geom_point() +
+  geom_smooth(method = "lm")
+```
+
+Los puntos se curvan: quedan por encima de la recta en los extremos y por debajo en el centro. El diagnóstico lo confirma:
+
+```{r}
+#| fig-width: 8
+#| fig-height: 8.5
+#| fig-alt: "Paneles de diagnóstico del modelo lineal del volumen. En Linearity, la línea verde dibuja una U muy marcada; en Posterior Predictive Check, el modelo simula volúmenes negativos."
+modelo_volumen_lineal <- lm(vol_m3 ~ dbh_cm, data = arboles)
+check_model(modelo_volumen_lineal)
+```
+
+El panel *Linearity* dibuja una U, y el *Posterior Predictive Check* simula volúmenes negativos. El R² es alto, 0.95 (compruébalo con `summary()`), pero el modelo está mal. Mira lo que predice para árboles de 15 y 40 cm de diámetro, los dos dentro del rango de los datos:
+
+```{r}
+predict(modelo_volumen_lineal, newdata = tibble(dbh_cm = c(15, 40)))
+```
+
+Para el árbol de 15 cm, un volumen negativo.
+
+Los **logaritmos** convierten muchas curvas en rectas. `log()` calcula el logaritmo natural, y se puede escribir directamente en la fórmula y en el gráfico:
+
+```{r}
+#| fig-height: 3.5
+#| fig-alt: "Dispersión del logaritmo del volumen frente al logaritmo del diámetro, con una recta. Los puntos siguen la recta muy de cerca."
+ggplot(arboles, aes(x = log(dbh_cm), y = log(vol_m3))) +
+  geom_point() +
+  geom_smooth(method = "lm")
+```
+
+```{r}
+#| message: true
+modelo_volumen_log <- lm(log(vol_m3) ~ log(dbh_cm), data = arboles)
+model_parameters(modelo_volumen_log)
+check_normality(modelo_volumen_log)
+check_heteroscedasticity(modelo_volumen_log)
+```
+
+Ahora los puntos siguen la recta y los supuestos se cumplen. Compruébalo también con `check_model(modelo_volumen_log)`. El aviso bajo la tabla dice que la respuesta está en logaritmos; enseguida verás cómo interpretarla.
+
+**Cómo se interpreta** un modelo con las dos variables en logaritmos: la pendiente, 2.23 (IC: de 2.15 a 2.31), dice que un diámetro un 1 % mayor va asociado a un volumen un 2.2 % mayor, aproximadamente. Para cambios grandes, eleva el cambio del diámetro a la pendiente: con el doble de diámetro, el volumen se multiplica por 2^2.23^:
+
+```{r}
+2^2.23
+```
+
+Casi cinco veces más volumen.
+
+**Para predecir**, `predict()` devuelve el logaritmo del volumen. `exp()`, la operación contraria a `log()`, lo devuelve a metros cúbicos:
+
+```{r}
+prediccion_log <- predict(modelo_volumen_log, newdata = tibble(dbh_cm = 40), interval = "prediction")
+exp(prediccion_log)
+```
+
+Para un diámetro de 40 cm, el modelo predice unos 1.5 m³, y un árbol concreto tendría entre 1.2 y 1.9 m³. La recta del modelo lineal daba 1.9 m³. En rigor, al deshacer el logaritmo se obtiene la mediana, no la media; con residuos tan pequeños como estos, la diferencia apenas se nota.
+
+Y si la respuesta está en logaritmos y una explicativa es una categoría, `exp()` de su coeficiente dice por cuánto se **multiplica** la respuesta respecto a la referencia: un coeficiente de 0.30 da `exp(0.30)` = 1.35, es decir, un 35 % más.
+
+::: {.callout-warning title="Error frecuente: comparar el R² o el AIC de respuestas distintas"}
+El R² del modelo con logaritmos, 0.99, se refiere a la variación del logaritmo del volumen, no del volumen. No se puede comparar con el 0.95 del modelo lineal, y lo mismo pasa con el AIC. Elige entre los dos por el diagnóstico y por el sentido de sus predicciones.
+:::
+
+Los logaritmos suelen ir bien cuando la relación es una curva que sube cada vez más deprisa (como el volumen y el diámetro), o cuando los residuos se abren en embudo. Solo valen para valores mayores que 0.
+
+### B. ¿Qué explicativa pesa más? Los coeficientes estandarizados
+
+En un modelo múltiple, cada coeficiente está en las unidades de su variable: gramos por milímetro de aleta, gramos por milímetro de alto del pico… No se pueden comparar directamente. Los **coeficientes estandarizados** los ponen todos en la misma escala: cuántas desviaciones típicas cambia la respuesta cuando la explicativa cambia una desviación típica, a igualdad de las demás.
+
+Sin columnas, `drop_na()` quita las filas que tienen algún dato faltante en cualquier columna:
+
+```{r}
+gentoo_completos <- penguins |>
+  filter(species == "Gentoo") |>
+  drop_na()
+
+modelo_gentoo <- lm(body_mass_g ~ flipper_length_mm + bill_length_mm + bill_depth_mm, data = gentoo_completos)
+model_parameters(modelo_gentoo)
+standardize_parameters(modelo_gentoo)
+```
+
+Los tres coeficientes estandarizados están entre 0.2 y 0.4, y sus IC se solapan mucho: las tres medidas van asociadas a la masa, pero con estos datos no se puede decir cuál pesa más. Antes de ordenar las variables por su coeficiente estandarizado, ten en cuenta que:
+
+- dependen de cuánto varía cada variable en tu muestra: una variable que apenas varía tendrá un coeficiente pequeño;
+- con colinealidad, son inestables;
+- «pesa más» se refiere a la asociación en estos datos, no a una causa.
+
+Otra forma de valorar una variable es comparar, con `anova()`, el modelo completo con el modelo sin esa variable.
+
+### C. Colinealidad fuerte y perfecta
+
+Con un VIF por encima de 10, la colinealidad es fuerte. El caso extremo es la **colinealidad perfecta**: una variable se calcula exactamente a partir de otra, como la masa en gramos y en kilos:
+
+```{r}
+pinguinos_kg <- penguins |>
+  mutate(body_mass_kg = body_mass_g / 1000)
+
+modelo_doble_masa <- lm(flipper_length_mm ~ body_mass_g + body_mass_kg, data = pinguinos_kg)
+summary(modelo_doble_masa)
+```
+
+`(1 not defined because of singularities)` y el `NA` avisan de que las dos variables dicen exactamente lo mismo: R no puede repartir la relación entre ellas y deja una fuera. La solución es quitar una.
+
+Si la colinealidad es fuerte, pero no perfecta:
+
+- quita una de las variables que miden casi lo mismo;
+- o combínalas en una sola, por ejemplo una razón entre ellas;
+- o, si solo quieres predecir dentro del rango de los datos, déjalas: la colinealidad estropea la interpretación de los coeficientes, pero no las predicciones.
+
+### D. Primero tu interpretación, después `report()`
+
+Igual que en el tema 3, `report()` escribe en inglés un párrafo con el modelo. **Escribe antes tu propia interpretación** y úsalo solo para comprobar que no se te ha escapado nada:
+
+```{r}
+report(modelo_especie)
+```
+
+Fíjate en que llama *effect* («efecto») a cada coeficiente. Con datos observacionales, escribe «asociación». `report()` tampoco sabe si tus datos son independientes, ni en qué rango vale el modelo.
+
+### E. Un análisis completo, de los datos al informe
+
+1. **La pregunta**, antes de mirar los datos: cuál es la respuesta y cuáles las explicativas.
+2. **Los datos** (tema 1): impórtalos, límpialos y decide cuál es la unidad experimental. ¿Son independientes?
+3. **El gráfico** (tema 2): ¿recta o curva? ¿Hay grupos?
+4. **El modelo:** empieza por el más sencillo que responda a la pregunta.
+5. **El diagnóstico:** si falla, transforma o cambia de modelo, y vuelve a comprobarlo.
+6. **La comparación**, si hace falta: pocos modelos, elegidos por la pregunta.
+7. **La interpretación:** coeficientes con su IC y en sus unidades, R², sin lenguaje causal y dentro del rango.
+8. **El informe** en Quarto: figuras y tablas numeradas, números escritos por R. Escribe tu interpretación antes de mirar `report()`.
+
+### Ejercicios para casa
+
+::: {#ejercicio-4-9 .callout-important title="Ejercicio 4.9 · Plántulas en logaritmos"}
+**Crea.** En el ejercicio 4.3, los supuestos del modelo de la masa del tallo no se cumplían.
+
+1. Dibuja la masa del tallo frente a su longitud, con las dos variables en logaritmos.
+2. Ajusta el modelo con las dos variables en logaritmos y comprueba de nuevo los supuestos.
+3. ¿Cuánto más pesa, en promedio, el tallo de una plántula un 10 % más larga?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Carga `hbr_maples` y vuelve a crear `arces_2003`, como en el ejercicio 4.3. Un 10 % más largo es multiplicar la longitud por 1.1: eleva 1.1 a la pendiente.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-4-9)
+:::
+:::
+
+::: {#ejercicio-4-10 .callout-important title="Ejercicio 4.10 · El volumen, en logaritmos"}
+**Interpreta.** Vuelve a la pregunta del ejercicio 4.6, ahora con logaritmos:
+
+```{r}
+#| eval: false
+data(sweetgum, package = "FAwR")
+arboles <- sweetgum |>
+  janitor::clean_names()
+
+modelo_vol_diametro <- lm(log(vol_m3) ~ log(dbh_cm), data = arboles)
+modelo_vol_ambas <- lm(log(vol_m3) ~ log(dbh_cm) + log(height_m), data = arboles)
+
+model_parameters(modelo_vol_ambas)
+anova(modelo_vol_diametro, modelo_vol_ambas)
+compare_performance(modelo_vol_diametro, modelo_vol_ambas)
+check_collinearity(modelo_vol_ambas)
+```
+
+1. ¿Qué signo tiene ahora el coeficiente de la altura? Compáralo con el del ejercicio 4.6.
+2. ¿Mejora el modelo al añadir la altura?
+3. ¿Qué dice el VIF? ¿Te impide interpretar los coeficientes?
+
+::: {.callout-tip collapse="true" title="Pista"}
+En el ejercicio 4.6, el modelo era lineal, y en el apartado A viste que el volumen no crece en línea recta con el diámetro.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-4-10)
+:::
+:::
+
+::: {#ejercicio-4-11 .callout-important title="Ejercicio 4.11 · Un coeficiente que no sale"}
+**Arregla.** Este modelo da `NA` en uno de los coeficientes. ¿Por qué? Arréglalo.
+
+```{r}
+#| eval: false
+modelo_diametros <- lm(vol_m3 ~ dbh_cm + dbh_in, data = arboles)
+summary(modelo_diametros)
+```
+
+::: {.callout-tip collapse="true" title="Pista"}
+Mira qué mide cada columna en la ayuda de los datos: `?FAwR::sweetgum`.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-4-11)
+:::
+:::
+
+::: {#ejercicio-4-12 .callout-important title="Ejercicio 4.12 · ¿Qué medida pesa más en los Chinstrap?"}
+**Crea.** Con los pingüinos Chinstrap:
+
+1. Ajusta un modelo de la masa según la aleta, el largo del pico y el alto del pico.
+2. Calcula sus coeficientes estandarizados. ¿Cuál es el mayor? ¿Puedes asegurar que esa medida es la que más pesa?
+3. ¿Hay colinealidad?
+
+::: {.callout-tip collapse="true" title="Pista"}
+Sigue el ejemplo de los Gentoo del apartado B, cambiando la especie. Fíjate en los IC, no solo en los coeficientes.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-4-12)
+:::
+:::
+
+::: {#ejercicio-4-13 .callout-important title="Ejercicio 4.13 · Tu primer informe completo"}
+**Crea** un documento de Quarto nuevo, `informe_arces.qmd`, que responda a esta pregunta: en las plántulas de arce de 2003, ¿cómo se relaciona la masa seca del tallo con su longitud? A igual longitud, ¿difiere la masa entre las dos cuencas?
+
+El informe debe tener:
+
+1. Una cabecera con `echo: false`, y las cuatro partes de un informe.
+2. Un modelo con las dos variables en logaritmos, como en el ejercicio 4.9, y la cuenca (`watershed`) como segunda explicativa. Compáralo con el modelo sin la cuenca y comprueba sus supuestos.
+3. Una figura numerada: la dispersión en logaritmos, con un color por cuenca.
+4. Una tabla numerada con los coeficientes.
+5. La figura y la tabla citadas en el texto, y el R² escrito por R.
+6. Tu interpretación, con los coeficientes en sus unidades y con su IC, y los límites del análisis.
+7. Al final, y solo después de escribir tu interpretación, compárala con la de `report()`.
+
+::: {.callout-tip collapse="true" title="Pista"}
+Usa como plantilla el informe de los pingüinos del bloque 4. Para interpretar el coeficiente de la cuenca, mira el final del apartado A. Para los límites, recuerda los ejercicios 3.2 y 3.11: los transectos y una sola cuenca tratada.
+:::
+
+::: {.ir}
+[Ir a la solución](#solucion-4-13)
+:::
+:::
+
+## Antes de analizar tus datos {#tus-datos}
+
+Piensa en la base de datos de tu trabajo y responde por escrito.
+
+1. ¿Cuál es tu variable respuesta, y cuáles las explicativas? ¿Por qué en ese orden y no en el contrario?
+2. ¿Qué forma tiene la relación en un gráfico: una recta, una curva, grupos separados?
+3. ¿Están correlacionadas entre sí tus variables explicativas?
+4. ¿Cuántas observaciones independientes tienes por cada coeficiente del modelo?
+5. ¿Para qué valores quieres sacar conclusiones o predecir? ¿Están dentro del rango de tus datos?
+
+## Para profundizar {#profundizar}
+
+- *Fundamentos de ciencia de datos con R*: [Modelización lineal](https://cdr-book.github.io/cap-lm.html), capítulo 15, e [Informes reproducibles con R Markdown y Quarto](https://cdr-book.github.io/cap-120007-informes.html), capítulo 44.
+- *R para la Ciencia de Datos*, 2.ª ed.: [Quarto](https://davidrsch.github.io/r4ds-es/quarto.html), capítulo 28.
+- James, Witten, Hastie y Tibshirani. [*An Introduction to Statistical Learning*](https://www.statlearning.com/), 2.ª ed., con R. Capítulo 3, *Linear Regression* (en inglés; el PDF es gratuito).
+- Documentación de Quarto (en inglés): [referencias cruzadas](https://quarto.org/docs/authoring/cross-references.html) y [código en línea](https://quarto.org/docs/computations/inline-code.html).
+- Documentación de `easystats` (en inglés): [`check_model()`](https://easystats.github.io/performance/reference/check_model.html) y [`parameters`](https://easystats.github.io/parameters/).
+- Chuleta de Posit (en inglés): [Quarto](https://rstudio.github.io/cheatsheets/quarto.pdf).
+
+**Chuleta:** Posit Software, PBC, con licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+**Datos:** [`palmerpenguins`](https://allisonhorst.github.io/palmerpenguins/) (Horst, Hill y Gorman, 2020); `sweetgum`, del paquete `FAwR` (Robinson y Hamann, 2010, *Forest Analytics with R*, Springer), con datos de D. Lenhart cedidos por T. Gregoire; y `hbr_maples`, del paquete [`lterdatasampler`](https://lter.github.io/lterdatasampler/) (Hubbard Brook LTER).
+
+## Soluciones {#soluciones}
+
+Ábrelas después de intentarlo. Si tu código es distinto y llega al mismo resultado, también está bien.
+
+### Ejercicios de clase
+
+::: {#solucion-4-1 .callout-caution collapse="true" icon="false" title="Solución 4.1"}
+```{r}
+data(sweetgum, package = "FAwR")
+arboles <- sweetgum |>
+  janitor::clean_names()
+
+modelo_altura <- lm(height_m ~ dbh_cm, data = arboles)
+summary(modelo_altura)
+model_parameters(modelo_altura)
+```
+
+1. *altura* = 18.49 + 0.21 × *diámetro*, con la altura en metros y el diámetro en centímetros.
+2. Unos 2.1 m más (0.21 × 10). En la población, entre 1.7 y 2.5 m más.
+3. Sería la altura de un árbol de 0 cm de diámetro: 18.5 m. No tiene sentido: los diámetros medidos van de 14.7 a 75.4 cm, y la recta solo describe ese rango.
+4. El 76 % (R² = 0.76).
+
+Los 39 árboles proceden de 15 parcelas, con entre 1 y 5 árboles en cada una: los de la misma parcela pueden parecerse entre sí.
+
+[Volver al ejercicio 4.1](#ejercicio-4-1)
+:::
+
+::: {#solucion-4-2 .callout-caution collapse="true" icon="false" title="Solución 4.2"}
+```{r}
+gentoo <- penguins |>
+  filter(species == "Gentoo")
+
+modelo_pico <- lm(bill_depth_mm ~ bill_length_mm, data = gentoo)
+summary(modelo_pico)
+
+modelo_pico_reves <- lm(bill_length_mm ~ bill_depth_mm, data = gentoo)
+modelo_pico_reves
+```
+
+1. Unos 0.2 mm más de alto por cada milímetro de largo (IC: de 0.16 a 0.25 mm, con `model_parameters()`).
+2. R² = 0.41, que es 0.64².
+3. No. Al revés, la pendiente es 2.02 mm de largo por milímetro de alto. Si fuera la misma recta, sería 1 / 0.205 ≈ 4.9. Cada recta hace mínimos los residuos de su respuesta, y por eso el orden importa. El R² sí es el mismo en los dos modelos.
+
+[Volver al ejercicio 4.2](#ejercicio-4-2)
+:::
+
+::: {#solucion-4-3 .callout-caution collapse="true" icon="false" title="Solución 4.3"}
+```{r}
+#| fig-width: 8
+#| fig-height: 8.5
+#| fig-alt: "Paneles de diagnóstico del modelo de la masa del tallo. En Normality of Residuals, los puntos de la derecha suben muy por encima de la línea; en Posterior Predictive Check, los datos tienen el pico más a la izquierda que las simulaciones, que llegan a valores negativos; en Homogeneity of Variance, la línea sube."
+data(hbr_maples, package = "lterdatasampler")
+
+arces_2003 <- hbr_maples |>
+  filter(year == 2003)
+
+modelo_tallo <- lm(stem_dry_mass ~ stem_length, data = arces_2003)
+check_model(modelo_tallo)
+check_normality(modelo_tallo)
+check_heteroscedasticity(modelo_tallo)
+```
+
+1. No. En *Normality of Residuals*, los puntos de los extremos se separan de la línea, sobre todo a la derecha: hay plántulas mucho más pesadas de lo que predice la recta. En *Posterior Predictive Check*, los datos tienen el pico más a la izquierda y una cola larga hacia la derecha, mientras que el modelo los simula simétricos e incluso con masas negativas. En *Homogeneity of Variance*, la línea sube: los residuos son mayores en las plántulas con más masa predicha. Las dos pruebas lo confirman: residuos no normales y varianza no constante (*p* < 0.001 en las dos).
+2. No del todo: con los supuestos incumplidos, el IC y el p-valor pueden estar equivocados. En el [ejercicio 4.9](#ejercicio-4-9) lo arreglarás con logaritmos.
+3. Probablemente no: las plántulas de un mismo transecto comparten suelo y luz, y pueden parecerse más entre sí que a las de otros transectos.
+
+[Volver al ejercicio 4.3](#ejercicio-4-3)
+:::
+
+::: {#solucion-4-4 .callout-caution collapse="true" icon="false" title="Solución 4.4"}
+```{r}
+arboles_nuevos <- tibble(dbh_cm = c(30, 50))
+
+predict(modelo_altura, newdata = arboles_nuevos, interval = "confidence")
+predict(modelo_altura, newdata = arboles_nuevos, interval = "prediction")
+
+summary(arboles)
+```
+
+1. El de predicción, porque además de la incertidumbre de la recta incluye la variación entre árboles.
+2. Para 30 cm, 24.8 m: la altura media de esos árboles estaría entre 24.0 y 25.6 m, y la de un árbol concreto, entre 20.4 y 29.2 m. Para 50 cm, 29.0 m: entre 28.2 y 29.8 m de media, y entre 24.6 y 33.4 m para un árbol concreto.
+3. Que no lo haga. El árbol más grueso medido tiene 75.4 cm, y el más alto, 32.7 m. El modelo daría 39.5 m, una extrapolación: nada asegura que la altura siga creciendo en línea recta con el diámetro, y en los árboles grandes suele crecer cada vez menos.
+
+[Volver al ejercicio 4.4](#ejercicio-4-4)
+:::
+
+::: {#solucion-4-5 .callout-caution collapse="true" icon="false" title="Solución 4.5"}
+```{r}
+gentoo <- penguins |>
+  filter(species == "Gentoo") |>
+  drop_na(sex)
+
+modelo_aleta_gentoo <- lm(body_mass_g ~ flipper_length_mm, data = gentoo)
+modelo_sexo_gentoo <- lm(body_mass_g ~ flipper_length_mm + sex, data = gentoo)
+
+model_parameters(modelo_aleta_gentoo)
+model_parameters(modelo_sexo_gentoo)
+anova(modelo_aleta_gentoo, modelo_sexo_gentoo)
+compare_performance(modelo_aleta_gentoo, modelo_sexo_gentoo)
+```
+
+1. Con la misma aleta, los machos pesan unos 600 g más que las hembras (IC: de 462 a 733 g).
+2. Baja de 54 g a 23.5 g por milímetro. Los machos tienen las aletas más largas y además pesan más: en el modelo simple, una parte de la pendiente de la aleta reflejaba la diferencia entre sexos.
+3. El modelo con el sexo: `anova()` da *p* < 0.001, el R² ajustado sube de 0.50 a 0.70 y el AIC baja de 1739 a 1681. Comprueba también sus supuestos y su VIF (1.8).
+
+[Volver al ejercicio 4.5](#ejercicio-4-5)
+:::
+
+::: {#solucion-4-6 .callout-caution collapse="true" icon="false" title="Solución 4.6"}
+```{r}
+modelo_volumen <- lm(vol_m3 ~ dbh_cm + height_m, data = arboles)
+model_parameters(modelo_volumen)
+check_collinearity(modelo_volumen)
+
+cor.test(arboles$dbh_cm, arboles$height_m)
+cor.test(arboles$vol_m3, arboles$height_m)
+```
+
+1. Negativo: −0.06 m³ por metro, con un IC que llega casi a 0. No significa que los árboles altos tengan menos volumen: el volumen y la altura tienen una correlación positiva, de 0.81. El coeficiente se refiere a árboles **del mismo diámetro**.
+2. El diámetro y la altura están muy correlacionados (*r* = 0.87): los árboles gruesos suelen ser altos. Por eso, el modelo tiene poca información para separar la parte de cada uno, y el coeficiente de la altura es poco fiable.
+3. El VIF es 4.2: según los umbrales, baja, aunque cerca de moderada. Basta para que el IC de la altura sea ancho. Además, el modelo lineal no es adecuado para el volumen, que crece en curva con el diámetro (apartado A del trabajo para casa). En el [ejercicio 4.10](#ejercicio-4-10) verás qué pasa con un modelo adecuado.
+
+[Volver al ejercicio 4.6](#ejercicio-4-6)
+:::
+
+::: {#solucion-4-7 .callout-caution collapse="true" icon="false" title="Solución 4.7"}
+```{r}
+#| echo: fenced
+#| label: fig-altura-diametro
+#| fig-cap: "Altura total de los árboles según su diámetro normal."
+ggplot(arboles, aes(x = dbh_cm, y = height_m)) +
+  geom_point() +
+  geom_smooth(method = "lm")
+```
+
+```{r}
+#| echo: fenced
+#| label: tbl-altura
+#| tbl-cap: "Coeficientes del modelo de la altura según el diámetro."
+model_parameters(modelo_altura) |>
+  display()
+```
+
+```{r}
+r2_altura <- summary(modelo_altura)$r.squared
+```
+
+El texto:
+
+```markdown
+Los árboles con más diámetro son más altos (@fig-altura-diametro), y el diámetro
+explica el `{{r}} round(100 * r2_altura)` % de la variación de la altura (@tbl-altura).
+```
+
+queda así: «Los árboles con más diámetro son más altos (@fig-altura-diametro), y el diámetro explica el `{r} round(100 * r2_altura)` % de la variación de la altura (@tbl-altura)». En tu documento, los números de la figura y de la tabla dependen de cuántas haya antes. Puedes elegir otras etiquetas, siempre que empiecen por `fig-` y `tbl-` y coincidan con las del texto.
+
+[Volver al ejercicio 4.7](#ejercicio-4-7)
+:::
+
+::: {#solucion-4-8 .callout-caution collapse="true" icon="false" title="Solución 4.8"}
+1. La etiqueta del bloque es `masa-gentoo`, sin `fig-` delante, así que Quarto no la trata como una figura: la figura sale sin número y la referencia `@fig-masa-gentoo` no encuentra nada. La etiqueta tiene que ser `fig-masa-gentoo`.
+2. Al código en línea le falta `{{r}}`: sin él, Quarto lo muestra como texto en lugar de ejecutarlo.
+
+```{r}
+gentoo <- penguins |>
+  filter(species == "Gentoo")
+modelo_gentoo <- lm(body_mass_g ~ flipper_length_mm, data = gentoo)
+r2_gentoo <- summary(modelo_gentoo)$r.squared
+```
+
+```{r}
+#| echo: fenced
+#| label: fig-masa-gentoo
+#| fig-cap: "Masa corporal según la longitud de la aleta en los pingüinos Gentoo."
+ggplot(gentoo, aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point() +
+  geom_smooth(method = "lm")
+```
+
+```markdown
+En los Gentoo, la masa va asociada a la aleta (@fig-masa-gentoo).
+La aleta explica el `{{r}} round(100 * r2_gentoo)` % de la variación de la masa.
+```
+
+Queda así: «En los Gentoo, la masa va asociada a la aleta (@fig-masa-gentoo). La aleta explica el `{r} round(100 * r2_gentoo)` % de la variación de la masa».
+
+[Volver al ejercicio 4.8](#ejercicio-4-8)
+:::
+
+### Ejercicios para casa
+
+::: {#solucion-4-9 .callout-caution collapse="true" icon="false" title="Solución 4.9"}
+```{r}
+#| fig-height: 3.5
+#| fig-alt: "Dispersión del logaritmo de la masa del tallo frente al logaritmo de su longitud, con una recta que sube. La nube es ancha pero sin curva ni forma de embudo."
+data(hbr_maples, package = "lterdatasampler")
+
+arces_2003 <- hbr_maples |>
+  filter(year == 2003)
+
+ggplot(arces_2003, aes(x = log(stem_length), y = log(stem_dry_mass))) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm")
+
+modelo_tallo_log <- lm(log(stem_dry_mass) ~ log(stem_length), data = arces_2003)
+model_parameters(modelo_tallo_log)
+check_normality(modelo_tallo_log)
+check_heteroscedasticity(modelo_tallo_log)
+
+1.1^1.02
+```
+
+1. La nube es ancha, pero ya no tiene una cola de plántulas muy pesadas ni forma de embudo.
+2. Ahora los supuestos se cumplen. Compruébalo también con `check_model(modelo_tallo_log)`.
+3. La pendiente es 1.02 (IC: de 0.80 a 1.25): un tallo un 10 % más largo pesa, en promedio, un 10 % más (1.1^1.02^ = 1.10). El R² es 0.25: la longitud deja sin explicar la mayor parte de la variación de la masa. Y las plántulas siguen agrupadas en transectos.
+
+[Volver al ejercicio 4.9](#ejercicio-4-9)
+:::
+
+::: {#solucion-4-10 .callout-caution collapse="true" icon="false" title="Solución 4.10"}
+```{r}
+modelo_vol_diametro <- lm(log(vol_m3) ~ log(dbh_cm), data = arboles)
+modelo_vol_ambas <- lm(log(vol_m3) ~ log(dbh_cm) + log(height_m), data = arboles)
+
+model_parameters(modelo_vol_ambas)
+anova(modelo_vol_diametro, modelo_vol_ambas)
+compare_performance(modelo_vol_diametro, modelo_vol_ambas)
+check_collinearity(modelo_vol_ambas)
+```
+
+1. Positivo: 0.91 (IC: de 0.45 a 1.37). A igualdad de diámetro, un árbol un 1 % más alto tiene, en promedio, un 0.9 % más de volumen, que es lo que cabe esperar. En el ejercicio 4.6, el signo negativo venía de un modelo lineal inadecuado, unido a la colinealidad.
+2. Sí: `anova()` da *p* < 0.001 y el AIC baja de −39 a −52. El R² ajustado apenas cambia, de 0.988 a 0.991, porque el diámetro ya explicaba casi todo.
+3. El VIF es 5.9: colinealidad moderada. Hace que el IC de la altura sea ancho, pero no impide ver que su coeficiente es positivo. Esta forma de modelo, con el logaritmo del volumen según los logaritmos del diámetro y de la altura, es la clásica ecuación de volumen de Schumacher y Hall.
+
+[Volver al ejercicio 4.10](#ejercicio-4-10)
+:::
+
+::: {#solucion-4-11 .callout-caution collapse="true" icon="false" title="Solución 4.11"}
+`dbh_in` es el mismo diámetro que `dbh_cm`, pero en pulgadas: `dbh_cm` es `dbh_in` × 2.54. Es colinealidad perfecta, y R deja un coeficiente en `NA`. Se arregla quitando una de las dos:
+
+```{r}
+modelo_diametro <- lm(vol_m3 ~ dbh_cm, data = arboles)
+summary(modelo_diametro)
+```
+
+Pasa lo mismo con `height_ft` y `height_m`. Usa siempre una sola versión de cada medida, mejor en unidades del sistema métrico.
+
+[Volver al ejercicio 4.11](#ejercicio-4-11)
+:::
+
+::: {#solucion-4-12 .callout-caution collapse="true" icon="false" title="Solución 4.12"}
+```{r}
+chinstrap <- penguins |>
+  filter(species == "Chinstrap") |>
+  drop_na()
+
+modelo_chinstrap <- lm(body_mass_g ~ flipper_length_mm + bill_length_mm + bill_depth_mm, data = chinstrap)
+model_parameters(modelo_chinstrap)
+standardize_parameters(modelo_chinstrap)
+check_collinearity(modelo_chinstrap)
+```
+
+1. El modelo usa los 68 Chinstrap, porque ninguno tiene datos faltantes. A igualdad de las otras dos medidas, la aleta (*p* < 0.001) y el alto del pico (*p* = 0.038) van asociados a la masa.
+2. El mayor es el de la aleta, 0.42 (IC: de 0.20 a 0.64). Pero su IC se solapa mucho con el del alto del pico (0.27; de 0.02 a 0.52): no puedes asegurar que la aleta sea la que más pesa. El IC del largo del pico incluye el 0, y eso no demuestra que no esté asociado con la masa: con 68 pingüinos, puede que no haya datos suficientes para detectarlo.
+3. No: todos los VIF están por debajo de 2.1.
+
+[Volver al ejercicio 4.12](#ejercicio-4-12)
+:::
+
+::: {#solucion-4-13 .callout-caution collapse="true" icon="false" title="Solución 4.13"}
+El análisis que va dentro del informe:
+
+```{r}
+#| fig-height: 3.5
+#| fig-alt: "Dispersión del logaritmo de la masa del tallo frente al logaritmo de su longitud, con un color y una recta por cuenca. Los puntos de la cuenca W1 quedan por encima de los de la cuenca de referencia."
+modelo_longitud <- lm(log(stem_dry_mass) ~ log(stem_length), data = arces_2003)
+modelo_cuenca <- lm(log(stem_dry_mass) ~ log(stem_length) + watershed, data = arces_2003)
+
+model_parameters(modelo_cuenca)
+exp(c(0.30, 0.24, 0.37))
+
+anova(modelo_longitud, modelo_cuenca)
+compare_performance(modelo_longitud, modelo_cuenca)
+check_normality(modelo_cuenca)
+check_heteroscedasticity(modelo_cuenca)
+check_collinearity(modelo_cuenca)
+
+ggplot(arces_2003, aes(x = log(stem_length), y = log(stem_dry_mass), colour = watershed)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(x = "Logaritmo de la longitud del tallo (mm)", y = "Logaritmo de la masa seca del tallo (g)", colour = "Cuenca")
+```
+
+`se = FALSE` quita la banda del intervalo. `geom_smooth()` dibuja una recta por cuenca, cada una con su pendiente, y el modelo supone la misma pendiente en las dos; aquí son parecidas.
+
+**Una interpretación posible:** a igual cuenca, un tallo un 10 % más largo pesa, en promedio, un 8 % más (1.1^0.80^ = 1.08; IC de la pendiente: de 0.60 a 1.01). A igual longitud, las plántulas de la cuenca W1 tienen alrededor de un 35 % más de masa de tallo que las de la cuenca de referencia (exp(0.30) = 1.35; IC: del 27 % al 45 %). El modelo con la cuenca es mejor (*p* < 0.001; R² ajustado de 0.25 a 0.43), y sus supuestos se cumplen.
+
+**Los límites:** las plántulas de un mismo transecto no son independientes, así que los IC son demasiado estrechos. Y solo hay una cuenca tratada con calcio: la diferencia puede deberse al calcio o a cualquier otra cosa que distinga las dos cuencas.
+
+`report()`, después de tu texto:
+
+```{r}
+report(modelo_cuenca)
+```
+
+Fíjate en que da los coeficientes en logaritmos y habla de *effect*.
+
+La estructura del informe:
+
+````markdown
+---
+title: "Masa del tallo de las plántulas de arce de Hubbard Brook (2003)"
+author: "Tu nombre"
+format: html
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{{r}}
+library(tidyverse)
+library(easystats)
+data(hbr_maples, package = "lterdatasampler")
+
+arces_2003 <- hbr_maples |>
+  filter(year == 2003)
+
+modelo_longitud <- lm(log(stem_dry_mass) ~ log(stem_length), data = arces_2003)
+modelo_cuenca <- lm(log(stem_dry_mass) ~ log(stem_length) + watershed, data = arces_2003)
+r2_cuenca <- summary(modelo_cuenca)$r.squared
+```
+
+## Introducción
+(La pregunta)
+
+## Datos y métodos
+(Las 240 plántulas, los transectos, el modelo y cómo se comprobaron sus supuestos)
+
+## Resultados
+(El texto, que cita la @fig-arces y la @tbl-cuenca, con el R² escrito
+por R, así: `{{r}} round(r2_cuenca, 2)`)
+
+```{{r}}
+#| label: fig-arces
+#| fig-cap: "Masa seca del tallo según su longitud, en logaritmos, en cada cuenca."
+ggplot(arces_2003, aes(x = log(stem_length), y = log(stem_dry_mass), colour = watershed)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm", se = FALSE)
+```
+
+```{{r}}
+#| label: tbl-cuenca
+#| tbl-cap: "Coeficientes del modelo, con su intervalo de confianza del 95 %."
+model_parameters(modelo_cuenca) |>
+  display()
+```
+
+## Conclusiones
+(Qué significa y sus límites)
+````
+
+[Volver al ejercicio 4.13](#ejercicio-4-13)
+:::

@@ -1,0 +1,2698 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="José Carlos Pérez Girón">
+
+<title>Tema 2. Gráficos con ggplot2 – Análisis de datos con R</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-ed96de9b727972fe78a7b5d16c58bf87.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-beea5b18ba37481b34847b46ea3a86b5.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+
+
+</head>
+
+<body class="floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Análisis de datos con R</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Buscar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Navegación de palanca" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Inicio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./guia_instalacion.html"> 
+<span class="menu-text">Guía de instalación</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-temas" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Temas</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-temas">    
+        <li>
+    <a class="dropdown-item" href="./2627_MIM_MIAD_T0.html">
+ <span class="dropdown-text">Tema 0. Básicos de R</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./2627_MIM_MIAD_T1.html">
+ <span class="dropdown-text">Tema 1. Tu primera tabla: importar, limpiar y resumir</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./2627_MIM_MIAD_T2.html">
+ <span class="dropdown-text">Tema 2. Gráficos con ggplot2</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./2627_MIM_MIAD_T3.html">
+ <span class="dropdown-text">Tema 3. Inferencia: de la muestra a la población</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./2627_MIM_MIAD_T4.html">
+ <span class="dropdown-text">Tema 4. Regresión: de la recta al informe</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Contenido</h2>
+   
+  <ul class="collapse">
+  <li><a href="#objetivos" id="toc-objetivos" class="nav-link active" data-scroll-target="#objetivos">Objetivos y material</a></li>
+  <li><a href="#gramatica" id="toc-gramatica" class="nav-link" data-scroll-target="#gramatica">1. La gramática de los gráficos</a></li>
+  <li><a href="#distribucion" id="toc-distribucion" class="nav-link" data-scroll-target="#distribucion">2. Cómo se reparte una variable</a></li>
+  <li><a href="#grupos" id="toc-grupos" class="nav-link" data-scroll-target="#grupos">3. Comparar grupos</a></li>
+  <li><a href="#informe" id="toc-informe" class="nav-link" data-scroll-target="#informe">4. Dos variables y un gráfico para tu informe</a></li>
+  <li><a href="#resumen" id="toc-resumen" class="nav-link" data-scroll-target="#resumen">Resumen de la clase</a></li>
+  <li><a href="#errores" id="toc-errores" class="nav-link" data-scroll-target="#errores">Errores frecuentes</a></li>
+  <li><a href="#casa" id="toc-casa" class="nav-link" data-scroll-target="#casa">Trabajo para casa</a></li>
+  <li><a href="#tus-datos" id="toc-tus-datos" class="nav-link" data-scroll-target="#tus-datos">Antes de analizar tus datos</a></li>
+  <li><a href="#profundizar" id="toc-profundizar" class="nav-link" data-scroll-target="#profundizar">Para profundizar</a></li>
+  <li><a href="#soluciones" id="toc-soluciones" class="nav-link" data-scroll-target="#soluciones">Soluciones</a></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Tema 2. Gráficos con ggplot2</h1>
+<p class="subtitle lead">Metodología de la Investigación y Análisis de los Datos · Máster en Ingeniería de Montes · Universidad de Huelva · Curso 2026/27</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Profesor</div>
+    <div class="quarto-title-meta-contents">
+             <p>José Carlos Pérez Girón </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="objetivos" class="level2">
+<h2 class="anchored" data-anchor-id="objetivos">Objetivos y material</h2>
+<p>Al terminar esta clase sabrás:</p>
+<ul>
+<li>construir un gráfico por capas: datos, variables y formas;</li>
+<li>elegir el gráfico según el tipo de variables y la pregunta;</li>
+<li>ver cómo se reparte una variable y localizar atípicos con un diagrama de cajas;</li>
+<li>comparar grupos con colores y paneles, y relacionar dos variables;</li>
+<li>preparar un gráfico para un informe: colores, formas, la ecuación de las rectas, títulos y aspecto, y guardarlo.</li>
+</ul>
+<p><strong>Antes de empezar</strong> tienes que haber hecho el tema 1 y su trabajo para casa.</p>
+<p><strong>Necesitas</strong> tu proyecto <code>curso_r</code>. Ábrelo, crea un documento de Quarto llamado <code>clase_2</code> y empieza con este bloque. No hay que descargar nada:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(penguins, <span class="at">package =</span> <span class="st">"palmerpenguins"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="Cómo usar este documento">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Cómo usar este documento
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Escribe el código en vez de copiarlo.</strong> Cuesta un poco más, pero así se aprende dónde va cada coma.</li>
+<li>Los bloques con borde verde son código. Debajo, con borde gris, está lo que responde R.</li>
+<li>Cada ejercicio tiene una pista plegada. Las soluciones están <a href="#soluciones">al final</a>: intenta el ejercicio antes de abrirlas.</li>
+<li><strong>Equivocarse es parte normal de programar.</strong> También les pasa, cada día, a quienes llevan años usando R.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="gramatica" class="level2">
+<h2 class="anchored" data-anchor-id="gramatica">1. La gramática de los gráficos</h2>
+<div class="callout callout-style-default callout-note callout-titled" title="Concepto: la gramática de los gráficos">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Concepto: la gramática de los gráficos
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Todos los gráficos de <code>ggplot2</code> se construyen con las mismas tres piezas:</p>
+<ol type="1">
+<li><strong>Los datos:</strong> una tabla en formato <em>tidy</em>, como las del tema 1.</li>
+<li><strong>Las estéticas</strong> (<em>aesthetics</em>): qué variable va a cada propiedad del gráfico, como el eje horizontal, el vertical o el color.</li>
+<li><strong>La geometría:</strong> con qué forma se dibuja cada dato: puntos, barras, cajas…</li>
+</ol>
+<p>Si cambias una pieza, cambia el gráfico, sin empezar de cero. Por eso se habla de <em>gramática</em>: con pocas reglas se construyen muchos gráficos distintos.</p>
+</div>
+</div>
+<p><code>ggplot2</code> se carga con <code>tidyverse</code>, así que no necesitas otro <code>library()</code>.</p>
+<section id="tu-primer-gráfico-capa-a-capa" class="level3">
+<h3 class="anchored" data-anchor-id="tu-primer-gráfico-capa-a-capa">Tu primer gráfico, capa a capa</h3>
+<p><strong>Primera capa: los datos.</strong> <code>ggplot()</code> recibe la tabla. Sale un lienzo vacío, porque R aún no sabe qué dibujar:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" alt="Lienzo gris vacío." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Segunda: las estéticas.</strong> Dentro de <code>aes()</code> dices qué variable va en cada eje. Ya hay ejes, pero todavía no hay datos:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">y =</span> body_mass_g))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" alt="Ejes sin puntos: longitud de la aleta en el horizontal y masa corporal en el vertical." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Tercera: la geometría.</strong> <code>geom_point()</code> dibuja un punto por pingüino. Las capas se suman con <code>+</code>, que va <strong>siempre al final de la línea</strong>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">y =</span> body_mass_g)) <span class="sc">+</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: Removed 2 rows containing missing values or values outside the scale range
+(`geom_point()`).</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" alt="Gráfico de dispersión: los pingüinos con la aleta más larga tienden a pesar más." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>R avisa de que ha quitado dos filas: son los dos pingüinos sin medir del tema 1. Es un aviso, no un error, y el gráfico está bien. En el resto del tema no se muestra, para ahorrar espacio, pero en tu RStudio seguirá saliendo.</p>
+<p><strong>Cómo se lee:</strong> la nube de puntos sube hacia la derecha: los pingüinos con la aleta más larga tienden a pesar más. El gráfico muestra que las dos medidas van juntas, no que una sea la causa de la otra.</p>
+</section>
+<section id="dentro-o-fuera-de-aes" class="level3">
+<h3 class="anchored" data-anchor-id="dentro-o-fuera-de-aes">Dentro o fuera de <code>aes()</code></h3>
+<p>Para tener un color por especie, añade <code>colour = species</code> dentro de <code>aes()</code>. <code>ggplot2</code> elige los colores y añade la leyenda:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">y =</span> body_mass_g, <span class="at">colour =</span> species)) <span class="sc">+</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" alt="El mismo gráfico con un color por especie. Los Gentoo ocupan la parte de arriba a la derecha." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Los Gentoo ocupan la parte de arriba a la derecha: tienen la aleta más larga y pesan más.</p>
+<p>Si quieres el mismo color para todos los puntos, va <strong>fuera</strong> de <code>aes()</code>, dentro de la geometría. Ahí también se cambian el tamaño (<code>size</code>) y la transparencia (<code>alpha</code>, de 0, invisible, a 1, opaco), que ayuda a ver los puntos que se tapan:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">y =</span> body_mass_g)) <span class="sc">+</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">colour =</span> <span class="st">"darkgreen"</span>, <span class="at">size =</span> <span class="dv">2</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" alt="Gráfico de dispersión con todos los puntos verde oscuro, algo más grandes y semitransparentes." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>La regla:</strong> si depende de una variable, va dentro de <code>aes()</code>; si es igual para todos los puntos, va fuera. Los colores se escriben entre comillas, con su nombre en inglés. <code>colors()</code> muestra los 657 que conoce R.</p>
+<div class="callout callout-style-default callout-warning callout-titled" title="Error frecuente: un color fijo dentro de `aes()`">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Advertencia</span>Error frecuente: un color fijo dentro de <code>aes()</code>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Si pones el color fijo dentro de <code>aes()</code>, R no da error, pero no hace lo que esperas:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">y =</span> body_mass_g, <span class="at">colour =</span> <span class="st">"darkgreen"</span>)) <span class="sc">+</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" alt="Puntos de color rojizo y una leyenda con un único elemento que dice darkgreen." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Los puntos salen rojizos y con una leyenda que dice «darkgreen». R ha tratado el texto como si fuera una variable con un solo valor y le ha dado el primer color de su lista. Sácalo de <code>aes()</code>.</p>
+</div>
+</div>
+</section>
+<section id="ejercicios-del-bloque-1" class="level3">
+<h3 class="anchored" data-anchor-id="ejercicios-del-bloque-1">Ejercicios del bloque 1</h3>
+<div id="ejercicio-2-1" class="callout callout-style-default callout-important callout-titled" title="Ejercicio 2.1 · Un gráfico con huecos">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Ejercicio 2.1 · Un gráfico con huecos
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Completa.</strong> Sustituye cada <code>____</code> para dibujar el largo del pico (<code>bill_length_mm</code>) en el eje horizontal, el alto del pico (<code>bill_depth_mm</code>) en el vertical y un color por especie.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> ____, <span class="at">y =</span> ____, <span class="at">colour =</span> ____)) <span class="sc">+</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">____</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Después, quita el color y compara. ¿Qué tendencia ves con color y cuál sin él?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Pista">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Pista
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Los nombres de las columnas van sin comillas dentro de <code>aes()</code>. Cópialos tal y como salen en <code>glimpse()</code>.</p>
+</div>
+</div>
+</div>
+<div class="ir">
+<p><a href="#solucion-2-1">Ir a la solución</a></p>
+</div>
+</div>
+</div>
+<div id="ejercicio-2-2" class="callout callout-style-default callout-important callout-titled" title="Ejercicio 2.2 · Tres gráficos rotos">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Ejercicio 2.2 · Tres gráficos rotos
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Arregla.</strong> Ejecuta cada gráfico por separado, lee lo que pasa y corrígelo. Uno de ellos no da ningún error, pero no hace lo que se pretendía: los puntos debían ser naranjas.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Gráfico 1</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> bill_length_mm, <span class="at">y =</span> body_mass_g))</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="sc">+</span> <span class="fu">geom_point</span>()</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Gráfico 2</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_lenght_mm, <span class="at">y =</span> body_mass_g)) <span class="sc">+</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Gráfico 3</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> bill_length_mm, <span class="at">y =</span> body_mass_g, <span class="at">colour =</span> <span class="st">"orange"</span>)) <span class="sc">+</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled" title="Pista">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Pista
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Mira dónde está el <code>+</code>, cómo se escribe <em>length</em> y si el color depende de alguna variable.</p>
+</div>
+</div>
+</div>
+<div class="ir">
+<p><a href="#solucion-2-2">Ir a la solución</a></p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="distribucion" class="level2">
+<h2 class="anchored" data-anchor-id="distribucion">2. Cómo se reparte una variable</h2>
+<section id="qué-gráfico-para-cada-pregunta" class="level3">
+<h3 class="anchored" data-anchor-id="qué-gráfico-para-cada-pregunta">Qué gráfico para cada pregunta</h3>
+<p>El gráfico depende de qué quieres ver y de qué tipo son tus variables:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 28%">
+<col style="width: 16%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Quieres ver…</th>
+<th style="text-align: left;">Variables</th>
+<th style="text-align: left;">Gráfico</th>
+<th style="text-align: left;">Geometría</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Cómo se reparte un número</td>
+<td style="text-align: left;">Una numérica</td>
+<td style="text-align: left;">Histograma</td>
+<td style="text-align: left;"><code>geom_histogram()</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cuántos hay de cada categoría</td>
+<td style="text-align: left;">Una categórica</td>
+<td style="text-align: left;">Barras</td>
+<td style="text-align: left;"><code>geom_bar()</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Un número en varios grupos</td>
+<td style="text-align: left;">Una numérica y una categórica</td>
+<td style="text-align: left;">Cajas</td>
+<td style="text-align: left;"><code>geom_boxplot()</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Si dos números van juntos</td>
+<td style="text-align: left;">Dos numéricas</td>
+<td style="text-align: left;">Dispersión</td>
+<td style="text-align: left;"><code>geom_point()</code></td>
+</tr>
+</tbody>
+</table>
+<div class="chuleta">
+<p><a href="https://rstudio.github.io/cheatsheets/data-visualization.pdf"><img src="img/T2_chuleta_ggplot2.png" class="img-fluid" alt="Primera página de la chuleta de ggplot2."></a></p>
+<p><strong>Chuleta de <code>ggplot2</code></strong> (en inglés). Ordena las geometrías igual que esta tabla: por cuántas variables usan y de qué tipo son (<em>continuous</em>, numéricas; <em>discrete</em>, categorías). Haz clic en la imagen para abrir el PDF. También la tienes en RStudio, en <span class="ui">Help</span> &gt; <span class="ui">Cheat Sheets</span>.</p>
+</div>
+</section>
+<section id="histograma-geom_histogram" class="level3">
+<h3 class="anchored" data-anchor-id="histograma-geom_histogram">Histograma: <code>geom_histogram()</code></h3>
+<p>Un histograma divide el eje horizontal en intervalos y levanta una barra con el número de datos que cae en cada uno. Solo necesita <code>x</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm)) <span class="sc">+</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`stat_bin()` using `bins = 30`. Pick better value `binwidth`.</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" alt="Histograma de la longitud de la aleta con 30 barras estrechas." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>El mensaje no es un error. R ha usado 30 intervalos y te sugiere que elijas tú su anchura con <code>binwidth</code>, en las unidades de la variable. Con intervalos de 5 mm, y un borde blanco para separar las barras:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm)) <span class="sc">+</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">5</span>, <span class="at">colour =</span> <span class="st">"white"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" alt="Histograma de la longitud de la aleta con barras de 5 mm y dos picos, hacia 190 y hacia 215 mm." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se lee:</strong> casi todas las aletas miden entre 180 y 230 mm. Hay dos montañas, una hacia los 190-195 mm y otra hacia los 210-215 mm. Cuando un histograma tiene dos picos, suele haber dos grupos mezclados. Lo comprobarás en el <a href="#grupos">bloque 3</a>.</p>
+<p>La anchura cambia lo que ves: con intervalos muy estrechos sale ruido, y con intervalos muy anchos se pierde la forma. Prueba varias.</p>
+</section>
+<section id="barras-geom_bar" class="level3">
+<h3 class="anchored" data-anchor-id="barras-geom_bar">Barras: <code>geom_bar()</code></h3>
+<p>Para una variable categórica, <code>geom_bar()</code> cuenta cuántas filas hay de cada categoría. También necesita solo <code>x</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> species)) <span class="sc">+</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" alt="Gráfico de barras con el número de pingüinos de cada especie." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Es lo mismo que <code>count(species)</code>, del trabajo para casa del tema 1, pero dibujado: 152 Adelie, 68 Chinstrap y 124 Gentoo.</p>
+<div class="callout callout-style-default callout-warning callout-titled" title="Error frecuente: `geom_bar()` con `y`">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Advertencia</span>Error frecuente: <code>geom_bar()</code> con <code>y</code>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>geom_bar()</code> cuenta por ti, así que no admite una variable en el eje vertical:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> species, <span class="at">y =</span> body_mass_g)) <span class="sc">+</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `geom_bar()`:
+! Problem while computing stat.
+ℹ Error occurred in the 1st layer.
+Caused by error in `setup_params()`:
+! `stat_count()` must only have an x or y aesthetic.</code></pre>
+</div>
+</div>
+<p>Quita <code>y</code>. Si lo que quieres es comparar un número entre grupos, usa un diagrama de cajas.</p>
+</div>
+</div>
+</section>
+<section id="diagrama-de-cajas-geom_boxplot" class="level3">
+<h3 class="anchored" data-anchor-id="diagrama-de-cajas-geom_boxplot">Diagrama de cajas: <code>geom_boxplot()</code></h3>
+<div class="callout callout-style-default callout-note callout-titled" title="Concepto: cómo se lee una caja">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Concepto: cómo se lee una caja
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>La línea gruesa es la <strong>mediana</strong>: la mitad de los datos queda por debajo.</li>
+<li>La caja va del primer al tercer cuartil y contiene el 50 % central de los datos. Su altura es el <strong>rango intercuartílico</strong> (RIC).</li>
+<li>Los bigotes llegan hasta el dato más extremo que no se aleja de la caja más de 1.5 veces el RIC.</li>
+<li>Los puntos sueltos son los <strong>atípicos</strong>, los que quedan más allá. Es la regla del apartado C del trabajo para casa del tema 1.</li>
+</ul>
+</div>
+</div>
+<p>Va una variable categórica en <code>x</code> y una numérica en <code>y</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> species, <span class="at">y =</span> body_mass_g)) <span class="sc">+</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid figure-img" alt="Diagrama de cajas de la masa por especie. Los Gentoo pesan más; Chinstrap tiene dos puntos atípicos." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se lee:</strong> los Gentoo pesan bastante más que las otras dos especies: su mediana está en 5000 g, y la de Adelie y Chinstrap, en 3700 g. Las cajas de Adelie y Chinstrap casi coinciden. Los dos puntos de Chinstrap son atípicos: uno es el pingüino de 2700 g que viste en el tema 1, y el otro pesa 4800 g.</p>
+<p>Los límites se calculan <strong>en cada caja por separado</strong>: un valor puede ser atípico en su grupo y normal en otro. Y un atípico no es un error: es un dato que merece la pena mirar.</p>
+</section>
+<section id="ejercicios-del-bloque-2" class="level3">
+<h3 class="anchored" data-anchor-id="ejercicios-del-bloque-2">Ejercicios del bloque 2</h3>
+<div id="ejercicio-2-3" class="callout callout-style-default callout-important callout-titled" title="Ejercicio 2.3 · ¿Qué anchura?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Ejercicio 2.3 · ¿Qué anchura?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Modifica.</strong> Son las plántulas de arce del trabajo para casa del tema 1. <code>stem_length</code> es la altura de cada plántula, en mm.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(hbr_maples, <span class="at">package =</span> <span class="st">"lterdatasampler"</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(hbr_maples, <span class="fu">aes</span>(<span class="at">x =</span> stem_length)) <span class="sc">+</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Cambia <code>binwidth</code> a 5 y después a 25. ¿Con cuál se ve mejor cómo se reparten las alturas? ¿Qué forma tiene la distribución?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Pista">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Pista
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Con 1 mm hay casi una barra por dato. Fíjate en cuántas barras quedan con 25.</p>
+</div>
+</div>
+</div>
+<div class="ir">
+<p><a href="#solucion-2-3">Ir a la solución</a></p>
+</div>
+</div>
+</div>
+<div id="ejercicio-2-4" class="callout callout-style-default callout-important callout-titled" title="Ejercicio 2.4 · Los atípicos dependen del grupo">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Ejercicio 2.4 · Los atípicos dependen del grupo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Interpreta.</strong> Ejecuta este gráfico y responde con palabras en tu documento:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(hbr_maples, <span class="fu">aes</span>(<span class="at">x =</span> watershed, <span class="at">y =</span> stem_length)) <span class="sc">+</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ol type="1">
+<li>¿En qué cuenca son más altas las plántulas?</li>
+<li>¿En cuál varían más las alturas?</li>
+<li>¿Qué plántulas salen como atípicas? En el apartado C del tema 1, con los límites calculados para todas las plántulas juntas, la única atípica era una de 132.3 mm de la cuenca W1. ¿Por qué ahora no lo es y otras sí?</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled" title="Pista">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Pista
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Para la variación, compara la altura de las cajas. Para la última pregunta, recuerda dónde se calculan los límites de los bigotes.</p>
+</div>
+</div>
+</div>
+<div class="ir">
+<p><a href="#solucion-2-4">Ir a la solución</a></p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="grupos" class="level2">
+<h2 class="anchored" data-anchor-id="grupos">3. Comparar grupos</h2>
+<section id="rellenar-por-grupos-fill" class="level3">
+<h3 class="anchored" data-anchor-id="rellenar-por-grupos-fill">Rellenar por grupos: <code>fill</code></h3>
+<p><code>colour</code> pinta los puntos y las líneas; <code>fill</code> rellena el interior de barras y cajas. Con <code>fill = species</code>, el histograma de las aletas aclara de dónde salían los dos picos:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">fill =</span> species)) <span class="sc">+</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">5</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-17-1.png" class="img-fluid figure-img" alt="Histograma de la aleta con las barras coloreadas por especie y apiladas. El pico de la derecha es casi todo Gentoo." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>El pico de la derecha es casi todo Gentoo. Pero las barras de cada especie se apilan unas sobre otras, y cuesta comparar las de arriba con las de abajo.</p>
+</section>
+<section id="un-panel-para-cada-grupo-facet_wrap" class="level3">
+<h3 class="anchored" data-anchor-id="un-panel-para-cada-grupo-facet_wrap">Un panel para cada grupo: <code>facet_wrap()</code></h3>
+<p><code>facet_wrap()</code> divide el gráfico en paneles, uno por categoría. El símbolo <code>~</code> se lee aquí «según»: <code>~ species</code> es «un panel según la especie». Con <code>ncol = 1</code> los paneles van uno debajo de otro y comparten el eje horizontal. Como el nombre de la especie ya está encima de cada panel, <code>show.legend = FALSE</code> quita la leyenda, que sobra:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">fill =</span> species)) <span class="sc">+</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">5</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> species, <span class="at">ncol =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-18-1.png" class="img-fluid figure-img" alt="Tres histogramas de la aleta, uno por especie, uno debajo de otro. Los Gentoo están desplazados hacia la derecha." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Ahora nada tapa nada: las aletas de los Gentoo son más largas que las de las otras dos especies, que se parecen entre sí.</p>
+</section>
+<section id="los-datos-dentro-de-las-cajas-geom_jitter" class="level3">
+<h3 class="anchored" data-anchor-id="los-datos-dentro-de-las-cajas-geom_jitter">Los datos dentro de las cajas: <code>geom_jitter()</code></h3>
+<p>Una caja resume, pero esconde cuántos datos hay detrás. <code>geom_jitter()</code> dibuja todos los puntos y los separa un poco al azar en horizontal, para que no se tapen (<em>jitter</em> es «temblor»). <code>width</code> dice cuánto se separan. Las capas se dibujan en orden: primero las cajas, y encima los puntos.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> species, <span class="at">y =</span> body_mass_g)) <span class="sc">+</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">outlier.shape =</span> <span class="cn">NA</span>) <span class="sc">+</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> <span class="fl">0.2</span>, <span class="at">alpha =</span> <span class="fl">0.4</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-19-1.png" class="img-fluid figure-img" alt="Cajas de la masa por especie con todos los pingüinos dibujados encima como puntos semitransparentes." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Como <code>geom_jitter()</code> ya dibuja todos los puntos, <code>outlier.shape = NA</code> quita los atípicos de la caja para no verlos dos veces. Ahora se ve que hay menos Chinstrap que pingüinos de las otras dos especies. Como la separación es al azar, cada vez que lo ejecutes los puntos quedarán en un sitio un poco distinto.</p>
+</section>
+<section id="del-pipe-al-gráfico" class="level3">
+<h3 class="anchored" data-anchor-id="del-pipe-al-gráfico">Del <em>pipe</em> al gráfico</h3>
+<p>Puedes preparar los datos con <code>dplyr</code> y pasárselos a <code>ggplot()</code> con el <em>pipe</em>. Por ejemplo, para comparar las Adelie de las tres islas:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>penguins <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(species <span class="sc">==</span> <span class="st">"Adelie"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> island, <span class="at">y =</span> body_mass_g)) <span class="sc">+</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-20-1.png" class="img-fluid figure-img" alt="Cajas de la masa de los pingüinos Adelie en las islas Biscoe, Dream y Torgersen, con medianas parecidas." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong><code>|&gt;</code> hasta <code>ggplot()</code>, y <code>+</code> desde ahí.</strong> Los pasos con los datos se encadenan con el <em>pipe</em>; las capas del gráfico, con <code>+</code>. Dentro de <code>ggplot()</code> ya no se escribe la tabla, porque llega por el <em>pipe</em>. Las Adelie pesan parecido en las tres islas: sus medianas van de 3575 a 3750 g.</p>
+<div class="callout callout-style-default callout-warning callout-titled" title="Error frecuente: `|>` entre las capas">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Advertencia</span>Error frecuente: <code>|&gt;</code> entre las capas
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>penguins <span class="sc">|&gt;</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> island, <span class="at">y =</span> body_mass_g)) <span class="sc">|&gt;</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `geom_boxplot()`:
+! `mapping` must be created by `aes()`.
+✖ You've supplied a &lt;ggplot2::ggplot&gt; object.
+ℹ Did you use `%&gt;%` or `|&gt;` instead of `+`?</code></pre>
+</div>
+</div>
+<p>El propio mensaje te da la pista en la última línea: entre las capas va <code>+</code>, no <code>|&gt;</code>.</p>
+</div>
+</div>
+</section>
+<section id="ejercicios-del-bloque-3" class="level3">
+<h3 class="anchored" data-anchor-id="ejercicios-del-bloque-3">Ejercicios del bloque 3</h3>
+<div id="ejercicio-2-5" class="callout callout-style-default callout-important callout-titled" title="Ejercicio 2.5 · Dos cuencas, dos años">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Ejercicio 2.5 · Dos cuencas, dos años
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Crea.</strong> Con <code>hbr_maples</code>, dibuja la altura de las plántulas (<code>stem_length</code>) en cada cuenca (<code>watershed</code>), con cajas y todos los puntos encima, y un panel para cada año (<code>year</code>).</p>
+<p>¿Se mantiene la diferencia entre las cuencas los dos años?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Pista">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Pista
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Parte del gráfico de cajas con puntos de los pingüinos y añade <code>facet_wrap()</code>.</p>
+</div>
+</div>
+</div>
+<div class="ir">
+<p><a href="#solucion-2-5">Ir a la solución</a></p>
+</div>
+</div>
+</div>
+<div id="ejercicio-2-6" class="callout callout-style-default callout-important callout-titled" title="Ejercicio 2.6 · ¿Cuántos colores?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Ejercicio 2.6 · ¿Cuántos colores?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Predice</strong> cuántos colores tendrá la leyenda de este gráfico. Después, ejecútalo.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(hbr_maples, <span class="fu">aes</span>(<span class="at">x =</span> watershed, <span class="at">y =</span> stem_length, <span class="at">colour =</span> year)) <span class="sc">+</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> <span class="fl">0.2</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>¿Por qué sale una barra que va de un azul a otro? <strong>Arréglalo</strong> para que salgan dos colores, uno por año.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Pista">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Pista
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>¿De qué tipo es <code>year</code>? En el tema 0 viste cómo convertir un vector en categorías.</p>
+</div>
+</div>
+</div>
+<div class="ir">
+<p><a href="#solucion-2-6">Ir a la solución</a></p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="informe" class="level2">
+<h2 class="anchored" data-anchor-id="informe">4. Dos variables y un gráfico para tu informe</h2>
+<p>En el bloque 1 dibujaste tu primer gráfico de dispersión. En este bloque lo convertirás, paso a paso, en una figura lista para un informe.</p>
+<section id="elegir-los-colores" class="level3">
+<h3 class="anchored" data-anchor-id="elegir-los-colores">Elegir los colores</h3>
+<p>Los colores por defecto sirven para explorar, pero en un informe conviene elegirlos. <code>scale_colour_manual()</code> da un color a cada categoría; para el relleno, se usa <code>scale_fill_manual()</code>. Estos son los colores de la <a href="https://allisonhorst.github.io/palmerpenguins/">página de <code>palmerpenguins</code></a>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">y =</span> body_mass_g, <span class="at">colour =</span> species)) <span class="sc">+</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">values =</span> <span class="fu">c</span>(<span class="at">Adelie =</span> <span class="st">"darkorange"</span>, <span class="at">Chinstrap =</span> <span class="st">"purple"</span>, <span class="at">Gentoo =</span> <span class="st">"cyan4"</span>)</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-23-1.png" class="img-fluid figure-img" alt="Dispersión de masa frente a aleta con Adelie en naranja, Chinstrap en morado y Gentoo en verde azulado." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Los nombres de <code>values</code> tienen que coincidir con los de las categorías. Las paletas <em>viridis</em> se distinguen bien también en blanco y negro y con daltonismo. <code>scale_colour_viridis_d()</code> es la versión para categorías (<em>d</em>, de <em>discrete</em>):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">y =</span> body_mass_g, <span class="at">colour =</span> species)) <span class="sc">+</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_viridis_d</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-24-1.png" class="img-fluid figure-img" alt="El mismo gráfico con la paleta viridis: morado, verde azulado y amarillo." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Usa siempre los mismos colores para las mismas categorías en todo tu trabajo.</p>
+</section>
+<section id="elegir-las-formas-shape" class="level3">
+<h3 class="anchored" data-anchor-id="elegir-las-formas-shape">Elegir las formas: <code>shape</code></h3>
+<p>La forma de los puntos funciona igual que el color: va dentro de <code>aes()</code> si depende de una variable, y fuera si es la misma para todos, por ejemplo <code>geom_point(shape = 17)</code>. Si das la misma variable a <code>colour</code> y a <code>shape</code>, <code>ggplot2</code> junta las dos en una sola leyenda, y el gráfico se entiende también impreso en blanco y negro:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">y =</span> body_mass_g,</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>                     <span class="at">colour =</span> species, <span class="at">shape =</span> species)) <span class="sc">+</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-25-1.png" class="img-fluid figure-img" alt="Dispersión de masa frente a aleta con un color y una forma por especie: círculos, triángulos y cuadrados." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Cada forma tiene un número, del 0 al 25. La chuleta de <code>ggplot2</code> los muestra en el apartado <em>Aes</em>. Con <code>scale_shape_manual()</code> eliges tú la de cada categoría. Las formas huecas, como la 0, la 1 y la 2, dejan ver los puntos que se solapan:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">y =</span> body_mass_g,</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>                     <span class="at">colour =</span> species, <span class="at">shape =</span> species)) <span class="sc">+</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Adelie =</span> <span class="dv">1</span>, <span class="at">Chinstrap =</span> <span class="dv">2</span>, <span class="at">Gentoo =</span> <span class="dv">0</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-26-1.png" class="img-fluid figure-img" alt="El mismo gráfico con formas huecas: círculos, triángulos y cuadrados vacíos." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Más de seis formas ya no se distinguen bien, y <code>ggplot2</code> te avisará. Con muchas categorías, usa colores o paneles.</p>
+</section>
+<section id="una-línea-de-tendencia-geom_smooth" class="level3">
+<h3 class="anchored" data-anchor-id="una-línea-de-tendencia-geom_smooth">Una línea de tendencia: <code>geom_smooth()</code></h3>
+<p><code>geom_smooth()</code> añade una línea que resume la tendencia de la nube de puntos. Con <code>method = "lm"</code> es una recta (<em>lm</em>, de <em>linear model</em>), la de la regresión lineal que verás en el tema 4:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">y =</span> body_mass_g)) <span class="sc">+</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`geom_smooth()` using formula = 'y ~ x'</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-27-1.png" class="img-fluid figure-img" alt="Dispersión de masa frente a aleta con una recta ascendente y una banda gris estrecha alrededor." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>El mensaje dice qué recta ha ajustado: <code>y ~ x</code>, la masa según la aleta. La banda gris es el intervalo de confianza del 95 % de la recta. Lo entenderás en los temas 3 y 4.</p>
+<p>Lo que va en el <code>aes()</code> de <code>ggplot()</code> vale para todas las capas. Si añades ahí el color, sale una recta por especie:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">y =</span> body_mass_g, <span class="at">colour =</span> species)) <span class="sc">+</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-28-1.png" class="img-fluid figure-img" alt="Dispersión de masa frente a aleta con puntos y una recta de un color para cada especie, todas ascendentes." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Si en cambio lo pones en un <code>aes()</code> dentro de una geometría, por ejemplo <code>geom_point(aes(colour = species))</code>, solo vale para esa capa.</p>
+</section>
+<section id="la-ecuación-y-el-r²-de-cada-recta-stat_poly_eq" class="level3">
+<h3 class="anchored" data-anchor-id="la-ecuación-y-el-r²-de-cada-recta-stat_poly_eq">La ecuación y el R² de cada recta: <code>stat_poly_eq()</code></h3>
+<p><code>stat_poly_eq()</code> escribe sobre el gráfico la ecuación de cada recta y su R². Es del paquete <code>ggpmisc</code>, que instalaste con la guía. Cárgalo, y en tu documento sube este <code>library()</code> al primer bloque:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggpmisc)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Cargando paquete requerido: ggpp</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Registered S3 methods overwritten by 'ggpp':
+  method                  from   
+  heightDetails.titleGrob ggplot2
+  widthDetails.titleGrob  ggplot2</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+Adjuntando el paquete: 'ggpp'</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following object is masked from 'package:ggplot2':
+
+    annotate</code></pre>
+</div>
+</div>
+<p>Los mensajes son normales. El último es un aviso de conflictos, como los del tema 1: <code>ggpmisc</code> trae su propia <code>annotate()</code>, que tapa a la de <code>ggplot2</code>. En este tema no la usas.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">y =</span> body_mass_g, <span class="at">colour =</span> species)) <span class="sc">+</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>) <span class="sc">+</span></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_poly_eq</span>(<span class="fu">use_label</span>(<span class="st">"eq"</span>, <span class="st">"R2"</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-30-1.png" class="img-fluid figure-img" alt="Dispersión de masa frente a aleta con una recta por especie y, arriba a la izquierda, la ecuación y el R cuadrado de cada recta en su color." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><code>use_label()</code> dice qué escribir: <code>"eq"</code>, la ecuación, y <code>"R2"</code>, el R². La recta es la misma que la de <code>geom_smooth(method = "lm")</code>.</p>
+<p><strong>Cómo se lee.</strong> Cada ecuación tiene la forma <em>y</em> = <em>a</em> + <em>b</em> · <em>x</em>:</p>
+<ul>
+<li><em>b</em> es la <strong>pendiente</strong>: cuánto cambia <em>y</em>, de media, por cada unidad más de <em>x</em>. En los Gentoo, cada milímetro más de aleta va con unos 55 g más de masa; en las otras dos especies, con unos 33-35 g.</li>
+<li><em>a</em> es la <strong>ordenada en el origen</strong>, el valor de la recta cuando <em>x</em> vale 0. Aquí no tiene sentido biológico, porque no hay aletas de 0 mm. Sale en notación científica: −2.54 × 10<sup>+3</sup> es −2540.</li>
+<li><em>R²</em> va de 0 a 1 y dice qué parte de la variación de <em>y</em> recoge la recta. En los Gentoo, la aleta recoge casi la mitad de la variación de la masa (0.49); en los Adelie, bastante menos (0.22).</li>
+</ul>
+<p>Dentro de cada especie, los pingüinos con la aleta más larga también pesan más. La recta describe la tendencia de estos datos; no dice que una variable cause la otra. Qué significan estos números y cuándo puedes fiarte de una recta lo verás en los temas 3 y 4. Con <code>"P"</code> y <code>"n"</code> en <code>use_label()</code> se añaden el p-valor y el número de datos.</p>
+</section>
+<section id="títulos-de-ejes-y-leyendas-labs" class="level3">
+<h3 class="anchored" data-anchor-id="títulos-de-ejes-y-leyendas-labs">Títulos de ejes y leyendas: <code>labs()</code></h3>
+<p>Un gráfico para un informe debe entenderse sin leer el texto. <code>labs()</code> cambia los textos: <code>title</code> es el título; <code>x</code> e <code>y</code>, los ejes; y cada leyenda se llama como su estética: <code>colour</code>, <code>shape</code>, <code>fill</code>… <strong>Pon siempre las unidades.</strong> Si sobra el título de una leyenda, déjalo vacío: <code>fill = ""</code>.</p>
+<p>Un gráfico también se guarda en un objeto con <code>&lt;-</code>, y después se le pueden añadir capas con <code>+</code>. Este reúne todo lo del bloque, y lo usarás en lo que queda de tema:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>grafico_masa <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">y =</span> body_mass_g,</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>                                     <span class="at">colour =</span> species, <span class="at">shape =</span> species)) <span class="sc">+</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>) <span class="sc">+</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_poly_eq</span>(<span class="fu">use_label</span>(<span class="st">"eq"</span>, <span class="st">"R2"</span>)) <span class="sc">+</span></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(</span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">values =</span> <span class="fu">c</span>(<span class="at">Adelie =</span> <span class="st">"darkorange"</span>, <span class="at">Chinstrap =</span> <span class="st">"purple"</span>, <span class="at">Gentoo =</span> <span class="st">"cyan4"</span>)</span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Masa y longitud de la aleta en tres especies de pingüino"</span>,</span>
+<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Longitud de la aleta (mm)"</span>,</span>
+<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Masa corporal (g)"</span>,</span>
+<span id="cb40-13"><a href="#cb40-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">colour =</span> <span class="st">"Especie"</span>,</span>
+<span id="cb40-14"><a href="#cb40-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">shape =</span> <span class="st">"Especie"</span></span>
+<span id="cb40-15"><a href="#cb40-15" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb40-16"><a href="#cb40-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-17"><a href="#cb40-17" aria-hidden="true" tabindex="-1"></a>grafico_masa</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-31-1.png" class="img-fluid figure-img" alt="Dispersión de masa frente a aleta con colores y formas por especie, una recta y su ecuación por especie, título y ejes en español con sus unidades y una sola leyenda titulada Especie." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Como el color y la forma comparten leyenda, los dos llevan el mismo título. Si les pones títulos distintos, <code>ggplot2</code> dibuja dos leyendas.</p>
+</section>
+<section id="temas-preestablecidos" class="level3">
+<h3 class="anchored" data-anchor-id="temas-preestablecidos">Temas preestablecidos</h3>
+<p>Los temas (<em>themes</em>) cambian el aspecto general: el fondo, la cuadrícula, el marco. <code>ggplot2</code> trae varios:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 70%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tema</th>
+<th style="text-align: left;">Aspecto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>theme_grey()</code></td>
+<td style="text-align: left;">El de siempre: fondo gris con líneas blancas</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>theme_bw()</code></td>
+<td style="text-align: left;">Fondo blanco, cuadrícula gris y marco</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>theme_light()</code></td>
+<td style="text-align: left;">Como <code>theme_bw()</code>, con líneas más finas y suaves</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>theme_minimal()</code></td>
+<td style="text-align: left;">Fondo blanco, sin marco</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>theme_classic()</code></td>
+<td style="text-align: left;">Solo los ejes, sin cuadrícula, como en muchas revistas</td>
+</tr>
+</tbody>
+</table>
+<p>El tema se añade como una capa más. Con <code>base_size</code> agrandas todas las letras a la vez:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>grafico_masa <span class="sc">+</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_classic</span>(<span class="at">base_size =</span> <span class="dv">13</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-32-1.png" class="img-fluid figure-img" alt="El gráfico anterior con el tema clásico: fondo blanco, sin cuadrícula, solo los ejes y letras algo mayores." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="retocar-el-tema-theme" class="level3">
+<h3 class="anchored" data-anchor-id="retocar-el-tema-theme">Retocar el tema: <code>theme()</code></h3>
+<p><code>theme()</code> cambia piezas concretas del tema. Tiene muchísimas opciones, y estas cuatro resuelven casi todo:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>grafico_informe <span class="ot">&lt;-</span> grafico_masa <span class="sc">+</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>),</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">11</span>),</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">legend.position =</span> <span class="st">"bottom"</span></span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>grafico_informe</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-33-1.png" class="img-fluid figure-img" alt="El gráfico con tema blanco, el título centrado, los números de los ejes más grandes y la leyenda debajo del gráfico." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li><code>plot.title = element_text(hjust = 0.5)</code> centra el título. <code>element_text()</code> cambia un texto: <code>hjust</code> es su posición horizontal (0, a la izquierda; 0.5, en el centro; 1, a la derecha) y <code>size</code>, su tamaño.</li>
+<li><code>axis.text = element_text(size = 11)</code> agranda los números de los ejes.</li>
+<li><code>legend.position</code> mueve la leyenda: <code>"bottom"</code>, <code>"top"</code>, <code>"left"</code>, <code>"right"</code> o <code>"none"</code>, para quitarla.</li>
+<li><code>element_blank()</code> hace desaparecer un elemento. Aquí el título del eje horizontal sobra, porque los nombres de las especies ya lo dicen, y la leyenda repetiría lo mismo que el eje:</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> species, <span class="at">y =</span> body_mass_g, <span class="at">fill =</span> species)) <span class="sc">+</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>() <span class="sc">+</span></span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">y =</span> <span class="st">"Masa corporal (g)"</span>) <span class="sc">+</span></span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">axis.title.x =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">legend.position =</span> <span class="st">"none"</span></span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-34-1.png" class="img-fluid figure-img" alt="Cajas de la masa por especie con un relleno de color para cada una, sin título en el eje horizontal y sin leyenda." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Los nombres de todas las piezas están en la chuleta de <code>ggplot2</code>, en el apartado <em>Themes</em>, y en la ayuda, <code>?theme</code>.</p>
+<div class="callout callout-style-default callout-warning callout-titled" title="Error frecuente: `theme()` antes del tema">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Advertencia</span>Error frecuente: <code>theme()</code> antes del tema
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Pon siempre <code>theme()</code> <strong>después</strong> de <code>theme_bw()</code> o del tema que elijas. El tema cambia todas las piezas a la vez y borraría tus retoques. No sale ningún error: simplemente, no ves el cambio.</p>
+</div>
+</div>
+</section>
+<section id="guardar-el-gráfico-como-imagen-ggsave" class="level3">
+<h3 class="anchored" data-anchor-id="guardar-el-gráfico-como-imagen-ggsave">Guardar el gráfico como imagen: <code>ggsave()</code></h3>
+<p>Para usar la figura en otro documento, guárdala como imagen. La carpeta de destino tiene que existir: créala en <span class="ui">Files</span>, como hiciste con <code>data</code>, y llámala <code>resultados</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"resultados/masa_aleta.png"</span>, grafico_informe,</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">width =</span> <span class="dv">16</span>, <span class="at">height =</span> <span class="dv">10</span>, <span class="at">units =</span> <span class="st">"cm"</span>, <span class="at">dpi =</span> <span class="dv">300</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>No muestra nada: el resultado es el archivo, que aparecerá en <span class="ui">Files</span>, dentro de <code>resultados</code>. <code>width</code> y <code>height</code> son el ancho y el alto, en las unidades de <code>units</code>, y <code>dpi</code> es la resolución: 300 es lo habitual para imprimir. Si cambias la extensión a <code>.pdf</code>, cambia el formato. En esta página el bloque no se ha ejecutado, para no crear archivos.</p>
+<div class="callout callout-style-default callout-warning callout-titled" title="Error frecuente: la carpeta no existe">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Advertencia</span>Error frecuente: la carpeta no existe
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<pre><code>Error in `ggsave()`:
+! Cannot find directory 'resultados'.
+ℹ Please supply an existing directory or use `create.dir = TRUE`.</code></pre>
+<p>Crea la carpeta <code>resultados</code> en <span class="ui">Files</span>, dentro de tu proyecto, y vuelve a ejecutarlo.</p>
+</div>
+</div>
+</section>
+<section id="la-figura-dentro-de-tu-documento-de-quarto" class="level3">
+<h3 class="anchored" data-anchor-id="la-figura-dentro-de-tu-documento-de-quarto">La figura dentro de tu documento de Quarto</h3>
+<p>En un documento de Quarto no hace falta <code>ggsave()</code>: al pulsar <span class="ui">Render</span>, los gráficos entran en el HTML. Con opciones al principio del bloque, en líneas que empiezan por <code>#|</code>, les pones un pie y un tamaño:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Masa corporal según la longitud de la aleta, con una recta por especie y su ecuación."</span></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 7</span></span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 5</span></span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>grafico_informe</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-36-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Masa corporal según la longitud de la aleta, con una recta por especie y su ecuación.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><code>fig-cap</code> es el pie de la figura, y <code>fig-width</code> y <code>fig-height</code> son el ancho y el alto, en pulgadas (una pulgada son 2.54 cm). En el tema 4 verás cómo numerar las figuras y citarlas en el texto.</p>
+</section>
+<section id="ejercicios-del-bloque-4" class="level3">
+<h3 class="anchored" data-anchor-id="ejercicios-del-bloque-4">Ejercicios del bloque 4</h3>
+<div id="ejercicio-2-7" class="callout callout-style-default callout-important callout-titled" title="Ejercicio 2.7 · El pico, otra vez">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Ejercicio 2.7 · El pico, otra vez
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Modifica</strong>, paso a paso, el gráfico del ejercicio 2.1:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> bill_length_mm, <span class="at">y =</span> bill_depth_mm, <span class="at">colour =</span> species)) <span class="sc">+</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ol type="1">
+<li>Usa también una forma distinta para cada especie, y elige tú los colores.</li>
+<li>Añade una recta por especie, con su ecuación y su R².</li>
+<li>Pon un título, los nombres de los ejes con sus unidades (mm) y un solo título para la leyenda. Usa <code>theme_bw()</code>, centra el título y pon la leyenda abajo.</li>
+<li>Mueve <code>colour = species</code> y <code>shape = species</code> del <code>aes()</code> de <code>ggplot()</code> a un <code>aes()</code> dentro de <code>geom_point()</code>. ¿Qué les pasa a las rectas? ¿Cuál de los dos gráficos pondrías en un informe?</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled" title="Pista">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Pista
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Para tener una sola leyenda, <code>colour</code> y <code>shape</code> necesitan el mismo título en <code>labs()</code>. <code>theme()</code> va después de <code>theme_bw()</code>. En el punto 4, <code>geom_smooth()</code> y <code>stat_poly_eq()</code> ya no saben que hay especies.</p>
+</div>
+</div>
+</div>
+<div class="ir">
+<p><a href="#solucion-2-7">Ir a la solución</a></p>
+</div>
+</div>
+</div>
+<div id="ejercicio-2-8" class="callout callout-style-default callout-important callout-titled" title="Ejercicio 2.8 · Una figura para tu informe">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Ejercicio 2.8 · Una figura para tu informe
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Crea.</strong> Con las plántulas de 2003 (en 2004 no se midieron las hojas), dibuja el área de la primera hoja (<code>leaf1area</code>, en cm²) según la altura de la plántula (<code>stem_length</code>, en mm), con un color, una recta y su ecuación por cuenca.</p>
+<ol type="1">
+<li>Ponle título, ejes con unidades y un tema, y guárdalo en un objeto.</li>
+<li>Muéstralo en tu documento con un pie de figura.</li>
+<li>Guárdalo como PNG en la carpeta <code>resultados</code>.</li>
+</ol>
+<p>¿Qué relación ves entre las dos variables? ¿Qué te dice el R²? ¿En qué se diferencian las dos cuencas?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Pista">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-23-contents" aria-controls="callout-23" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Pista
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-23" class="callout-23-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Empieza con <code>hbr_maples |&gt; filter(year == 2003) |&gt; ggplot(...)</code>.</p>
+</div>
+</div>
+</div>
+<div class="ir">
+<p><a href="#solucion-2-8">Ir a la solución</a></p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="resumen" class="level2">
+<h2 class="anchored" data-anchor-id="resumen">Resumen de la clase</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 40%">
+<col style="width: 60%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Código</th>
+<th style="text-align: left;">Para qué sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>ggplot()</code></td>
+<td style="text-align: left;">Empezar un gráfico con una tabla</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>aes()</code></td>
+<td style="text-align: left;">Decir qué variable va en cada eje, color o relleno</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>+</code></td>
+<td style="text-align: left;">Añadir una capa, siempre al final de la línea</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>geom_point()</code></td>
+<td style="text-align: left;">Puntos: gráfico de dispersión</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>geom_histogram()</code>, con <code>binwidth</code></td>
+<td style="text-align: left;">Histograma, con la anchura de los intervalos</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>geom_bar()</code></td>
+<td style="text-align: left;">Barras que cuentan las filas de cada categoría</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>geom_boxplot()</code></td>
+<td style="text-align: left;">Diagrama de cajas</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>geom_jitter()</code></td>
+<td style="text-align: left;">Todos los puntos, separados un poco al azar</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>geom_smooth(method = "lm")</code></td>
+<td style="text-align: left;">Recta de tendencia con su intervalo de confianza</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>colour</code>, <code>fill</code>, <code>shape</code>, <code>size</code>, <code>alpha</code></td>
+<td style="text-align: left;">Color, relleno, forma, tamaño y transparencia: dentro de <code>aes()</code> si dependen de una variable; fuera, si son fijos</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>facet_wrap(~ variable)</code></td>
+<td style="text-align: left;">Un panel para cada categoría</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>scale_colour_manual()</code>, <code>scale_shape_manual()</code></td>
+<td style="text-align: left;">Elegir los colores y las formas de cada categoría</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>scale_colour_viridis_d()</code></td>
+<td style="text-align: left;">Paleta que se distingue con daltonismo y en blanco y negro</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>stat_poly_eq(use_label("eq", "R2"))</code></td>
+<td style="text-align: left;">Ecuación y R² de cada recta (paquete <code>ggpmisc</code>)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>labs()</code></td>
+<td style="text-align: left;">Título, ejes y leyendas</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>theme_bw()</code>, <code>theme_minimal()</code>, <code>theme_classic()</code>…</td>
+<td style="text-align: left;">Aspecto general del gráfico</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>theme()</code>, con <code>element_text()</code>, <code>element_blank()</code> y <code>legend.position</code></td>
+<td style="text-align: left;">Retocar piezas del tema: centrar el título, quitar un texto, mover la leyenda</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ggsave()</code></td>
+<td style="text-align: left;">Guardar un gráfico como imagen</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>#| fig-cap</code>, <code>fig-width</code>, <code>fig-height</code></td>
+<td style="text-align: left;">Pie y tamaño de una figura en Quarto</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="errores" class="level2">
+<h2 class="anchored" data-anchor-id="errores">Errores frecuentes</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 36%">
+<col style="width: 30%">
+<col style="width: 34%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Mensaje</th>
+<th style="text-align: left;">Qué significa</th>
+<th style="text-align: left;">Cómo se arregla</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>Cannot use `+` with a single argument</code></td>
+<td style="text-align: left;">El <code>+</code> está al principio de una línea</td>
+<td style="text-align: left;">Súbelo al final de la línea anterior</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>Did you use `%&gt;%` or `|&gt;` instead of `+`?</code></td>
+<td style="text-align: left;">Has unido las capas con el <em>pipe</em></td>
+<td style="text-align: left;">Desde <code>ggplot()</code>, usa <code>+</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>Problem while computing aesthetics</code> y, debajo, que no encuentra <code>flipper_lenght_mm</code></td>
+<td style="text-align: left;">Una columna está mal escrita</td>
+<td style="text-align: left;">Copia el nombre tal y como sale en <code>glimpse()</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Puntos rojizos y una leyenda que dice el nombre de un color</td>
+<td style="text-align: left;">Has puesto un color fijo dentro de <code>aes()</code></td>
+<td style="text-align: left;">Sácalo de <code>aes()</code> y ponlo en la geometría</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>`stat_count()` must only have an x or y aesthetic</code></td>
+<td style="text-align: left;"><code>geom_bar()</code> con una variable en <code>y</code></td>
+<td style="text-align: left;">Quita <code>y</code>, o usa un diagrama de cajas</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Una barra de colores para algo que son grupos</td>
+<td style="text-align: left;">La variable es numérica, como el año</td>
+<td style="text-align: left;">Conviértela en categoría con <code>factor()</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>no se pudo encontrar la función "stat_poly_eq"</code></td>
+<td style="text-align: left;">No has cargado <code>ggpmisc</code></td>
+<td style="text-align: left;">Ejecuta <code>library(ggpmisc)</code>, mejor en el primer bloque</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Dos leyendas para la misma variable</td>
+<td style="text-align: left;">El color y la forma tienen títulos distintos en <code>labs()</code></td>
+<td style="text-align: left;">Dales el mismo título</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Los cambios de <code>theme()</code> no se ven</td>
+<td style="text-align: left;">Has puesto <code>theme()</code> antes de <code>theme_bw()</code> u otro tema</td>
+<td style="text-align: left;">Pon <code>theme()</code> al final</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>Cannot find directory 'resultados'</code></td>
+<td style="text-align: left;">La carpeta donde guardas no existe</td>
+<td style="text-align: left;">Créala en <span class="ui">Files</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>Removed 2 rows containing missing values…</code></td>
+<td style="text-align: left;">Es un aviso: hay datos que faltan</td>
+<td style="text-align: left;">Nada que arreglar, pero apunta cuántos son</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>`stat_bin()` using `bins = 30`</code></td>
+<td style="text-align: left;">Es un mensaje: no has elegido la anchura</td>
+<td style="text-align: left;">Pon tú <code>binwidth</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="casa" class="level2">
+<h2 class="anchored" data-anchor-id="casa">Trabajo para casa</h2>
+<p><strong>Tiempo estimado: 65 min.</strong> Aquí se explica, con el mismo detalle que en clase, lo que no ha dado tiempo a desarrollar. Sigue en tu proyecto <code>curso_r</code>, en un documento nuevo, y ejecuta los ejemplos bloque a bloque.</p>
+<section id="a.-otras-formas-de-ver-una-distribución" class="level3">
+<h3 class="anchored" data-anchor-id="a.-otras-formas-de-ver-una-distribución">A. Otras formas de ver una distribución</h3>
+<p><code>geom_density()</code> dibuja una versión suavizada del histograma. Con <code>fill</code> y algo de transparencia puedes superponer grupos:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">fill =</span> species)) <span class="sc">+</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-38-1.png" class="img-fluid figure-img" alt="Tres curvas de densidad de la aleta, una por especie, semitransparentes. La de Gentoo está a la derecha." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>La altura de la curva no es un número de pingüinos, sino una <em>densidad</em>: el área bajo cada curva vale 1. Por eso sirve para comparar formas aunque los grupos tengan tamaños distintos, pero no dice cuántos datos hay.</p>
+<p><code>geom_violin()</code> es una mezcla de caja y densidad: cada «violín» tiene la forma de la distribución a ambos lados. Con los puntos encima, se ve dónde se concentran los datos, algo que la caja no enseña:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> species, <span class="at">y =</span> body_mass_g)) <span class="sc">+</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_violin</span>() <span class="sc">+</span></span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> <span class="fl">0.1</span>, <span class="at">alpha =</span> <span class="fl">0.3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-39-1.png" class="img-fluid figure-img" alt="Violines de la masa por especie con los puntos encima. El de Gentoo está más arriba." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="b.-barras-para-comparar-proporciones" class="level3">
+<h3 class="anchored" data-anchor-id="b.-barras-para-comparar-proporciones">B. Barras para comparar proporciones</h3>
+<p>Con dos variables categóricas, la segunda va en <code>fill</code>. Por defecto, las barras se apilan:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> island, <span class="at">fill =</span> species)) <span class="sc">+</span></span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-40-1.png" class="img-fluid figure-img" alt="Barras apiladas con el número de pingüinos de cada especie en cada isla." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Con <code>position = "dodge"</code> se ponen una al lado de otra, y es más fácil comparar alturas:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> island, <span class="at">fill =</span> species)) <span class="sc">+</span></span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>(<span class="at">position =</span> <span class="st">"dodge"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-41-1.png" class="img-fluid figure-img" alt="Barras de cada especie una al lado de otra dentro de cada isla." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Con <code>position = "fill"</code>, cada barra llega hasta 1 y se ven las <strong>proporciones</strong>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> island, <span class="at">fill =</span> species)) <span class="sc">+</span></span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>(<span class="at">position =</span> <span class="st">"fill"</span>) <span class="sc">+</span></span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">y =</span> <span class="st">"Proporción"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-42-1.png" class="img-fluid figure-img" alt="Barras de la misma altura en cada isla, divididas según la proporción de cada especie." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Es la tabla <em>tidy</em> del tema 1, dibujada. En Torgersen solo hay Adelie, y en Dream algo más de la mitad son Chinstrap: 68 de 124.</p>
+</section>
+<section id="c.-tu-primer-informe-en-quarto" class="level3">
+<h3 class="anchored" data-anchor-id="c.-tu-primer-informe-en-quarto">C. Tu primer informe en Quarto</h3>
+<p>En un informe, el lector quiere ver los resultados, no el código. Si añades <code>echo: false</code> en la cabecera, el código desaparece del HTML, aunque se sigue ejecutando:</p>
+<pre><code>---
+title: "Plántulas de arce en Hubbard Brook"
+author: "Tu nombre"
+format: html
+execute:
+  echo: false
+  warning: false
+  message: false
+---</code></pre>
+<p><code>warning: false</code> y <code>message: false</code> quitan también los avisos y los mensajes. Úsalos solo cuando ya los hayas leído y sepas que no importan.</p>
+<p>Un informe corto cuenta tres cosas:</p>
+<ol type="1">
+<li><strong>Qué datos son:</strong> qué es cada fila, cuántas hay y de dónde salen.</li>
+<li><strong>Qué muestra cada figura</strong>, en su pie.</li>
+<li><strong>Qué se ve</strong>, con frases prudentes: «tienden a», «en estos datos». Un gráfico no demuestra que una cosa cause otra.</li>
+</ol>
+</section>
+<section id="ejercicios-para-casa" class="level3">
+<h3 class="anchored" data-anchor-id="ejercicios-para-casa">Ejercicios para casa</h3>
+<div id="ejercicio-2-9" class="callout callout-style-default callout-important callout-titled" title="Ejercicio 2.9 · Densidades por cuenca">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Ejercicio 2.9 · Densidades por cuenca
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Crea</strong> un gráfico de densidad de la altura de las plántulas (<code>stem_length</code>), con un relleno semitransparente para cada cuenca y un panel para cada año. ¿Se parecen las formas de las dos cuencas? ¿Qué cambia de un año a otro?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Pista">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Pista
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-25" class="callout-25-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Combina el primer gráfico del apartado A con <code>facet_wrap()</code>.</p>
+</div>
+</div>
+</div>
+<div class="ir">
+<p><a href="#solucion-2-9">Ir a la solución</a></p>
+</div>
+</div>
+</div>
+<div id="ejercicio-2-10" class="callout callout-style-default callout-important callout-titled" title="Ejercicio 2.10 · Un diseño en barras">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Ejercicio 2.10 · Un diseño en barras
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Interpreta.</strong> Ejecuta este gráfico:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(hbr_maples, <span class="fu">aes</span>(<span class="at">x =</span> watershed, <span class="at">fill =</span> elevation)) <span class="sc">+</span></span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>() <span class="sc">+</span></span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> year)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ol type="1">
+<li>¿Cuántas plántulas se muestrearon en cada cuenca y altitud en 2003?</li>
+<li>¿Qué significa la parte gris de 2004?</li>
+<li>¿Qué te dice el gráfico de cómo se diseñó el muestreo?</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled" title="Pista">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-27-contents" aria-controls="callout-27" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Pista
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-27" class="callout-27-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><code>elevation</code> es la altitud del transecto: <em>Low</em> (baja) o <em>Mid</em> (media). Con <code>count(year, watershed, elevation)</code> tienes los números exactos.</p>
+</div>
+</div>
+</div>
+<div class="ir">
+<p><a href="#solucion-2-10">Ir a la solución</a></p>
+</div>
+</div>
+</div>
+<div id="ejercicio-2-11" class="callout callout-style-default callout-important callout-titled" title="Ejercicio 2.11 · Tus colores">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Ejercicio 2.11 · Tus colores
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Modifica</strong> el gráfico del ejercicio 2.8:</p>
+<ol type="1">
+<li>Pinta la cuenca de referencia en gris y la tratada (W1) en un color que destaque.</li>
+<li>Pon a la leyenda el título «Cuenca».</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled" title="Pista">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-29-contents" aria-controls="callout-29" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Pista
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-29" class="callout-29-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Los nombres de <code>values</code> tienen que coincidir con los de las categorías: <code>Reference</code> y <code>W1</code>. El título de la leyenda va en <code>labs()</code>.</p>
+</div>
+</div>
+</div>
+<div class="ir">
+<p><a href="#solucion-2-11">Ir a la solución</a></p>
+</div>
+</div>
+</div>
+<div id="ejercicio-2-12" class="callout callout-style-default callout-important callout-titled" title="Ejercicio 2.12 · Un informe corto">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Ejercicio 2.12 · Un informe corto
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Crea</strong> un documento nuevo, <code>informe_arces.qmd</code>, que oculte el código y contenga:</p>
+<ol type="1">
+<li>Un párrafo que diga qué datos son.</li>
+<li>Dos figuras con su pie: las cajas de las alturas por cuenca y año (ejercicio 2.5) y la relación entre la hoja y la altura (ejercicio 2.8).</li>
+<li>Tres o cuatro frases que describan lo que se ve, sin decir que una cosa cause otra.</li>
+</ol>
+<p>Pulsa <span class="ui">Render</span> y revisa el HTML: ¿lo entendería alguien que no ha estado en clase?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Pista">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-31-contents" aria-controls="callout-31" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Pista
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-31" class="callout-31-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Copia la cabecera del apartado C. Cada figura necesita su propio bloque de código con <code>#| fig-cap:</code>. Al ser un documento nuevo, tiene que cargar <code>tidyverse</code> y los datos.</p>
+</div>
+</div>
+</div>
+<div class="ir">
+<p><a href="#solucion-2-12">Ir a la solución</a></p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="tus-datos" class="level2">
+<h2 class="anchored" data-anchor-id="tus-datos">Antes de analizar tus datos</h2>
+<p>Piensa en la base de datos de tu trabajo y responde por escrito.</p>
+<ol type="1">
+<li>¿De qué tipo es cada variable que quieres representar? ¿Qué gráfico le corresponde?</li>
+<li>¿Qué pregunta quieres que responda cada gráfico: cómo se reparte una variable, cómo se comparan unos grupos o si dos variables van juntas?</li>
+<li>¿Hay grupos en tus datos que convenga separar con colores o paneles?</li>
+<li>¿Cuántos datos tienes en cada grupo? ¿Se ven en el gráfico, o los esconde una caja?</li>
+<li>¿Se entendería tu figura sin leer el texto: ejes con unidades, leyenda clara, pie?</li>
+</ol>
+</section>
+<section id="profundizar" class="level2">
+<h2 class="anchored" data-anchor-id="profundizar">Para profundizar</h2>
+<ul>
+<li><em>R para la Ciencia de Datos</em>, 2.ª ed.: <a href="https://davidrsch.github.io/r4ds-es/data-visualize.html">Visualización de datos</a>, <a href="https://davidrsch.github.io/r4ds-es/layers.html">Capas</a>, <a href="https://davidrsch.github.io/r4ds-es/EDA.html">Análisis exploratorio de datos</a> y <a href="https://davidrsch.github.io/r4ds-es/communication.html">Comunicación</a>.</li>
+<li><em>ggplot2: Elegant Graphics for Data Analysis</em>, 3.ª ed.&nbsp;(en inglés): <a href="https://ggplot2-book.org/">ggplot2-book.org</a>.</li>
+<li>Referencia de <code>ggplot2</code>, con todas las geometrías y ejemplos (en inglés): <a href="https://ggplot2.tidyverse.org/reference/">ggplot2.tidyverse.org/reference</a>.</li>
+<li>Los temas de <code>ggplot2</code> y sus piezas (en inglés): <a href="https://ggplot2.tidyverse.org/reference/ggtheme.html">temas completos</a> y <a href="https://ggplot2.tidyverse.org/articles/ggplot2-specs.html">colores, formas y tamaños</a>.</li>
+<li>Documentación de <a href="https://docs.r4photobiology.info/ggpmisc/"><code>ggpmisc</code></a>, con más etiquetas para <code>stat_poly_eq()</code> (en inglés).</li>
+<li>Chuleta de Posit (en inglés): <a href="https://rstudio.github.io/cheatsheets/data-visualization.pdf"><code>ggplot2</code></a>.</li>
+</ul>
+<p><strong>Chuleta:</strong> Posit Software, PBC, con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+<p><strong>Datos:</strong> <a href="https://allisonhorst.github.io/palmerpenguins/"><code>palmerpenguins</code></a> (Horst, Hill y Gorman, 2020) y <code>hbr_maples</code>, del paquete <a href="https://lter.github.io/lterdatasampler/"><code>lterdatasampler</code></a> (Hubbard Brook LTER).</p>
+<p><strong>Otras fuentes:</strong> algunas explicaciones y ejemplos están adaptados del curso <a href="https://rstats-courses.github.io/CursoR-AEET-2025/materiales.html"><em>Optimizando el uso de R para el análisis de datos en ecología</em></a>, de la Asociación Española de Ecología Terrestre (Bartomeus, Quintero y Rodríguez-Sánchez, 2025).</p>
+</section>
+<section id="soluciones" class="level2">
+<h2 class="anchored" data-anchor-id="soluciones">Soluciones</h2>
+<p>Ábrelas después de intentarlo. Si tu código es distinto y llega al mismo resultado, también está bien.</p>
+<section id="ejercicios-de-clase" class="level3">
+<h3 class="anchored" data-anchor-id="ejercicios-de-clase">Ejercicios de clase</h3>
+<div id="solucion-2-1" class="callout callout-style-default callout-caution no-icon callout-titled" title="Solución 2.1">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-33-contents" aria-controls="callout-33" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Precaución</span>Solución 2.1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-33" class="callout-33-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> bill_length_mm, <span class="at">y =</span> bill_depth_mm, <span class="at">colour =</span> species)) <span class="sc">+</span></span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-44-1.png" class="img-fluid figure-img" alt="Dispersión del alto frente al largo del pico, con un color por especie: dentro de cada especie, los puntos suben." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Sin el color:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> bill_length_mm, <span class="at">y =</span> bill_depth_mm)) <span class="sc">+</span></span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-45-1.png" class="img-fluid figure-img" alt="La misma dispersión sin colores: la nube parece bajar ligeramente hacia la derecha." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Sin color, la nube parece bajar un poco: como si, cuanto más largo es el pico, menos alto fuera. Con color se ve que dentro de cada especie pasa lo contrario: los picos más largos también son más altos. La tendencia general salía de mezclar especies distintas. Este fenómeno tiene nombre, la <strong>paradoja de Simpson</strong>, y es una buena razón para mirar siempre los grupos.</p>
+<p><a href="#ejercicio-2-1">Volver al ejercicio 2.1</a></p>
+</div>
+</div>
+</div>
+<div id="solucion-2-2" class="callout callout-style-default callout-caution no-icon callout-titled" title="Solución 2.2">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-34-contents" aria-controls="callout-34" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Precaución</span>Solución 2.2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-34" class="callout-34-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>En el gráfico 1, el <code>+</code> está al principio de la segunda línea. R ejecuta la primera, que dibuja los ejes vacíos, y no entiende la segunda:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> bill_length_mm, <span class="at">y =</span> body_mass_g))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-46-1.png" class="img-fluid figure-img" alt="Ejes vacíos: el gráfico sin la capa de puntos." width="624"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>  <span class="sc">+</span> <span class="fu">geom_point</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error:
+! Cannot use `+` with a single argument.
+ℹ Did you accidentally put `+` on a new line?</code></pre>
+</div>
+</div>
+<p>En el gráfico 2, <em>length</em> está mal escrito, y R no encuentra la columna:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_lenght_mm, <span class="at">y =</span> body_mass_g)) <span class="sc">+</span></span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `geom_point()`:
+! Problem while computing aesthetics.
+ℹ Error occurred in the 1st layer.
+Caused by error:
+! objeto 'flipper_lenght_mm' no encontrado</code></pre>
+</div>
+</div>
+<p>El gráfico 3 no da error, pero los puntos salen rojizos y con una leyenda que dice «orange»: el color fijo está dentro de <code>aes()</code>. Los tres, corregidos:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Gráfico 1</span></span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> bill_length_mm, <span class="at">y =</span> body_mass_g)) <span class="sc">+</span></span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span>
+<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb62-5"><a href="#cb62-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Gráfico 2</span></span>
+<span id="cb62-6"><a href="#cb62-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">y =</span> body_mass_g)) <span class="sc">+</span></span>
+<span id="cb62-7"><a href="#cb62-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Gráfico 3</span></span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> bill_length_mm, <span class="at">y =</span> body_mass_g)) <span class="sc">+</span></span>
+<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">colour =</span> <span class="st">"orange"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-49-1.png" class="img-fluid figure-img" alt="Dispersión de la masa frente al largo del pico con todos los puntos naranjas." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><a href="#ejercicio-2-2">Volver al ejercicio 2.2</a></p>
+</div>
+</div>
+</div>
+<div id="solucion-2-3" class="callout callout-style-default callout-caution no-icon callout-titled" title="Solución 2.3">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-35-contents" aria-controls="callout-35" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Precaución</span>Solución 2.3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-35" class="callout-35-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(hbr_maples, <span class="at">package =</span> <span class="st">"lterdatasampler"</span>)</span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(hbr_maples, <span class="fu">aes</span>(<span class="at">x =</span> stem_length)) <span class="sc">+</span></span>
+<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">5</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-50-1.png" class="img-fluid figure-img" alt="Histograma de la altura de las plántulas con barras de 5 mm: una sola montaña, con una cola hacia las alturas mayores." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Con 1 mm, la forma se pierde entre muchas barras sueltas, y con 25 mm quedan solo cuatro barras y no se ve el detalle. Con 5 mm se ve bien: una sola montaña, con nueve de cada diez plántulas entre unos 65 y 115 mm y una cola algo más larga hacia las más altas. No hay una anchura correcta: prueba varias y quédate con la que muestre la forma sin ruido.</p>
+<p><a href="#ejercicio-2-3">Volver al ejercicio 2.3</a></p>
+</div>
+</div>
+</div>
+<div id="solucion-2-4" class="callout callout-style-default callout-caution no-icon callout-titled" title="Solución 2.4">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-36-contents" aria-controls="callout-36" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Precaución</span>Solución 2.4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-36" class="callout-36-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(hbr_maples, <span class="fu">aes</span>(<span class="at">x =</span> watershed, <span class="at">y =</span> stem_length)) <span class="sc">+</span></span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-51-1.png" class="img-fluid figure-img" alt="Cajas de la altura de las plántulas en las cuencas Reference y W1. W1 está algo más arriba; Reference tiene dos puntos atípicos arriba." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<ol type="1">
+<li>En W1 la mediana es de 90 mm, y en la de referencia, de unos 81 mm.</li>
+<li>Varían algo más en W1: su caja mide unos 22 mm, frente a los 19.5 mm de la de referencia.</li>
+<li>Salen como atípicas dos plántulas de la cuenca de referencia, de 125 y 127 mm. Los límites se calculan dentro de cada caja. La de 132.3 mm está en W1, donde las plántulas son más altas y el límite superior llega hasta unos 135 mm. En cambio, en la cuenca de referencia el límite está en unos 120 mm, así que 125 y 127 lo superan. Un atípico depende siempre del grupo con el que lo comparas.</li>
+</ol>
+<p><a href="#ejercicio-2-4">Volver al ejercicio 2.4</a></p>
+</div>
+</div>
+</div>
+<div id="solucion-2-5" class="callout callout-style-default callout-caution no-icon callout-titled" title="Solución 2.5">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-37-contents" aria-controls="callout-37" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Precaución</span>Solución 2.5
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-37" class="callout-37-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(hbr_maples, <span class="fu">aes</span>(<span class="at">x =</span> watershed, <span class="at">y =</span> stem_length)) <span class="sc">+</span></span>
+<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">outlier.shape =</span> <span class="cn">NA</span>) <span class="sc">+</span></span>
+<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> <span class="fl">0.2</span>, <span class="at">alpha =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
+<span id="cb66-4"><a href="#cb66-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> year)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-52-1.png" class="img-fluid figure-img" alt="Cajas con puntos de la altura de las plántulas por cuenca, en dos paneles, 2003 y 2004. En los dos años W1 está más arriba." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Sí: los dos años, las plántulas de W1 son más altas. Las medianas son de unos 80 y 86 mm en 2003, y de 85 y 95.5 mm en 2004, en la cuenca de referencia y en W1. En 2004 hay la mitad de plántulas.</p>
+<p>W1 es la cuenca a la que se añadió calcio. Pero solo hay una cuenca de cada tipo, así que la diferencia también podría deberse a cualquier otra cosa en que se distingan las dos cuencas.</p>
+<p><a href="#ejercicio-2-5">Volver al ejercicio 2.5</a></p>
+</div>
+</div>
+</div>
+<div id="solucion-2-6" class="callout callout-style-default callout-caution no-icon callout-titled" title="Solución 2.6">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-38-contents" aria-controls="callout-38" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Precaución</span>Solución 2.6
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-38" class="callout-38-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><code>year</code> es un número (<code>class(hbr_maples$year)</code> devuelve <code>"numeric"</code>). Para R, entre 2003 y 2004 caben infinitos valores, y por eso usa una escala continua de color. Con <code>factor()</code> lo conviertes en dos categorías:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(hbr_maples, <span class="fu">aes</span>(<span class="at">x =</span> watershed, <span class="at">y =</span> stem_length, <span class="at">colour =</span> <span class="fu">factor</span>(year))) <span class="sc">+</span></span>
+<span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> <span class="fl">0.2</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-53-1.png" class="img-fluid figure-img" alt="Puntos de la altura de las plántulas por cuenca, con dos colores, uno por año." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>La leyenda se titula <code>factor(year)</code>. Con <code>labs(colour = "Año")</code> le pones un nombre mejor.</p>
+<p><a href="#ejercicio-2-6">Volver al ejercicio 2.6</a></p>
+</div>
+</div>
+</div>
+<div id="solucion-2-7" class="callout callout-style-default callout-caution no-icon callout-titled" title="Solución 2.7">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-39-contents" aria-controls="callout-39" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Precaución</span>Solución 2.7
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-39" class="callout-39-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> bill_length_mm, <span class="at">y =</span> bill_depth_mm,</span>
+<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a>                     <span class="at">colour =</span> species, <span class="at">shape =</span> species)) <span class="sc">+</span></span>
+<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>) <span class="sc">+</span></span>
+<span id="cb68-5"><a href="#cb68-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_poly_eq</span>(<span class="fu">use_label</span>(<span class="st">"eq"</span>, <span class="st">"R2"</span>)) <span class="sc">+</span></span>
+<span id="cb68-6"><a href="#cb68-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Adelie =</span> <span class="st">"darkorange"</span>, <span class="at">Chinstrap =</span> <span class="st">"purple"</span>, <span class="at">Gentoo =</span> <span class="st">"cyan4"</span>)) <span class="sc">+</span></span>
+<span id="cb68-7"><a href="#cb68-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb68-8"><a href="#cb68-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Largo y alto del pico en tres especies de pingüino"</span>,</span>
+<span id="cb68-9"><a href="#cb68-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Largo del pico (mm)"</span>,</span>
+<span id="cb68-10"><a href="#cb68-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Alto del pico (mm)"</span>,</span>
+<span id="cb68-11"><a href="#cb68-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">colour =</span> <span class="st">"Especie"</span>,</span>
+<span id="cb68-12"><a href="#cb68-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">shape =</span> <span class="st">"Especie"</span></span>
+<span id="cb68-13"><a href="#cb68-13" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb68-14"><a href="#cb68-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb68-15"><a href="#cb68-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb68-16"><a href="#cb68-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>),</span>
+<span id="cb68-17"><a href="#cb68-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">legend.position =</span> <span class="st">"bottom"</span></span>
+<span id="cb68-18"><a href="#cb68-18" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-54-1.png" class="img-fluid figure-img" alt="Dispersión del alto frente al largo del pico con un color y una forma por especie, una recta ascendente y su ecuación para cada especie, título centrado y leyenda abajo." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Con el color y la forma solo en los puntos:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins, <span class="fu">aes</span>(<span class="at">x =</span> bill_length_mm, <span class="at">y =</span> bill_depth_mm)) <span class="sc">+</span></span>
+<span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">colour =</span> species, <span class="at">shape =</span> species)) <span class="sc">+</span></span>
+<span id="cb69-3"><a href="#cb69-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>) <span class="sc">+</span></span>
+<span id="cb69-4"><a href="#cb69-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_poly_eq</span>(<span class="fu">use_label</span>(<span class="st">"eq"</span>, <span class="st">"R2"</span>)) <span class="sc">+</span></span>
+<span id="cb69-5"><a href="#cb69-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Adelie =</span> <span class="st">"darkorange"</span>, <span class="at">Chinstrap =</span> <span class="st">"purple"</span>, <span class="at">Gentoo =</span> <span class="st">"cyan4"</span>)) <span class="sc">+</span></span>
+<span id="cb69-6"><a href="#cb69-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb69-7"><a href="#cb69-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Largo y alto del pico en tres especies de pingüino"</span>,</span>
+<span id="cb69-8"><a href="#cb69-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Largo del pico (mm)"</span>,</span>
+<span id="cb69-9"><a href="#cb69-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Alto del pico (mm)"</span>,</span>
+<span id="cb69-10"><a href="#cb69-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">colour =</span> <span class="st">"Especie"</span>,</span>
+<span id="cb69-11"><a href="#cb69-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">shape =</span> <span class="st">"Especie"</span></span>
+<span id="cb69-12"><a href="#cb69-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb69-13"><a href="#cb69-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb69-14"><a href="#cb69-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb69-15"><a href="#cb69-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>),</span>
+<span id="cb69-16"><a href="#cb69-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">legend.position =</span> <span class="st">"bottom"</span></span>
+<span id="cb69-17"><a href="#cb69-17" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-55-1.png" class="img-fluid figure-img" alt="La misma dispersión con los puntos coloreados por especie, pero con una sola recta que baja y una sola ecuación." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Ahora <code>geom_smooth()</code> y <code>stat_poly_eq()</code> no saben que hay especies, y dibujan una sola recta para todos los pingüinos. La recta baja, con una pendiente negativa y un R² muy bajo, mientras que dentro de cada especie las tres rectas suben. Es la paradoja de Simpson del ejercicio 2.1. En un informe, el primero: la recta que baja describe una mezcla de especies que no se parece a ninguna de ellas.</p>
+<p><a href="#ejercicio-2-7">Volver al ejercicio 2.7</a></p>
+</div>
+</div>
+</div>
+<div id="solucion-2-8" class="callout callout-style-default callout-caution no-icon callout-titled" title="Solución 2.8">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-40-contents" aria-controls="callout-40" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Precaución</span>Solución 2.8
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-40" class="callout-40-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a>grafico_hojas <span class="ot">&lt;-</span> hbr_maples <span class="sc">|&gt;</span></span>
+<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2003</span>) <span class="sc">|&gt;</span></span>
+<span id="cb70-3"><a href="#cb70-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> stem_length, <span class="at">y =</span> leaf1area, <span class="at">colour =</span> watershed)) <span class="sc">+</span></span>
+<span id="cb70-4"><a href="#cb70-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb70-5"><a href="#cb70-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>) <span class="sc">+</span></span>
+<span id="cb70-6"><a href="#cb70-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_poly_eq</span>(<span class="fu">use_label</span>(<span class="st">"eq"</span>, <span class="st">"R2"</span>)) <span class="sc">+</span></span>
+<span id="cb70-7"><a href="#cb70-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb70-8"><a href="#cb70-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Área de la hoja y altura de las plántulas de arce (2003)"</span>,</span>
+<span id="cb70-9"><a href="#cb70-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Altura de la plántula (mm)"</span>,</span>
+<span id="cb70-10"><a href="#cb70-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Área de la primera hoja (cm²)"</span></span>
+<span id="cb70-11"><a href="#cb70-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb70-12"><a href="#cb70-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">13</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>En tu documento, con su pie:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Área de la primera hoja según la altura de las plántulas de arce en 2003, con una recta por cuenca."</span></span>
+<span id="cb71-3"><a href="#cb71-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-alt: "Dispersión con dos nubes de puntos y dos rectas ascendentes; la de W1 va por encima de la de Reference."</span></span>
+<span id="cb71-4"><a href="#cb71-4" aria-hidden="true" tabindex="-1"></a>grafico_hojas</span>
+<span id="cb71-5"><a href="#cb71-5" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-57-1.png" class="img-fluid figure-img" alt="Dispersión con dos nubes de puntos y dos rectas ascendentes; la de W1 va por encima de la de Reference." width="624"></p>
+<figcaption>Área de la primera hoja según la altura de las plántulas de arce en 2003, con una recta por cuenca.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Y para guardarlo, con la carpeta <code>resultados</code> ya creada:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"resultados/hojas_altura.png"</span>, grafico_hojas,</span>
+<span id="cb72-2"><a href="#cb72-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">width =</span> <span class="dv">16</span>, <span class="at">height =</span> <span class="dv">10</span>, <span class="at">units =</span> <span class="st">"cm"</span>, <span class="at">dpi =</span> <span class="dv">300</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Las plántulas más altas tienden a tener hojas algo mayores, pero la relación es débil: hay mucha dispersión alrededor de las rectas. El R² lo confirma: la altura recoge solo el 5 % de la variación del área de la hoja en la cuenca de referencia, y el 3 % en W1. Las dos rectas tienen una pendiente parecida, de unos 0.05 cm² por milímetro de altura, y la de W1 va por encima: a igual altura, las hojas de la cuenca W1 tienden a ser mayores.</p>
+<p><a href="#ejercicio-2-8">Volver al ejercicio 2.8</a></p>
+</div>
+</div>
+</div>
+</section>
+<section id="trabajo-para-casa" class="level3">
+<h3 class="anchored" data-anchor-id="trabajo-para-casa">Trabajo para casa</h3>
+<div id="solucion-2-9" class="callout callout-style-default callout-caution no-icon callout-titled" title="Solución 2.9">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-41-contents" aria-controls="callout-41" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Precaución</span>Solución 2.9
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-41" class="callout-41-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb73"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(hbr_maples, <span class="fu">aes</span>(<span class="at">x =</span> stem_length, <span class="at">fill =</span> watershed)) <span class="sc">+</span></span>
+<span id="cb73-2"><a href="#cb73-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb73-3"><a href="#cb73-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> year)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-59-1.png" class="img-fluid figure-img" alt="Curvas de densidad de la altura de las plántulas por cuenca, en dos paneles por año. La de W1 está desplazada a la derecha, sobre todo en 2004." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Las formas se parecen: una sola montaña en cada cuenca. La de W1 está desplazada hacia alturas mayores, y en 2004 la separación es más clara. Además, en 2004 las plántulas de las dos cuencas son algo más altas que en 2003. Recuerda que en 2004 hay la mitad de datos, así que sus curvas son menos fiables.</p>
+<p><a href="#ejercicio-2-9">Volver al ejercicio 2.9</a></p>
+</div>
+</div>
+</div>
+<div id="solucion-2-10" class="callout callout-style-default callout-caution no-icon callout-titled" title="Solución 2.10">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-42-contents" aria-controls="callout-42" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Precaución</span>Solución 2.10
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-42" class="callout-42-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(hbr_maples, <span class="fu">aes</span>(<span class="at">x =</span> watershed, <span class="at">fill =</span> elevation)) <span class="sc">+</span></span>
+<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>() <span class="sc">+</span></span>
+<span id="cb74-3"><a href="#cb74-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> year)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-60-1.png" class="img-fluid figure-img" alt="Barras apiladas por cuenca en dos paneles. En 2003 cada barra tiene dos partes iguales, Low y Mid; en 2004 son grises, de altitud desconocida." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a>hbr_maples <span class="sc">|&gt;</span> <span class="fu">count</span>(year, watershed, elevation)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 4
+   year watershed elevation     n
+  &lt;dbl&gt; &lt;fct&gt;     &lt;fct&gt;     &lt;int&gt;
+1  2003 Reference Low          60
+2  2003 Reference Mid          60
+3  2003 W1        Low          60
+4  2003 W1        Mid          60
+5  2004 Reference &lt;NA&gt;         59
+6  2004 W1        &lt;NA&gt;         60</code></pre>
+</div>
+</div>
+<ol type="1">
+<li>En 2003, 60 plántulas en cada combinación de cuenca y altitud.</li>
+<li>Es <code>NA</code>: en 2004 no se anotó la altitud, y <code>ggplot2</code> dibuja los datos que faltan como una categoría más, en gris.</li>
+<li>El muestreo de 2003 está equilibrado: el mismo número de plántulas en cada cuenca y altitud. En 2004 se muestreó la mitad, sin anotar la altitud, y falta una plántula en la cuenca de referencia.</li>
+</ol>
+<p><a href="#ejercicio-2-10">Volver al ejercicio 2.10</a></p>
+</div>
+</div>
+</div>
+<div id="solucion-2-11" class="callout callout-style-default callout-caution no-icon callout-titled" title="Solución 2.11">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-43-contents" aria-controls="callout-43" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Precaución</span>Solución 2.11
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-43" class="callout-43-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb77"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a>grafico_hojas <span class="sc">+</span></span>
+<span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Reference =</span> <span class="st">"grey50"</span>, <span class="at">W1 =</span> <span class="st">"darkorange3"</span>)) <span class="sc">+</span></span>
+<span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">colour =</span> <span class="st">"Cuenca"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="2627_MIM_MIAD_T2_files/figure-html/unnamed-chunk-62-1.png" class="img-fluid figure-img" alt="La figura del ejercicio 2.8 con la cuenca de referencia en gris y W1 en naranja oscuro, y la leyenda titulada Cuenca." width="624"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Como <code>grafico_hojas</code> es un objeto, puedes añadirle capas con <code>+</code> sin repetir todo el código.</p>
+<p><a href="#ejercicio-2-11">Volver al ejercicio 2.11</a></p>
+</div>
+</div>
+</div>
+<div id="solucion-2-12" class="callout callout-style-default callout-caution no-icon callout-titled" title="Solución 2.12">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-44-contents" aria-controls="callout-44" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Precaución</span>Solución 2.12
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-44" class="callout-44-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>No hay una solución única. Este es un ejemplo del documento, que puedes comparar con el tuyo:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb78"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb78-2"><a href="#cb78-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Plántulas de arce en Hubbard Brook"</span></span>
+<span id="cb78-3"><a href="#cb78-3" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "Tu nombre"</span></span>
+<span id="cb78-4"><a href="#cb78-4" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
+<span id="cb78-5"><a href="#cb78-5" aria-hidden="true" tabindex="-1"></a><span class="an">execute:</span></span>
+<span id="cb78-6"><a href="#cb78-6" aria-hidden="true" tabindex="-1"></a><span class="co">  echo: false</span></span>
+<span id="cb78-7"><a href="#cb78-7" aria-hidden="true" tabindex="-1"></a><span class="co">  warning: false</span></span>
+<span id="cb78-8"><a href="#cb78-8" aria-hidden="true" tabindex="-1"></a><span class="co">  message: false</span></span>
+<span id="cb78-9"><a href="#cb78-9" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb78-10"><a href="#cb78-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb78-11"><a href="#cb78-11" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb78-12"><a href="#cb78-12" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb78-13"><a href="#cb78-13" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(hbr_maples, <span class="at">package =</span> <span class="st">"lterdatasampler"</span>)</span>
+<span id="cb78-14"><a href="#cb78-14" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb78-15"><a href="#cb78-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb78-16"><a href="#cb78-16" aria-hidden="true" tabindex="-1"></a><span class="fu">## Los datos</span></span>
+<span id="cb78-17"><a href="#cb78-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb78-18"><a href="#cb78-18" aria-hidden="true" tabindex="-1"></a>Cada fila es una plántula de arce azucarero de Hubbard Brook (EE. UU.).</span>
+<span id="cb78-19"><a href="#cb78-19" aria-hidden="true" tabindex="-1"></a>Hay 359, medidas en dos cuencas, una de referencia y otra con calcio</span>
+<span id="cb78-20"><a href="#cb78-20" aria-hidden="true" tabindex="-1"></a>añadido (W1), en agosto de 2003 y junio de 2004.</span>
+<span id="cb78-21"><a href="#cb78-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb78-22"><a href="#cb78-22" aria-hidden="true" tabindex="-1"></a><span class="fu">## Resultados</span></span>
+<span id="cb78-23"><a href="#cb78-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb78-24"><a href="#cb78-24" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb78-25"><a href="#cb78-25" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Altura de las plántulas en cada cuenca y año."</span></span>
+<span id="cb78-26"><a href="#cb78-26" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(hbr_maples, <span class="fu">aes</span>(<span class="at">x =</span> watershed, <span class="at">y =</span> stem_length)) <span class="sc">+</span></span>
+<span id="cb78-27"><a href="#cb78-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">outlier.shape =</span> <span class="cn">NA</span>) <span class="sc">+</span></span>
+<span id="cb78-28"><a href="#cb78-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> <span class="fl">0.2</span>, <span class="at">alpha =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
+<span id="cb78-29"><a href="#cb78-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> year) <span class="sc">+</span></span>
+<span id="cb78-30"><a href="#cb78-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Cuenca"</span>, <span class="at">y =</span> <span class="st">"Altura (mm)"</span>) <span class="sc">+</span></span>
+<span id="cb78-31"><a href="#cb78-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span>
+<span id="cb78-32"><a href="#cb78-32" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb78-33"><a href="#cb78-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb78-34"><a href="#cb78-34" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb78-35"><a href="#cb78-35" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Área de la primera hoja según la altura de las plántulas en 2003."</span></span>
+<span id="cb78-36"><a href="#cb78-36" aria-hidden="true" tabindex="-1"></a>hbr_maples <span class="sc">|&gt;</span></span>
+<span id="cb78-37"><a href="#cb78-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2003</span>) <span class="sc">|&gt;</span></span>
+<span id="cb78-38"><a href="#cb78-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> stem_length, <span class="at">y =</span> leaf1area, <span class="at">colour =</span> watershed)) <span class="sc">+</span></span>
+<span id="cb78-39"><a href="#cb78-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb78-40"><a href="#cb78-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>) <span class="sc">+</span></span>
+<span id="cb78-41"><a href="#cb78-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Altura (mm)"</span>, <span class="at">y =</span> <span class="st">"Área de la hoja (cm²)"</span>, <span class="at">colour =</span> <span class="st">"Cuenca"</span>) <span class="sc">+</span></span>
+<span id="cb78-42"><a href="#cb78-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span>
+<span id="cb78-43"><a href="#cb78-43" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb78-44"><a href="#cb78-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb78-45"><a href="#cb78-45" aria-hidden="true" tabindex="-1"></a>Los dos años, las plántulas de la cuenca W1 tienden a ser más altas que</span>
+<span id="cb78-46"><a href="#cb78-46" aria-hidden="true" tabindex="-1"></a>las de la cuenca de referencia. Las plántulas más altas tienden a tener</span>
+<span id="cb78-47"><a href="#cb78-47" aria-hidden="true" tabindex="-1"></a>hojas algo mayores, aunque la relación es débil. A igual altura, las hojas</span>
+<span id="cb78-48"><a href="#cb78-48" aria-hidden="true" tabindex="-1"></a>de W1 tienden a ser mayores. Como solo hay una cuenca de cada tipo, estos</span>
+<span id="cb78-49"><a href="#cb78-49" aria-hidden="true" tabindex="-1"></a>datos no bastan para atribuir las diferencias al calcio.</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Repasa el tuyo: ¿dice qué es cada fila y cuántas hay? ¿Tienen unidades los ejes? ¿Evita decir que el calcio es la causa?</p>
+<p><a href="#ejercicio-2-12">Volver al ejercicio 2.12</a></p>
+</div>
+</div>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Metodología de la Investigación y Análisis de los Datos · Máster en Ingeniería de Montes · Universidad de Huelva</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Curso 2026/27</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
